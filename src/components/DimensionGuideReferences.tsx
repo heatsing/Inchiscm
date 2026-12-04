@@ -17,9 +17,14 @@ export function DimensionGuideReferences({ path }: { path: string }) {
             <h3>{summary.answer}</h3>
             <DimensionFacts row={row} summary={summary} />
             <p><Link href={dimensionShareHref(row.direction, row.values)}>Open the calculator with this size</Link></p>
-            <ul>{related.slice(0, 2).map((item) => (
-              <li key={item.href}><Link href={item.href}>{dimensionPageSummary(item).h1}</Link></li>
-            ))}</ul>
+            <ul>{related.slice(0, 2).map((item) => {
+              const href = path === "/4x6-photo-size-in-cm" && item.href === "/photo-print-sizes-in-cm"
+                ? `${item.href}#dimension-reference`
+                : item.href;
+              return (
+                <li key={item.href}><Link href={href}>{dimensionPageSummary(item).h1}</Link></li>
+              );
+            })}</ul>
           </section>
         );
       })}
