@@ -3,11 +3,11 @@ import { Breadcrumbs } from "./Breadcrumbs";
 import { Converter } from "./Converter";
 import { JsonLd } from "./JsonLd";
 import { RelatedLinks } from "./RelatedLinks";
-import { ToolSEOContent } from "./ToolSEOContent";
+import { Faq } from "./Faq";
 import { cmSlug, cmToInches, formatNumber, inchSlug, inchesToCm } from "@/lib/conversions";
 import { getCmToInchesHubSections, getInchesToCmHubSections } from "@/lib/url-clusters";
 import { toolSeoContent, type ToolSEOKey } from "@/data/tools";
-import { graphSchema, breadcrumbSchema, webApplicationSchema, webPageSchema } from "@/lib/seo";
+import { faqSchema, graphSchema, breadcrumbSchema, webApplicationSchema, webPageSchema } from "@/lib/seo";
 
 export function CoreConverterPage({
   title,
@@ -37,23 +37,25 @@ export function CoreConverterPage({
       <JsonLd data={graphSchema([
         webPageSchema({ name: title, description: intro, path }),
         webApplicationSchema({ name: title, description: intro, path }),
+        faqSchema(toolSeoContent[toolKey].faq),
         breadcrumbSchema([{ name: "Home", path: "/" }, { name: title, path }]),
       ])} />
       <Breadcrumbs current={title} />
       <article className="narrow content-page">
-        <div className="eyebrow">{isFocusedInchesToCm ? "Dedicated inches to centimeters hub" : "Conversion tool"}</div>
+        <div className="eyebrow">Length converter</div>
         <h1>{title}</h1>
         <p className="lead">{intro}</p>
         <div className="answer-box">
           <div className="answer">{instantResult}</div>
-          <div>{mode === "in-to-cm" ? "Example result using the exact 1 inch = 2.54 cm definition." : "Example result using centimeters ÷ 2.54 = inches."}</div>
-          {isFocusedInchesToCm && <div>Use the <Link href="/">homepage</Link> as the site home and tool entry; this page is the dedicated inches-to-centimeters hub.</div>}
         </div>
         <Converter initialMode={mode} initialValue={initialValue} showVisualRuler={isFocusedInchesToCm} />
         <div className="core-converter-content">
           <section>
             <h2>{mode === "in-to-cm" ? "Browse inch conversions" : "Browse centimeter conversions"}</h2>
-            <p>Choose a common measurement below for its exact conversion, or browse the site map for more values and tools.</p>
+            <p>{isFocusedInchesToCm
+              ? <>Starting with centimeters? <Link href="/cm-to-inches">Convert cm to inches</Link>.</>
+              : <>Starting with inches? <Link href="/inches-to-cm">Convert inches to cm</Link>.</>}</p>
+            <p>Working from a ruler? Use the <Link href="/fraction-converters">fraction converters</Link> to find the nearest mark. For other units, see <Link href="/length-converters">all length converters</Link>.</p>
             <RelatedLinks sections={hubSections} />
           </section>
           <section>
@@ -85,7 +87,7 @@ export function CoreConverterPage({
             <p className="methodology-link">Review the <Link href="/conversion-methodology">conversion factors, rounding, and authoritative sources</Link>.</p>
           </section>
         </div>
-        <ToolSEOContent config={toolSeoContent[toolKey]} />
+        <Faq items={toolSeoContent[toolKey].faq} />
       </article>
     </>
   );

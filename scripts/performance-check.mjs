@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = process.cwd();
 const outDir = path.join(root, "out");
@@ -73,6 +74,17 @@ const homepageJsFiles = [...new Set(homepageChunkUrls)]
   .filter((url) => url.endsWith(".js"))
   .map(chunkFileFromUrl)
   .filter((file) => file && fs.existsSync(file));
+// Count each initial modern script once. This estimate excludes legacy nomodule and third-party requests.
+const modernScripts = new Set([...homeHtml.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/gi)]
+  .filter(([tag]) => !/\bnomodule\b/i.test(tag))
+  .map(([, url]) => chunkFileFromUrl(url))
+  .filter(Boolean));
+let modernGzipBytes = 0;
+for (const file of modernScripts) {
+  if (!fs.existsSync(file)) fail(`Missing initial script: ${file}`);
+  else modernGzipBytes += gzipSync(fs.readFileSync(file)).length;
+}
+if (!modernGzipBytes) fail("No modern first-party script measured.");
 const homepageFirstPartyJsBytes = homepageJsFiles.reduce((total, file) => total + fileSize(file), 0);
 
 if (homepageFirstPartyJsBytes > budget.homepageFirstPartyJsBytes) {
@@ -91,4 +103,5 @@ if (errors.length) {
 console.log(`PASS: homepage HTML ${Buffer.byteLength(homeHtml)} bytes within ${budget.homeHtmlBytes}.`);
 console.log(`PASS: largest CSS chunk ${largestCssBytes} bytes within ${budget.largestCssBytes}.`);
 console.log(`PASS: homepage first-party JS ${homepageFirstPartyJsBytes} bytes within ${budget.homepageFirstPartyJsBytes}.`);
+console.log(`INFO: homepage modern initial JS estimate ${modernGzipBytes} bytes gzip.`);
 console.log(`PASS: homepage script and Flight chunk counts stay within budget.`);

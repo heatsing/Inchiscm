@@ -70,6 +70,7 @@ export default function HeightConverterPage() {
             title: "Helpful guides",
             links: [
               { href: "/height-conversion-guide", label: "Height conversion guide" },
+              { href: "/height-tools", label: "Height tools and guides" },
               { href: "/height-chart", label: "Height chart" },
             ],
           },

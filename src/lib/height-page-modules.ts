@@ -119,29 +119,24 @@ export function getHeightRelativeContext(feet: number, inches: number) {
 
 export function getHeightFaq(feet: number, inches: number): HeightFaqItem[] {
   const label = heightShortLabel(feet, inches);
-  const fullLabel = heightFullLabel(feet, inches);
-  const formula = getHeightFormula(feet, inches);
-  const resultText = formula.resultText;
+  const { totalInches, resultText } = getHeightFormula(feet, inches);
+  const decimalLabel = `${feet}.${inches}`;
+  const decimalValue = Number(decimalLabel);
   return [
     {
       question: `How tall is ${label} in cm?`,
-      answer: `${fullLabel} is exactly ${resultText} centimeters.`,
+      answer: `${heightFullLabel(feet, inches)} is ${totalInches} inches. Multiply by 2.54 to get exactly ${resultText} cm.`,
+    },
+    inches === 0 ? {
+      question: `How do I enter ${feet} feet in a form with separate boxes?`,
+      answer: `Enter ${feet} in the feet field and 0 in the inches field. If the form only takes total inches, enter ${totalInches}.`,
+    } : {
+      question: `Is ${decimalLabel} feet the same as ${label}?`,
+      answer: `No. In decimal feet, ${decimalLabel} ft equals ${feet} ft ${formatNumber((decimalValue - feet) * 12)} in, or ${formatNumber(decimalValue * 30.48)} cm. For ${label}, enter ${feet} in the feet field and ${inches} in the inches field.`,
     },
     {
-      question: inches === 0 ? `What is ${feet} ft in cm?` : `What is ${feet} ft ${inches} in in cm?`,
-      answer: `${fullLabel} is exactly ${resultText} centimeters.`,
-    },
-    {
-      question: inches === 0 ? `How many cm is ${feet} feet?` : `How many cm is ${feet} ${inches}?`,
-      answer: `${fullLabel} is exactly ${resultText} centimeters.`,
-    },
-    {
-      question: `How is ${label} converted to centimeters?`,
-      answer: `Convert feet to inches (${formula.steps[0].expression}), add ${inches} to get ${formula.totalInches} total inches, then multiply by 2.54: ${formula.steps[2].expression}.`,
-    },
-    {
-      question: `Is ${label} the same as ${resultText} cm?`,
-      answer: `Yes. ${fullLabel} equals exactly ${resultText} cm using 1 inch = 2.54 cm.`,
+      question: `What should I enter for ${label} if only whole centimeters are allowed?`,
+      answer: `Enter ${Math.round(heightToCm(feet, inches))} cm to the nearest centimeter. Keep ${resultText} cm if the form accepts decimals.`,
     },
   ];
 }

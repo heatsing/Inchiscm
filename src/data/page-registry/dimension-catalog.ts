@@ -113,7 +113,9 @@ export function dimensionPageSummary(row: DimensionEntry) {
       : row.example;
   return {
     ...measures, source, target, h1, answer, isRounded,
-    title: `${h1}: ${target} ${row.to} | InchisCm`,
+    title: row.values.length === 3
+      ? `${h1} | ${row.kind === "Luggage" ? "Luggage Dimensions" : "Box Dimensions"}`
+      : `${h1}: ${target} ${row.to} | InchisCm`,
     description: isRounded
       ? `${source} ${sourceUnit} is approximately ${target} ${row.to}. ${exampleDescription}`
       : `${answer} exactly. ${exampleDescription}`,

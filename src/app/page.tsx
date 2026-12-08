@@ -24,6 +24,10 @@ const tools = [
   ["3D Dimensions: CM to Inches", "/cm-to-inches-dimensions#3d"],
   ["Feet & Inches to CM", "/height-converter"],
   ["CM to Feet & Inches", "/cm-to-feet-and-inches"],
+  ["Screen Size Converter", "/screen-size-converter"],
+  ["Screen Tools", "/screen-tools"],
+  ["Fraction Converters", "/fraction-converters"],
+  ["All Length Converters", "/length-converters"],
 ] as const;
 
 const popularInches = [1, 2.5, 5, 6.5, 10, 12, 24, 36, 40, 55];
@@ -48,6 +52,7 @@ const charts = [
   ["CM to Inches Chart", "/cm-to-inch-chart"],
   ["MM to Inches Chart", "/mm-to-inch-chart"],
   ["Height Conversion Chart", "/height-chart"],
+  ["All Conversion Charts", "/conversion-charts"],
 ] as const;
 
 const measurementGuides = [
@@ -57,6 +62,7 @@ const measurementGuides = [
   ["Frame Opening vs. Photo Size", "/frame-opening-vs-photo-size"],
   ["Box Interior vs. Exterior Dimensions", "/box-interior-vs-exterior-dimensions"],
   ["Conversion Methodology", "/conversion-methodology"],
+  ["All Measurement Guides", "/measurement-guides"],
 ] as const;
 
 const faq = [
@@ -143,6 +149,13 @@ export default function Home() {
         </div>
       </section>
 
+      <section className={`${styles.band} ${styles.tinted}`}>
+        <div className="shell">
+          <h2>Conversion Tools</h2>
+          <HomeLinks items={tools} />
+        </div>
+      </section>
+
       <section className={`shell ${styles.gameEntry}`} aria-labelledby="home-game-title">
         <Ruler className={styles.gameEntryRuler} strokeWidth={1.25} aria-hidden="true" />
         <div>
@@ -152,13 +165,6 @@ export default function Home() {
         <Link className={styles.gameEntryLink} href={gamePage.path}>
           Play now <ArrowRight aria-hidden="true" />
         </Link>
-      </section>
-
-      <section className={`${styles.band} ${styles.tinted}`}>
-        <div className="shell">
-          <h2>Conversion Tools</h2>
-          <HomeLinks items={tools} />
-        </div>
       </section>
 
       <section className={styles.band}>
@@ -199,6 +205,7 @@ export default function Home() {
       <section className={`${styles.band} ${styles.tinted}`}>
         <div className="shell">
           <PopularHeightLinks heading="Popular Heights" order="ascending" />
+          <p className="methodology-link"><Link href="/height-tools">Browse all height tools and charts</Link></p>
         </div>
       </section>
 

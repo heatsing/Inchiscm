@@ -79,7 +79,7 @@ export function ConversionTable({ direction, values, inchRows }: { direction: "i
               const row = rowByValue.get(value);
               const result = row ? row.cm : direction === "in-to-cm" ? inchesToCm(value) : cmToInches(value);
               const sourceUnit = direction === "in-to-cm" ? (value === 1 ? "inch" : "inches") : "cm";
-              return <tr key={value} hidden={!isRowVisible(value)}><td>{row?.label ?? `${formatNumber(value)} ${direction === "in-to-cm" ? "in" : "cm"}`}</td><td>{formatNumber(result)} {direction === "in-to-cm" ? "cm" : "in"}</td>{inchRows && <td>{formatNumber(row?.mm ?? value * 25.4)} mm</td>}<td>{row && !row.href ? "Reference" : <Link href={row?.href ?? (direction === "in-to-cm" ? inchSlug(value) : cmSlug(value))}>View {formatNumber(value)} {sourceUnit}</Link>}</td></tr>;
+              return <tr key={value} hidden={!isRowVisible(value)}><td>{row?.label ?? `${formatNumber(value)} ${direction === "in-to-cm" ? "in" : "cm"}`}</td><td>{formatNumber(result)} {direction === "in-to-cm" ? "cm" : "in"}</td>{inchRows && <td>{formatNumber(row?.mm ?? value * 25.4)} mm</td>}<td>{row && !row.href ? "Reference" : <Link prefetch={false} href={row?.href ?? (direction === "in-to-cm" ? inchSlug(value) : cmSlug(value))}>View {formatNumber(value)} {sourceUnit}</Link>}</td></tr>;
             })}
           </tbody>
         </table>

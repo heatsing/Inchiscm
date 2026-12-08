@@ -1,15 +1,5 @@
 type AnalyticsParameter = string | number | boolean;
 
-export function trackAnalyticsEvent(
-  event: string,
-  parameters: Record<string, AnalyticsParameter> = {},
-) {
-  const win = window as typeof window & {
-    dataLayer?: Record<string, unknown>[];
-  };
-  win.dataLayer?.push({ event, ...parameters });
-}
-
 export function trackGa4Event(event: string, parameters: Record<string, AnalyticsParameter> = {}) {
   const win = window as typeof window & {
     dataLayer?: unknown[];
@@ -22,3 +12,6 @@ export function trackGa4Event(event: string, parameters: Record<string, Analytic
   };
   send("event", event, parameters);
 }
+
+// Calculators and the quiz share the same direct GA4 tag and queue.
+export const trackAnalyticsEvent = trackGa4Event;

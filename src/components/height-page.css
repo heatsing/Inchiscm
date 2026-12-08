@@ -94,11 +94,6 @@
 .height-formula-steps { margin: 0 0 12px; padding-left: 22px; }
 .height-formula-steps li + li { margin-top: 6px; }
 .height-context { font-size: 1.02rem; }
-.height-practice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; margin-top: 24px; }
-.height-practice section { min-width: 0; padding-top: 12px; border-block-start: 1px solid var(--line); }
-.height-practice h2 { margin-top: 0; font-size: 1.25rem; }
-.height-practice ul { margin: 0; padding-inline-start: 20px; }
-.height-practice li::marker { color: var(--accent); }
 @keyframes height-result-flash {
   from { background: rgba(13, 107, 69, .18); }
   to { background: transparent; }

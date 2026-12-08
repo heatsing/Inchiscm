@@ -22,11 +22,10 @@ import { ScreenDimensionsCalculator } from "@/components/ScreenDimensionsCalcula
 import { ScreenComparison } from "@/components/ScreenComparison";
 import { HeightResultActions } from "@/components/HeightResultActions";
 import { HeightPageStyles } from "@/components/HeightPageStyles";
-import { FeetToCmConverter } from "@/components/SpecializedConverters";
+import { CmToFeetAndInchesConverter, FeetToCmConverter } from "@/components/SpecializedConverters";
 import {
   cmToInches,
   formatNumber,
-  inchesToCm,
 } from "@/lib/conversions";
 import {
   getCmRelatedLinks,
@@ -117,23 +116,6 @@ function sectionAnchor(heading: string): `#${string}` {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return `#${id || "section"}`;
-}
-
-const recoveryHeightSlugs = new Set(["6-11-in-cm", "4-7-in-cm", "6-8-in-cm", "4-10-in-cm", "6-4-in-cm", "6-10-in-cm"]);
-const decimalNotationSlugs = new Set(["6-11-in-cm", "4-10-in-cm", "6-10-in-cm"]);
-
-function heightNotationClarification(feet: number, inches: number, slug: string) {
-  const label = `${feet}'${inches}"`;
-  const fullLabel = `${feet} feet and ${inches} inches`;
-  const totalInches = feet * 12 + inches;
-  if (decimalNotationSlugs.has(slug)) {
-    const decimalFeetText = `${feet}.${String(inches).padStart(2, "0")}`;
-    const decimalFeet = Number(decimalFeetText);
-    const decimalTotalInches = decimalFeet * 12;
-    const decimalCm = inchesToCm(decimalTotalInches);
-    return `${label} means ${fullLabel}, which is ${totalInches} total inches. ${decimalFeetText} decimal feet is not the same measurement; it equals ${formatNumber(decimalTotalInches, 2)} total inches, or about ${formatNumber(decimalCm)} cm.`;
-  }
-  return `${label} means ${fullLabel}. The apostrophe marks feet and the quote mark marks inches, so this page converts ${totalInches} total inches into centimeters.`;
 }
 
 function ExactInchPage({ value, slug }: { value: number; slug: string }) {
@@ -262,12 +244,10 @@ function FractionCmPage({ slug }: { slug: string }) {
 
 function HeightPage({ feet, inches, slug }: { feet: number; inches: number; slug: string }) {
   const label = inches === 0 ? `${feet} feet` : `${feet}'${inches}"`;
-  const fullLabel = inches === 0 ? `${feet} feet` : `${feet} feet ${inches} inches`;
   const decimalFeetText = decimalFeet(feet, inches);
   const pageData = getHeightPageData(feet, inches);
   const profile = getHeightConversionProfile(feet, inches);
   const modules = getHeightPageModules(feet, inches);
-  const isRecoveryPage = recoveryHeightSlugs.has(slug);
   return (
     <>
       <JsonLd data={graphSchema([
@@ -311,11 +291,11 @@ function HeightPage({ feet, inches, slug }: { feet: number; inches: number; slug
           ))}
         </ol>
         <div className="formula">{modules.formula.compact}</div>
-        <p>{fullLabel} is a height in feet and inches and equals exactly {modules.resultText} centimeters because {feet} feet is {modules.formula.feetToInches} inches, plus {inches} inches is {modules.totalInches} total inches.</p>
+        <p>Each additional inch adds 2.54 cm. Compare the rows below to see how a one-inch difference changes the result.</p>
         <h2 id="nearby-heights">{label} nearby height conversion table</h2>
         <div className="data-table-wrap">
           <table>
-            <caption>Nearby heights within {modules.nearby.length - 1} published one-inch steps</caption>
+            <caption>Nearby heights in one-inch steps</caption>
             <thead><tr><th>Height</th><th>Centimeters</th><th>Total inches</th></tr></thead>
             <tbody>
               {modules.nearby.map((height) => (
@@ -334,35 +314,13 @@ function HeightPage({ feet, inches, slug }: { feet: number; inches: number; slug
         </div>
         <h2 id="height-context">{label} height context</h2>
         <p className="height-context">{modules.context}</p>
-        <p>This height is {modules.totalInches} total inches, or {modules.meterText} meters ({decimalFeetText} decimal feet). Use the exact centimeter value when a form, profile, chart, or specification expects metric units.</p>
+        <p>This height is {modules.totalInches} total inches, or {modules.meterText} meters (about {decimalFeetText} decimal feet). Use the exact centimeter value when a form, profile, chart, or specification expects metric units.</p>
         <HeightScale feet={feet} inches={inches} centimeters={modules.result} />
         <h2>{label} measurement summary</h2>
         <ul>
           {profile.notableRelationships.map((relationship) => <li key={relationship}>{relationship}</li>)}
         </ul>
         <p className="subtle">{profile.precisionNote}</p>
-        {isRecoveryPage && (
-          <>
-            <h2>Height notation for {label}</h2>
-            <p>{heightNotationClarification(feet, inches, slug)}</p>
-            <h2>Precision for {label} in centimeters</h2>
-            <p>The centimeter result uses the exact inch definition: 1 inch = 2.54 cm. The displayed value is suitable for most forms and charts; round only if the form asks for a whole centimeter.</p>
-          </>
-        )}
-        <div className="height-practice">
-          <section>
-            <h2>Value-specific height examples</h2>
-            <ul>
-              {pageData.examples.map((example) => <li key={example.key}>{example.text}</li>)}
-            </ul>
-          </section>
-          <section>
-            <h2>Height rounding tips</h2>
-            <ul>
-              {pageData.tips.map((tip) => <li key={tip}>{tip}</li>)}
-            </ul>
-          </section>
-        </div>
         <RelatedLinks heading="Related length conversions" sections={getHeightRelatedLinks(feet, inches)} />
         <AdSlot />
         <Faq items={modules.faq} />
@@ -401,14 +359,18 @@ function GuidePage({ guide, slug }: { guide: GuideData; slug: string }) {
     ? <PpiCalculator />
     : "screenTool" in guide && guide.screenTool === "aspect-ratio"
       ? <ScreenAspectRatioCalculator defaultWidth={focused.resolutionDefaults?.width} defaultHeight={focused.resolutionDefaults?.height} />
-    : slug === "diagonal-screen-calculator"
+    : slug === "diagonal-screen-calculator" || slug === "how-to-measure-screen-size"
       ? <ScreenDiagonalCalculator />
     : "screenTool" in guide
       ? <ScreenDimensionsCalculator defaultDiagonal={screenDefaults.diagonal} defaultAspectRatio={screenDefaults.aspectRatio} defaultCustomRatio={focused.screenDefaults?.customWidth && focused.screenDefaults.customHeight ? { width: focused.screenDefaults.customWidth, height: focused.screenDefaults.customHeight } : undefined} />
     : slug === "common-product-dimensions-in-cm"
       ? <DimensionsConverter direction="in-to-cm" defaultLength={22} defaultWidth={14} defaultHeight={9} />
-      : "tool" in guide
-    ? <LengthConverter defaultFrom={guide.tool.defaultFrom} defaultTo={guide.tool.defaultTo} defaultValue={guide.tool.defaultValue} compact presets={guide.tool.presets} />
+    : slug === "how-to-convert-cm-to-feet-and-inches"
+      ? <CmToFeetAndInchesConverter defaultCm={170} />
+    : slug === "how-to-convert-feet-and-inches-to-cm"
+      ? <FeetToCmConverter defaultFeet={5} defaultInches={8} />
+    : "tool" in guide
+    ? <LengthConverter defaultFrom={guide.tool.defaultFrom} defaultTo={guide.tool.defaultTo} defaultValue={guide.tool.defaultValue} compact showVisualRuler={slug === "how-to-read-a-ruler" || slug === "how-to-convert-decimal-inches-to-fractions"} presets={guide.tool.presets} />
     : slug === "height-conversion-guide"
     ? <FeetToCmConverter defaultFeet={5} defaultInches={8} />
     : slug === "screen-size-vs-width-height"

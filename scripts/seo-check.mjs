@@ -44,7 +44,7 @@ const dimensionExamples = new Map([
     quantities: ["516.128 cm²", "4:5"],
   }],
   ["/dimensions/22x14x9-inches-to-cm", {
-    title: "22 × 14 × 9 Inches in cm: 55.88 × 35.56 × 22.86 cm | InchisCm",
+    title: "22 × 14 × 9 Inches in cm | Luggage Dimensions",
     description: "22 × 14 × 9 inches = 55.88 × 35.56 × 22.86 cm exactly. See each converted side, volume, and the calculation formula.",
     answer: "22 × 14 × 9 inches = 55.88 × 35.56 × 22.86 cm",
     quantities: ["2,772 in³", "45,424.941408 cm³", "45.424941408 L"],
@@ -410,8 +410,18 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
       fail(`Missing one-hop ${status} from ${from} to ${to} in out/_redirects.`);
     }
     if (sitemapPathSet.has(from)) fail(`Height alias ${from} must not appear in the sitemap.`);
-    if (!sitemapPathSet.has(to)) fail(`Height canonical ${to} must remain in the sitemap.`);
-    if (!publishedHeightCanonicalSet.has(to)) fail(`Height alias ${from} targets unpublished ${to}.`);
+    const [target, fragment] = to.split("#");
+    if (!sitemapPathSet.has(target)) fail(`Height canonical ${target} must remain in the sitemap.`);
+    const decimal = from.match(/^\/(\d+\.[1-9]\d*)-feet-(?:in|to)-cm$/);
+    if (decimal) {
+      const feet = Number(decimal[1]);
+      const expectedId = "ft-" + String(feet).replace(".", "-");
+      const expectedCm = Number((feet * 30.48).toFixed(4));
+      const row = read(htmlFileForPath("/feet-to-cm")).split(`id="${expectedId}"`)[1]?.split("</tr>")[0];
+      if (target !== "/feet-to-cm" || fragment !== expectedId || !row?.includes(`>${expectedCm} cm<`)) {
+        fail(`Decimal feet alias ${from} needs an exact static answer of ${expectedCm} cm at ${to}.`);
+      }
+    } else if (!publishedHeightCanonicalSet.has(to)) fail(`Height alias ${from} targets unpublished ${to}.`);
     if (publishedHeightCanonicalSet.has(from)) fail(`Must not redirect live height canonical ${from}.`);
     if (publishedInchCanonicalSet.has(from)) fail(`Must not redirect live inch canonical ${from}.`);
     if (fs.existsSync(htmlFileForPath(from))) fail(`Height alias ${from} must not export indexable HTML.`);
@@ -503,10 +513,10 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
     ["/5-5-to-cm", "/5-5-in-cm"],
     ["/4-7-en-cm", "/4-7-in-cm"],
     ["/6-11-feet-to-cm", "/6-11-in-cm"],
-    ["/6.11-feet-in-cm", "/6-11-in-cm"],
-    ["/6.11-feet-to-cm", "/6-11-in-cm"],
+    ["/6.11-feet-in-cm", "/feet-to-cm#ft-6-11"],
+    ["/6.11-feet-to-cm", "/feet-to-cm#ft-6-11"],
     ["/4-foot-7-to-cm", "/4-7-in-cm"],
-    ["/4.10-feet-in-cm", "/4-10-in-cm"],
+    ["/4.10-feet-in-cm", "/feet-to-cm#ft-4-1"],
     ["/6-foot-4-to-cm", "/6-4-in-cm"],
     ["/how-tall-is-6-11-in-cm", "/6-11-in-cm"],
     ["/how-tall-is-6-11", "/6-11-in-cm"],
@@ -564,6 +574,15 @@ for (const pathname of sitemapPaths) {
   }
   scanForbiddenUnicode(path.relative(root, htmlFile), html);
   const visibleHtml = withoutScriptsAndStyles(html);
+  const main = visibleHtml.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+  const mainIds = [...main.matchAll(/\sid="([^"]+)"/gi)].map((match) => match[1]);
+  if (!main || new Set(mainIds).size !== mainIds.length) fail(`Missing main or duplicate anchors on ${pathname}.`);
+  if (/\b\d+ ft 12 in\b/.test(main.replace(/<!--.*?-->/g, ""))) fail(`Uncarried 12 inches on ${pathname}.`);
+  if (pathname === "/") {
+    for (const hub of ["length-converters", "height-tools", "screen-tools", "fraction-converters", "measurement-guides", "conversion-charts"]) {
+      if (!main.includes(`href="/${hub}"`)) fail(`Missing contextual homepage link to /${hub}.`);
+    }
+  }
 
   const titleMatches = [...html.matchAll(/<title>([\s\S]*?)<\/title>/gi)];
   const descriptionTags = [...html.matchAll(/<meta\b[^>]*>/gi)]
@@ -632,8 +651,8 @@ for (const pathname of sitemapPaths) {
     fail("Homepage must include WebSite JSON-LD.");
   }
   if (pathname === "/game") {
-    if (title !== "Inch & CM Challenge – Test Your Measurement Skills | InchisCm"
-      || description !== "Inch & CM Challenge Game | InchisCm"
+    if (title !== "Inch & CM Challenge – 10 Measurement Questions | InchisCm"
+      || !description.includes("10 questions")
       || h1 !== "Inch & CM Challenge") {
       fail("Measurement quiz needs the specified title, description, and H1.");
     }
@@ -781,7 +800,9 @@ for (const pathname of sitemapPaths) {
     const unitLower = unit.toLowerCase();
     const cm = Number((value * 2.54).toFixed(4));
     const mm = (cm * 10).toLocaleString("en-US", { maximumFractionDigits: 4 });
-    const expectedTitle = `${valueText} ${unit} in cm: ${cm} cm (Length Conversion) | InchisCm`;
+    const baseTitle = `${valueText} ${unit} in cm: ${cm} cm`;
+    const fullTitle = `${baseTitle} (Length Conversion) | InchisCm`;
+    const expectedTitle = fullTitle.length > 60 ? `${baseTitle} | InchisCm` : fullTitle;
     const expectedDescriptionLead = `${valueText} ${unitLower} = ${cm} cm exactly (${mm} mm).`;
     if (title !== expectedTitle) fail(`Inch title mismatch on ${pathname}. Expected "${expectedTitle}", got "${title}".`);
     if (!description.startsWith(expectedDescriptionLead) || !description.endsWith("inches × 2.54.")) {
@@ -814,6 +835,13 @@ for (const pathname of sitemapPaths) {
     const feet = heightMatch ? Number(heightMatch[1]) : Number(feetMatch[1]);
     const inches = heightMatch ? Number(heightMatch[2]) : 0;
     const cm = Number(((feet * 12 + inches) * 2.54).toFixed(4)).toString();
+    const faq = visibleHtml.match(/<section class="faq">[\s\S]*?<\/section>/i)?.[0] ?? "";
+    const answers = [...faq.matchAll(/<details>[\s\S]*?<p>(.*?)<\/p>/gi)].map((match) => match[1]);
+    const notation = inches ? `${Number((Number(`${feet}.${inches}`) * 30.48).toFixed(4))} cm` : "separate boxes";
+    if (answers.length !== 3 || new Set(answers).size !== 3 || !faq.includes(notation)
+      || !faq.includes(`Enter ${Math.round(Number(cm))} cm`)) {
+      fail(`Height FAQ must explain the exact value, notation and whole centimeters on ${pathname}.`);
+    }
     const footWord = feet === 1 ? "foot" : "feet";
     const inchWord = inches === 1 ? "inch" : "inches";
     const shortLabel = inches === 0 ? `${feet} feet` : `${feet}'${inches}"`;
@@ -1171,11 +1199,6 @@ for (const [pathname, feet, inches, cm, nearHref, farHref, compact, multiply] of
   }
   if (!visible.includes(`href="${nearHref}"`) || !visible.includes(`href="${farHref}"`)) {
     fail(`${pathname} nearby table must include crawlable links to ${nearHref} and ${farHref}.`);
-  }
-  const faqCount = (visible.match(/<section class="faq">[\s\S]*?<\/section>/i)?.[0].match(/<details>/g) || []).length;
-  if (faqCount !== 5) fail(`${pathname} height FAQ must have exactly 5 questions, got ${faqCount}.`);
-  if (!visible.includes("How tall is") || !visible.includes("the same as")) {
-    fail(`${pathname} height FAQ must include How tall and Is … the same as query language.`);
   }
   if (/&#x27;|&apos;|&#39;|&quot;/.test(titleRaw) || !titleRaw.includes(`${feet}'${inches}"`)) {
     fail(`${pathname} title must keep literal ${feet}'${inches}" marks, got: ${titleRaw}`);

@@ -325,13 +325,13 @@ test("published height feet/foot aliases 301 one hop to the canonical height slu
     ["/6-feet-11-to-cm", "/6-11-in-cm"],
     ["/6-foot-11-inches-to-cm", "/6-11-in-cm"],
     ["/6-feet-11-inches-to-cm", "/6-11-in-cm"],
-    ["/6.11-feet-in-cm", "/6-11-in-cm"],
-    ["/6.11-feet-to-cm", "/6-11-in-cm"],
-    ["/6.10-feet-in-cm", "/6-10-in-cm"],
-    ["/4.10-feet-in-cm", "/4-10-in-cm"],
-    ["/4.7-feet-in-cm", "/4-7-in-cm"],
-    ["/4.7-feet-to-cm", "/4-7-in-cm"],
-    ["/6.1-feet-in-cm", "/6-1-in-cm"],
+    ["/6.11-feet-in-cm", "/feet-to-cm#ft-6-11"],
+    ["/6.11-feet-to-cm", "/feet-to-cm#ft-6-11"],
+    ["/6.10-feet-in-cm", "/feet-to-cm#ft-6-1"],
+    ["/4.10-feet-in-cm", "/feet-to-cm#ft-4-1"],
+    ["/4.7-feet-in-cm", "/feet-to-cm#ft-4-7"],
+    ["/4.7-feet-to-cm", "/feet-to-cm#ft-4-7"],
+    ["/6.1-feet-in-cm", "/feet-to-cm#ft-6-1"],
     ["/4-foot-7-to-cm", "/4-7-in-cm"],
     ["/6-foot-4-to-cm", "/6-4-in-cm"],
     ["/how-tall-is-6-11-in-cm", "/6-11-in-cm"],
@@ -362,7 +362,7 @@ test("published height feet/foot aliases 301 one hop to the canonical height slu
     assert.equal(pathRedirectMap.get(from), to, `${from} should be a published path 301 to ${to}`);
     assert.equal(redirectMap.has(from), false, `numeric inch generator must not own ${from}`);
     assert.equal(heightRedirectMap.has(to), false, `${to} must remain the canonical, not a redirect source`);
-    assert.ok(heightCanonicals.has(to), `${to} must be a published height canonical`);
+    assert.ok(heightCanonicals.has(to) || to.startsWith("/feet-to-cm#ft-"), `unpublished target ${to}`);
     const hit = firstMatchingPathRedirect(from, generatedRules);
     assert.equal(hit?.to, to);
     assert.equal(hit?.status, 301);
@@ -423,11 +423,13 @@ test("height alias rules are a closed set of already published heights", () => {
       from,
       /^\/(?:how-tall-is-\d+-\d+(?:-in-cm)?|\d+-\d+-height-(?:in-)?cm|\d+(?:,|%2[Cc])\d+-(?:in|en)-cm|\d{3}-in-cm|\d+-(?:feet|foot)(?:-\d+(?:-(?:inch|inches))?)?-in-cm|\d+-\d+-(?:feet|foot)-(?:in|to)-cm|\d+-\d+-(?:to|en|a)-cm|\d+-(?:feet|foot)-\d+(?:-inches)?-to-cm|\d+\.\d+-feet-(?:in|to)-cm|\d+ft\d+(?:in)?-in-cm|\d+ft\d+in-cm|\d+ft-\d+(?:in)?-in-cm|\d+ft0(?:in)?-in-cm|\d+ft-0(?:in)?-in-cm|\d+ft-in-cm|\d+-ft-\d+-in-cm|\d+(?:['\u2019]|%27|%E2%80%99)\d+-in-cm)$/,
     );
-    assert.match(to, /^\/(?:\d+-\d+-in-cm|\d+-feet-in-cm)$/);
+    const decimal = from.match(/^\/(\d+\.[1-9]\d*)-feet-/);
+    if (decimal) assert.equal(to, "/feet-to-cm#ft-" + String(Number(decimal[1])).replace(".", "-"));
+    else assert.match(to, /^\/(?:\d+-\d+-in-cm|\d+-feet-in-cm)$/);
     assert.notEqual(from, to);
     assert.equal(from.includes("*"), false);
     assert.equal(from.includes(":"), false);
-    assert.ok(heightCanonicals.has(to), `target ${to} is not a published height canonical`);
+    if (!decimal) assert.ok(heightCanonicals.has(to), `target ${to} is not a published height canonical`);
     assert.equal(heightCanonicals.has(from), false, `must not redirect live height canonical ${from}`);
     assert.equal(canonicals.has(from), false, `must not redirect live inch canonical ${from}`);
     assert.equal(heightRedirectMap.has(to), false, `redirect chain through ${to}`);
@@ -569,4 +571,16 @@ test("cm alias rules are a closed set of already published cm values", () => {
   }
   assert.equal(pathRedirectMap.get("/1-inch-to-cm"), "/1-inch-in-cm");
   assert.equal(pathRedirectMap.has("/999999-inches-to-cm"), false);
+});
+
+test("every non-integer decimal foot alias preserves its value independently of height notation", () => {
+  const decimals = heightRedirects.filter(({from}) => /^\/\d+\.[1-9]\d*-feet-(in|to)-cm$/.test(from));
+  assert.equal(decimals.length, 110);
+  for (const {from, to} of decimals) {
+    const value = Number(from.slice(1).split("-")[0]);
+    assert.equal(to, "/feet-to-cm#ft-" + String(value).replace(".", "-"));
+  }
+  assert.equal(heightRedirectMap.get("/5-feet-8-inches-in-cm"), "/5-8-in-cm");
+  assert.equal(heightRedirectMap.get("/5.8-feet-in-cm"), "/feet-to-cm#ft-5-8");
+  assert.equal(heightRedirectMap.get("/4.10-feet-in-cm"), heightRedirectMap.get("/4.1-feet-in-cm"));
 });

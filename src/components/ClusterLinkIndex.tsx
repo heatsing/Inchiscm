@@ -19,7 +19,7 @@ export function ClusterLinkIndex({ sections }: { sections: ClusterSection[] }) {
           <ul>
             {section.links.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>{item.label}</Link>
+                <Link prefetch={false} href={item.href}>{item.label}</Link>
               </li>
             ))}
           </ul>

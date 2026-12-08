@@ -15,7 +15,7 @@ import {
   guides,
   isGuideSlug,
 } from "./content";
-import { CONVERSION_DATA_UPDATED_AT, DIMENSION_CONTENT_UPDATED_AT, routeUpdatedAt } from "./constants";
+import { MEASUREMENT_REVIEWED_AT, CONVERSION_DATA_UPDATED_AT, DIMENSION_CONTENT_UPDATED_AT, routeUpdatedAt } from "./constants";
 import { getCmRelatedLinks, getFractionCmRelatedLinks, getGuideRelatedLinks, getHeightRelatedLinks, getInchRelatedLinks } from "@/lib/internal-links";
 import { getCmNumericModules, getInchNumericModules } from "@/lib/numeric-page-modules";
 import { FRACTION_CM_PAGES, getFractionCmPageData, type FractionCmSpec } from "@/lib/fraction-cm";
@@ -31,15 +31,16 @@ function baselineScore(contentItems: number, relatedLinks: RouteLinkSection[]): 
   const internalLinkCount = relatedLinks.reduce((total, section) => total + section.links.length, 0);
   const content = Math.min(40, 20 + contentItems * 2);
   const internalLinks = internalLinkCount >= 2 ? 20 : internalLinkCount * 10;
-  const score = content + 20 + internalLinks + 10;
+  // A template can establish structure, but intent and demand require a human review.
+  const score = content + internalLinks;
   return {
     score,
     grade: score >= 85 ? "A" : score >= 70 ? "B" : "C",
-    releaseDecision: score >= 85 ? "publish" : "observe",
+    releaseDecision: "observe",
     content,
-    searchIntent: 20,
+    searchIntent: 0,
     internalLinks,
-    demandEvidence: 10,
+    demandEvidence: 0,
   };
 }
 
@@ -125,8 +126,8 @@ function heightDefinition(feet: number, inches: number): RouteDefinition {
     faq: data.faq,
     relatedLinks,
     breadcrumbLabel: data.breadcrumbLabel,
-    updatedAt: DIMENSION_CONTENT_UPDATED_AT,
-    seoScore: baselineScore(data.examples.length + data.tips.length + data.faq.length, relatedLinks),
+    updatedAt: MEASUREMENT_REVIEWED_AT,
+    seoScore: baselineScore(data.faq.length + 2, relatedLinks),
   };
 }
 
@@ -188,7 +189,8 @@ function guideDefinition(slug: string): RouteDefinition {
     faq,
     relatedLinks,
     breadcrumbLabel: guide.title,
-    updatedAt: referencesForDimensionGuide(path).length ? DIMENSION_CONTENT_UPDATED_AT
+    updatedAt: routeUpdatedAt(path) === MEASUREMENT_REVIEWED_AT ? MEASUREMENT_REVIEWED_AT
+      : referencesForDimensionGuide(path).length ? DIMENSION_CONTENT_UPDATED_AT
       : isNew ? CONVERSION_DATA_UPDATED_AT
         : focusedGuideSpecs.some((page) => page.slug === slug) ? "2026-11-15" : routeUpdatedAt(path),
     seoScore: baselineScore(faq.length + guide.sections.length, relatedLinks),

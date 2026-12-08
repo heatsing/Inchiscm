@@ -1,3 +1,4 @@
+import { measurementLessons } from "./measurement-lessons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { conversionFactor, convertLength, formatLength, type LengthUnit } from "@/lib/length-units";
@@ -216,6 +217,65 @@ function fractionGuide(numerator: number, denominator: number): [string, GuideLi
 
 const fractionEntries = fractions.map(([numerator, denominator]) => fractionGuide(numerator, denominator));
 
+const screenQuestions: Record<string, FaqItem> = {
+  "tv-dimensions-calculator": {
+    question: "Will a 55-inch TV fit a 48-inch opening?",
+    answer: "A 55-inch 16:9 panel alone is about 47.94 inches wide. The frame leaves almost no margin. Check the full set width and required ventilation clearance before choosing a cabinet.",
+  },
+  "monitor-dimensions-calculator": {
+    question: "How much desk width do two 27-inch monitors need?",
+    answer: "Two 16:9 panels side by side span about 47.07 inches before frames and gaps. For an angled setup, measure the desk depth and check where the bases will sit.",
+  },
+  "laptop-screen-size-calculator": {
+    question: "Will every 14-inch laptop fit a 14-inch sleeve?",
+    answer: "Compare the closed laptop’s outside width, depth and thickness with the sleeve’s internal dimensions. The diagonal describes only the screen, and the keyboard deck can extend beyond it.",
+  },
+  "screen-width-calculator": {
+    question: "How can I estimate the largest 16:9 diagonal for a given width?",
+    answer: "Multiply the available panel width by √337 ÷ 16. A 100 cm active width corresponds to a diagonal of about 114.73 cm, or 45.17 inches. Leave room for the frame first.",
+  },
+  "screen-height-calculator": {
+    question: "How do I check whether a monitor clears a shelf?",
+    answer: "Measure from the desktop to the shelf. Compare that clearance with the assembled monitor height at your preferred stand position. The panel height alone omits the gap under the screen.",
+  },
+  "diagonal-screen-calculator": {
+    question: "Can I combine a width in inches with a height in centimeters?",
+    answer: "Convert both sides to the same unit first. For example, 10 inches is 25.4 cm. With a height of 19.05 cm, the diagonal is 31.75 cm, or 12.5 inches.",
+  },
+  "resolution-to-ppi-calculator": {
+    question: "Does changing display scaling change the PPI?",
+    answer: "The physical pixel count and panel diagonal stay the same. Use the native resolution for PPI. Scaling changes how large the interface appears.",
+  },
+  "16-9-screen-size-calculator": {
+    question: "Do 1920 × 1080 and 3840 × 2160 have the same shape?",
+    answer: "Both reduce to 16:9. At the same diagonal their physical width and height match, while the second panel has twice as many pixels along each edge.",
+  },
+  "16-10-screen-size-calculator": {
+    question: "How much taller is a 16:10 screen than a 16:9 screen of the same width?",
+    answer: "At 32 cm wide, a 16:10 screen is 20 cm high and a 16:9 screen is 18 cm high. The 2 cm difference applies when the widths match.",
+  },
+  "21-9-screen-size-calculator": {
+    question: "Why does my 3440 × 1440 display differ from a 21:9 estimate?",
+    answer: "The pixel ratio simplifies to 43:18. The 21:9 label simplifies to 42:18. For square pixels, use Custom ratio with 3440 and 1440 for a closer estimate.",
+  },
+  "4-3-screen-size-calculator": {
+    question: "How much space does 16:9 video use on a 4:3 screen?",
+    answer: "On a 40 × 30 cm screen, a full-width 16:9 video is 22.5 cm tall. With no cropping, the bars above and below are 3.75 cm each.",
+  },
+  "tablet-screen-size-calculator": {
+    question: "Does rotating a tablet change the diagonal?",
+    answer: "The width and height swap in portrait view. The diagonal and display area stay the same. Use the shorter side as the portrait width.",
+  },
+  "projector-screen-size-calculator": {
+    question: "Is the projection surface as wide as the entire screen housing?",
+    answer: "A 100-inch 16:9 image spans about 87.16 inches. The border and roller housing add width. Use the specified housing size for the wall and the image size for projection.",
+  },
+  "ultrawide-screen-dimensions-calculator": {
+    question: "How do I compare an ultrawide with my current monitor?",
+    answer: "Compare the visible heights first if you want the same vertical workspace. Then compare the widths. For a curved display, use the manufacturer’s outside dimensions for desk clearance.",
+  },
+};
+
 const screenEntries: [string, GuideLike, string, FaqItem[]][] = [
   ["tv-dimensions-calculator", "TV Dimensions Calculator", "Estimate TV screen width and height from diagonal size and aspect ratio, excluding bezels, stands, and casing.", "dimensions"],
   ["monitor-dimensions-calculator", "Monitor Dimensions Calculator", "Estimate monitor width, height, and diagonal centimeters from diagonal inches and aspect ratio.", "dimensions"],
@@ -232,6 +292,7 @@ const screenEntries: [string, GuideLike, string, FaqItem[]][] = [
   ["projector-screen-size-calculator", "Projector Screen Size Calculator", "Estimate projection screen width and height from diagonal size and aspect ratio.", "dimensions"],
   ["ultrawide-screen-dimensions-calculator", "Ultrawide Screen Dimensions Calculator", "Estimate ultrawide display dimensions from diagonal size and aspect ratio.", "dimensions"],
 ].map(([slug, title, description, tool]) => {
+  if (!screenQuestions[slug]) throw new Error(`Missing screen question for ${slug}`);
   const defaults = getScreenDefaults(slug);
   const defaultDiagonal = defaults.diagonal;
   const ratio = getAspectRatio(defaults.aspectRatio);
@@ -250,16 +311,12 @@ const screenEntries: [string, GuideLike, string, FaqItem[]][] = [
       sections: [
         { heading: "What this screen calculator does", body: <p>{isDiagonal ? "Enter the visible screen width and height in the same unit to calculate its diagonal. Do not include the bezel or stand." : isPpi ? "Enter horizontal and vertical pixel counts plus the diagonal in inches to calculate pixel density." : isWidth ? `Use the diagonal and aspect ratio to find the visible panel width. The ${defaultDiagonal}-inch ${defaults.aspectRatio} example starts below; check the manufacturer’s exterior width separately if you are fitting a desk or cabinet.` : isHeight ? `Use the diagonal and aspect ratio to find the visible panel height. The ${defaultDiagonal}-inch ${defaults.aspectRatio} example starts below; a stand and bezel can increase the actual device height.` : `Enter a diagonal and choose an aspect ratio to calculate visible panel width and height. This page starts at ${defaultDiagonal} inches and ${defaults.aspectRatio}.`}</p> },
         { heading: "Example result", body: isDiagonal ? <p>A screen measuring 40 cm wide and 30 cm high has a 50 cm diagonal, or approximately 19.69 inches.</p> : isPpi ? <p>A 24-inch screen at 1920 × 1080 pixels has approximately 91.79 pixels per inch.</p> : <p>A {defaultDiagonal}-inch {defaults.aspectRatio} display is approximately {formatLength(dimensions.widthInches, 2)} inches wide and {formatLength(dimensions.heightInches, 2)} inches tall ({formatLength(dimensions.widthCm, 2)} × {formatLength(dimensions.heightCm, 2)} cm), before bezels or casing.</p> },
-        { heading: "Screen measurement formula", body: <p>{isDiagonal ? "Diagonal = √(width² + height²). Convert the result between inches and centimeters using 1 inch = 2.54 cm." : isPpi ? "PPI = √(horizontal pixels² + vertical pixels²) ÷ diagonal inches." : "For a ratio w:h, width = diagonal × w ÷ √(w² + h²), and height = diagonal × h ÷ √(w² + h²). A marketed 21:9 monitor may use a different exact pixel ratio; select Custom ratio for its resolution."}</p> },
-        { heading: "Related screen tools", body: <p>Use the <Link href="/screen-tools">screen tools hub</Link>, <Link href="/screen-size-converter">screen size converter</Link>, or <Link href="/ppi-calculator">PPI calculator</Link>.</p> },
+        { heading: "Screen measurement formula", body: <p>{isDiagonal ? "Diagonal = √(width² + height²). Convert the result between inches and centimeters using 1 inch = 2.54 cm." : isPpi ? "PPI = √(horizontal pixels² + vertical pixels²) ÷ diagonal inches." : "For a ratio w:h, width = diagonal × w ÷ √(w² + h²), and height = diagonal × h ÷ √(w² + h²)."}</p> },
+        { heading: "Related screen tools", body: <p>Use the <Link href="/screen-tools">screen tools</Link>, <Link href="/screen-size-converter">screen size converter</Link>, or <Link href="/ppi-calculator">PPI calculator</Link>.</p> },
       ],
     },
     isDiagonal ? "Screen diagonal = √(width² + height²). A 40 × 30 cm panel has a 50 cm diagonal (about 19.69 inches)." : isPpi ? "Divide the diagonal pixel count by diagonal inches to calculate pixels per inch." : isWidth ? `A ${defaultDiagonal}-inch ${defaults.aspectRatio} panel is about ${formatLength(dimensions.widthCm, 2)} cm wide; this is visible screen width, not outside device width.` : isHeight ? `A ${defaultDiagonal}-inch ${defaults.aspectRatio} panel is about ${formatLength(dimensions.heightCm, 2)} cm high; this is visible screen height, not height including a stand.` : `At ${defaults.aspectRatio}, a ${defaultDiagonal}-inch screen is approximately ${formatLength(dimensions.widthCm, 2)} cm wide and ${formatLength(dimensions.heightCm, 2)} cm tall, excluding the frame.`,
-    [
-      { question: "Does the result include the bezel?", answer: "No. The calculation estimates the visible display area, not the frame, casing, stand, or mount." },
-      { question: "Is screen size measured diagonally?", answer: "Yes. Advertised screen size is normally the diagonal measurement." },
-      { question: "Can two screens with the same diagonal have different widths?", answer: "Yes. Different aspect ratios produce different width and height values." },
-    ],
+    [screenQuestions[slug]],
   ] as [string, GuideLike, string, FaqItem[]];
 });
 
@@ -369,38 +426,19 @@ const fractionInchToCmChart: [string, GuideLike, string, FaqItem[]] = [
   ],
 ];
 
-const guideEntries: [string, GuideLike, string, FaqItem[]][] = [
-  ["how-to-read-a-ruler", "How to Read a Ruler", "Learn how inch marks, fractions, centimeters, and millimeters appear on common rulers."],
-  ["how-to-read-a-tape-measure", "How to Read a Tape Measure", "Read tape-measure inch fractions, foot marks, and metric markings with practical examples."],
-  ["how-to-measure-screen-size", "How to Measure Screen Size", "Measure screen diagonal size correctly and understand why width and height are different."],
-  ["how-to-convert-feet-and-inches-to-cm", "How to Convert Feet and Inches to CM", "Convert feet-and-inches height or length values to centimeters with total inches first."],
-  ["how-to-convert-cm-to-feet-and-inches", "How to Convert CM to Feet and Inches", "Convert centimeters to feet and inches with decimal inches, whole feet, and remaining inches."],
-  ["how-to-convert-decimal-inches-to-fractions", "How to Convert Decimal Inches to Fractions", "Turn decimal inches into nearby ruler fractions without mixing exact and rounded values."],
-  ["metric-vs-imperial-length", "Metric vs Imperial Length", "Compare metric and imperial length units, formulas, and common measurement contexts."],
-  ["how-to-round-measurements", "How to Round Measurements", "Round length measurements safely after conversion while preserving exact values when needed."],
-  ["measurement-accuracy-vs-precision", "Measurement Accuracy vs Precision", "Understand accuracy, precision, rounding, and tool limits for length measurements."],
-  ["common-length-conversion-formulas", "Common Length Conversion Formulas", "Review the most useful length conversion formulas for inches, cm, mm, feet, meters, yards, miles, and kilometers."],
-].map(([slug, title, description]) => [
-  slug,
-  {
+const guideEntries: [string, GuideLike, string, FaqItem[]][] = measurementLessons.map((lesson) => {
+  const { slug, title, description, converter, sections, answer, faq } = lesson;
+  const guide: GuideLike = {
     title,
     description,
-    initialValue: 10,
-    tool: { defaultFrom: "in", defaultTo: "cm", defaultValue: 10, presets: [1, 10, 12, 25.4] },
-    sections: [
-      { heading: "Short method", body: <p>Start with the unit shown on the measuring tool, convert with the exact factor where one exists, and round only after the calculation.</p> },
-      { heading: "Worked example", body: <p>For example, 10 inches × 2.54 = 25.4 cm. If a ruler fraction is involved, convert the fraction to decimal inches first.</p> },
-      { heading: "Common mistakes", body: <ul><li>Rounding before converting.</li><li>Mixing diagonal screen size with width.</li><li>Treating estimated measurements as exact specifications.</li></ul> },
-      { heading: "Related tools", body: <p>Use the <Link href="/measurement-guides">measurement guides hub</Link>, <Link href="/length-converters">length converters</Link>, and <Link href="/conversion-charts">conversion charts</Link>.</p> },
-    ],
-  },
-  `${title} gives a direct measurement method, verified examples, common mistakes, and links to the right calculator.`,
-  [
-    { question: "Should I convert before rounding?", answer: "Yes. Convert first, then round the final displayed value for the task." },
-    { question: "Can I use estimates for exact specifications?", answer: "No. Estimates are useful for rough planning, but exact specifications need a measured value." },
-    { question: "Which tool should I use next?", answer: "Use the converter or chart linked on the page that matches your source and target units." },
-  ],
-]);
+    sections: sections.map(([heading, text]) => ({ heading, body: <p>{text}</p> })),
+  };
+  if (converter) {
+    const [defaultFrom, defaultTo, defaultValue, presets] = converter;
+    guide.tool = { defaultFrom, defaultTo, defaultValue, presets };
+  }
+  return [slug, guide, answer, [faq]];
+});
 
 const conversionChartsHub: [string, GuideLike, string, FaqItem[]] = [
   "conversion-charts",

@@ -28,7 +28,7 @@ export function RelatedLinks({ sections, heading }: { sections: RelatedLinkSecti
             <ul>
               {section.links.map((link) => (
                 <li key={`${section.title}-${link.href}-${link.label}`}>
-                  <Link href={link.href}>{link.label}</Link>
+                  <Link href={link.href} prefetch={section.links.length > 10 ? false : null}>{link.label}</Link>
                 </li>
               ))}
             </ul>
