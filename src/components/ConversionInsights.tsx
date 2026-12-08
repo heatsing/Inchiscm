@@ -85,17 +85,17 @@ export function HeightScale({
   inches: number;
   centimeters: number;
 }) {
-  const min = 130;
-  const max = 220;
+  const min = Math.min(130, Math.floor(centimeters / 10) * 10);
+  const max = Math.max(220, Math.ceil(centimeters / 10) * 10);
   const marker = Math.max(0, Math.min(100, ((max - centimeters) / (max - min)) * 100));
-  const marks = [220, 210, 200, 190, 180, 170, 160, 150, 140, 130];
+  const marks = Array.from({ length: (max - min) / 10 + 1 }, (_, i) => max - i * 10);
   const label = inches === 0 ? `${feet} feet` : `${feet}'${inches}"`;
 
   return (
     <figure className="height-scale" aria-label={`Height scale for ${label}`}>
-      <div className="height-scale-track">
+      <div className="height-scale-track" style={{ height: (marks.length - 1) * 25 }}>
         {marks.map((mark) => (
-          <div className="height-scale-row" key={mark}>
+          <div className="height-scale-row" key={mark} style={{ top: `${((max - mark) / (max - min)) * 100}%` }}>
             <span>{mark} cm</span>
             <i aria-hidden="true" />
           </div>
@@ -105,7 +105,7 @@ export function HeightScale({
           <strong>{label}</strong>
         </div>
       </div>
-      <figcaption>{label} positioned on a centimeter height scale from 130 cm to 220 cm.</figcaption>
+      <figcaption>{`${label} = ${formatLength(centimeters, 2)} cm on a scale from ${min} to ${max} cm.`}</figcaption>
     </figure>
   );
 }

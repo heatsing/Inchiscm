@@ -120,8 +120,8 @@ export function DimensionsHub({ direction }: { direction: DimensionDirection }) 
             <section key={mode} className="dimension-block" id={`${mode}d`} aria-labelledby={`dimensions-${mode}d-heading`}>
               <h2 id={`dimensions-${mode}d-heading`}>{headings[mode]}</h2>
               {mode === 2
-                ? <p>Use width and height for photo prints, frames, posters, and flat product panels. Area is the product of the two converted sides.</p>
-                : <p>Use all three sides for boxes, luggage, furniture, and packages. A rectangular volume uses all three measurements. One cubic inch is exactly 16.387064 cm³, and 1 L is exactly 1,000 cm³.</p>}
+                ? <p>Use width and height to compare <Link href="/photo-aspect-ratio-and-print-size">photo print proportions</Link> with <Link href="/picture-frame-sizes-in-cm">picture frame sizes</Link>. Area is the product of the two converted sides.</p>
+                : <p>Check <Link href="/how-to-read-box-dimensions">the order of the three box dimensions</Link> before comparing packages. A rectangular volume uses all three measurements. One cubic inch is exactly 16.387064 cm³, and 1 L is exactly 1,000 cm³.</p>}
               <DimensionsConverter
                 direction={direction}
                 defaultMode={mode}

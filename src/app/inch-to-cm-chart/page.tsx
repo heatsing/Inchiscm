@@ -13,7 +13,13 @@ export default function InchChartPage() {
       path="/inch-to-cm-chart"
       direction="in-to-cm"
       values={integerInches}
-      extraLinkSections={[{ title: "Published decimal inches", links: getDecimalInchChartLinks() }]}
+      extraLinkSections={[
+        { title: "More charts", links: [
+          { href: "/fraction-inch-to-cm-chart", label: "Fractional inches to cm" },
+          { href: "/conversion-charts", label: "All conversion charts" },
+        ] },
+        { title: "Decimal inches", links: getDecimalInchChartLinks() },
+      ]}
     />
   );
 }

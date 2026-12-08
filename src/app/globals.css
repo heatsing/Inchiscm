@@ -181,3 +181,6 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.decimal-feet-table tr:target > * { background: var(--soft); font-weight: 700; }
+.decimal-feet-table tr { scroll-margin-block-start: 6rem; }

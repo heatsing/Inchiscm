@@ -6,38 +6,59 @@ import {
   decimalInchesToFeetAndInches,
   decimalInchesToFraction,
   formatLength,
+  splitAbsoluteInches,
 } from "@/lib/length-units";
 
 type HeightMode = "feet-to-cm" | "cm-to-feet";
 
+// Number inputs reject the thousands separators used in display text.
+function cmInputValue(cm: number) {
+  return formatLength(cm, 4).replaceAll(",", "");
+}
+
 function cmToHeightParts(cm: number) {
   const totalInches = convertLength(cm, "cm", "in");
-  let feet = Math.floor(totalInches / 12);
-  let inches = totalInches - feet * 12;
-  if (Number(inches.toFixed(4)) >= 12) {
-    feet += 1;
-    inches = 0;
-  }
-  return { feet, inches, totalInches };
+  return { ...splitAbsoluteInches(totalInches), totalInches };
 }
 
 export function FeetToCmConverter({
   defaultFeet = 5,
   defaultInches = 8,
   embedded = false,
+  decimalLinks = false,
 }: {
   defaultFeet?: number;
   defaultInches?: number;
   /** Height pages pin the live result and use the denser converter layout. */
   embedded?: boolean;
+  decimalLinks?: boolean;
 }) {
   const id = useId();
   const defaultCm = convertLength(defaultFeet * 12 + defaultInches, "in", "cm");
   const [mode, setMode] = useState<HeightMode>("feet-to-cm");
   const [feet, setFeet] = useState(String(defaultFeet));
   const [inches, setInches] = useState(String(defaultInches));
-  const [cm, setCm] = useState(formatLength(defaultCm, 4));
+  const [cm, setCm] = useState(cmInputValue(defaultCm));
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  useEffect(() => {
+    if (!decimalLinks) return;
+    function selectDecimalRow() {
+      const match = /^#ft-(\d+)-(\d+)$/.exec(window.location.hash);
+      if (!match || !document.getElementById(match[0].slice(1))) return;
+      const value = Number(`${match[1]}.${match[2]}`);
+      setMode("feet-to-cm");
+      setFeet(String(value));
+      setInches("0");
+      setCm(cmInputValue(value * 30.48));
+      setCopyStatus("idle");
+    }
+    const frame = requestAnimationFrame(selectDecimalRow);
+    window.addEventListener("hashchange", selectDecimalRow);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", selectDecimalRow);
+    };
+  }, [decimalLinks]);
   const feetValue = Number(feet);
   const inchValue = Number(inches);
   const cmValue = Number(cm);
@@ -69,7 +90,9 @@ export function FeetToCmConverter({
   }, [cmIsValid, cmValue, feetIsValid, feetValue, inchValue, inchesIsValid, mode]);
 
   const inputIsValid = mode === "feet-to-cm" ? feetIsValid && inchesIsValid : cmIsValid;
-  const heightText = result === null ? "" : `${result.feet} ft ${formatLength(result.inches, 4)} in`;
+  const heightText = result === null ? "" : !Number.isInteger(result.feet) && result.inches === 0
+    ? `${result.feet} ft`
+    : decimalInchesToFeetAndInches(result.totalInches);
   const resultSignature = result === null ? "invalid" : `${mode}|${heightText}|${formatLength(result.centimeters, 4)}`;
   const [pulse, setPulse] = useState(false);
   const skipPulse = useRef(true);
@@ -87,7 +110,7 @@ export function FeetToCmConverter({
 
   function syncFromFeet() {
     if (!feetIsValid || !inchesIsValid) return;
-    setCm(formatLength(convertLength(feetValue * 12 + inchValue, "in", "cm"), 4));
+    setCm(cmInputValue(convertLength(feetValue * 12 + inchValue, "in", "cm")));
   }
 
   function syncFromCm() {
@@ -111,7 +134,7 @@ export function FeetToCmConverter({
     setMode("feet-to-cm");
     setFeet(String(defaultFeet));
     setInches(String(defaultInches));
-    setCm(formatLength(defaultCm, 4));
+    setCm(cmInputValue(defaultCm));
     setCopyStatus("idle");
   }
 
@@ -153,7 +176,7 @@ export function FeetToCmConverter({
       <div className="height-converter-grid" id={panelId} aria-labelledby={mode === "feet-to-cm" ? feetTabId : cmTabId}>
         <div className="field">
           <label htmlFor={`${id}-feet`}>Feet</label>
-          <div className="field-wrap"><input id={`${id}-feet`} type="number" min="0" step="1" inputMode="numeric" value={mode === "cm-to-feet" && result ? String(result.feet) : feet} readOnly={mode === "cm-to-feet"} onChange={(event) => setFeet(event.target.value)} aria-invalid={mode === "feet-to-cm" && !feetIsValid} aria-describedby={`${id}-result`} /><span className="unit">ft</span></div>
+          <div className="field-wrap"><input id={`${id}-feet`} type="number" min="0" step="any" inputMode="decimal" value={mode === "cm-to-feet" && result ? String(result.feet) : feet} readOnly={mode === "cm-to-feet"} onChange={(event) => setFeet(event.target.value)} aria-invalid={mode === "feet-to-cm" && !feetIsValid} aria-describedby={`${id}-result`} /><span className="unit">ft</span></div>
         </div>
         <div className="field">
           <label htmlFor={`${id}-inches`}>Inches</label>
@@ -161,7 +184,7 @@ export function FeetToCmConverter({
         </div>
         <div className="field">
           <label htmlFor={`${id}-cm`}>Centimeters</label>
-          <div className="field-wrap"><input id={`${id}-cm`} type="number" min="0" step="any" inputMode="decimal" readOnly={mode === "feet-to-cm"} value={mode === "feet-to-cm" && result ? formatLength(result.centimeters, 4) : cm} onChange={(event) => setCm(event.target.value)} aria-invalid={mode === "cm-to-feet" && !cmIsValid} aria-describedby={`${id}-result`} /><span className="unit">cm</span></div>
+          <div className="field-wrap"><input id={`${id}-cm`} type="number" min="0" step="any" inputMode="decimal" readOnly={mode === "feet-to-cm"} value={mode === "feet-to-cm" && result ? cmInputValue(result.centimeters) : cm} onChange={(event) => setCm(event.target.value)} aria-invalid={mode === "cm-to-feet" && !cmIsValid} aria-describedby={`${id}-result`} /><span className="unit">cm</span></div>
         </div>
       </div>
       <div className="converter-actions">

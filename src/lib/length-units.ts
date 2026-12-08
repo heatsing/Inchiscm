@@ -23,6 +23,7 @@ export function convertLength(value: number, from: LengthUnit, to: LengthUnit) {
   const fromUnit = unitMap.get(from);
   const toUnit = unitMap.get(to);
   if (!fromUnit || !toUnit) throw new Error("Unsupported length unit");
+  if (from === to) return value;
   return (value * fromUnit.meters) / toUnit.meters;
 }
 
@@ -128,12 +129,17 @@ export function decimalInchesToFraction(value: number, denominator = 16) {
   return `${sign}${whole ? `${whole} ` : ""}${fraction}"`;
 }
 
-export function decimalInchesToFeetAndInches(value: number) {
-  const sign = value < 0 ? "-" : "";
+/** Normalize at display precision so a rounded remainder of 12 carries into feet. */
+export function splitAbsoluteInches(value: number) {
   const absolute = Math.abs(value);
   const feet = Math.floor(absolute / 12);
-  const inches = absolute - feet * 12;
-  return `${sign}${feet} ft ${formatLength(inches, 4)} in`;
+  const inches = Number(formatLength(absolute - feet * 12, 4));
+  return inches === 12 ? { feet: feet + 1, inches: 0 } : { feet, inches };
+}
+
+export function decimalInchesToFeetAndInches(value: number) {
+  const { feet, inches } = splitAbsoluteInches(value);
+  return `${value < 0 ? "-" : ""}${feet} ft ${inches} in`;
 }
 
 export function parseHeightInput(input: string) {

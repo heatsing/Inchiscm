@@ -76,7 +76,8 @@ export function getInchPageData(value: number) {
     key: `${valueText}-inch-example-${index}`,
     text: `${valueText} ${unitLower} can describe ${example}; in metric terms, that is ${cmText} cm or ${mmText} millimeters.`,
   }));
-  const title = `${valueText} ${unit} in cm: ${cmText} cm (Length Conversion) | InchisCm`;
+  const fullTitle = `${valueText} ${unit} in cm: ${cmText} cm (Length Conversion) | InchisCm`;
+  const title = fullTitle.length > 60 ? fullTitle.replace(" (Length Conversion)", "") : fullTitle;
   const descriptionContext = value === 40
     ? `How many centimeters are in ${valueText} ${unitLower}? Convert with inches × 2.54.`
     : `${profile.tips[0]} To convert to centimeters, use inches × 2.54.`;

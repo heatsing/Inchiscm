@@ -332,7 +332,7 @@ export function getInchesToCmHubSections(): LinkSection[] {
       links: publishedInchLinks([1, 2, 5, 6, 8, 10, 11, 12, 13, 16, 18, 20, 24, 27, 32, 36, 48, 55, 60, 72, 100]),
     },
     {
-      title: "Published decimal inches",
+      title: "Decimal inches",
       links: publishedInchLinks([0.25, 0.5, 0.75, 1.5, 2.5, 5.5, 6.5, 10.5, 11.6, 12.5, 24.75, 25.5, 31.5]),
     },
     {

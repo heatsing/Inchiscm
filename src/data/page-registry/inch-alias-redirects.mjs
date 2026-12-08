@@ -432,7 +432,10 @@ export function publishedHeightAliasRedirects(values = allHeights()) {
         throw new Error(`Duplicate height alias ${from}`);
       }
       seen.add(from);
-      redirects.push({ from, to: canonical, status: 301 });
+      // Decimal feet and feet-plus-inches are distinct measurements.
+      const decimal = from.match(/^\/(\d+\.[1-9]\d*)-feet-(?:in|to)-cm$/);
+      const to = decimal ? `/feet-to-cm#ft-${numberToSlug(Number(decimal[1]))}` : canonical;
+      redirects.push({ from, to, status: 301 });
     }
   }
 

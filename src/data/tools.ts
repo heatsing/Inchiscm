@@ -56,7 +56,7 @@ export const toolSeoContent = {
       "Compare common inch values or open an exact conversion page for a specific measurement.",
     ],
     introduction:
-      "This dedicated inches-to-centimeters hub turns whole or decimal inch measurements into centimeters with a clear formula and the exact 2.54 factor. Use it when a product, ruler, screen, box, shelf, or drawing is listed in inches and you need the focused inch-to-cm workflow, charts, and exact pages. The homepage remains the site home and tool entry.",
+      "Enter whole inches, decimal inches, or a ruler fraction to see the equivalent in centimeters.",
     howItWorks: [
       "Enter the inch value in the converter field.",
       "The page returns the centimeter result using the exact 2.54 conversion factor.",
@@ -93,14 +93,12 @@ export const toolSeoContent = {
       { href: "/inch-to-cm-chart", label: "Inch to CM Chart", reason: "Browse common inch values from 1 to 100." },
       { href: "/cm-to-inches", label: "CM to Inches Converter", reason: "Reverse the conversion." },
       { href: "/how-to-convert-inches-to-cm", label: "Formula Guide", reason: "Learn the exact method and examples." },
-      { href: "/24-inches-in-cm", label: "24 Inches in CM", reason: "Current high-signal exact inch page." },
+      { href: "/24-inches-in-cm", label: "24 Inches in CM", reason: "Check why two feet measure 60.96 cm." },
     ],
     faq: [
-      { question: "What is the formula for inches to cm?", answer: "Multiply inches by 2.54 to get centimeters." },
-      { question: "Can I convert decimal inches to centimeters?", answer: "Yes. Decimal values such as 0.5, 13.3, and 15.6 inches can be converted." },
-      { question: "How many cm is 12 inches?", answer: "12 inches equals exactly 30.48 cm." },
-      { question: "Is the inches to cm conversion exact?", answer: "Yes. One inch is exactly 2.54 centimeters." },
-      { question: "What page should I use for feet and inches height?", answer: "Use the height converter because it separates feet from remaining inches before converting to centimeters." },
+      { question: "How do I enter 2 inches and 3/16?", answer: "Type 2 3/16 with a space after the 2. It equals 2.1875 inches, or 5.55625 cm." },
+      { question: "Why does 1.2 inches differ from 1 1/2 inches?", answer: "The decimal 0.2 is one fifth of an inch. That makes 1.2 inches equal to 3.048 cm. A half inch is 0.5, so 1 1/2 inches equals 3.81 cm." },
+      { question: "Can I hold an object against the on-screen ruler?", answer: "Use the ruler to identify marks. Browser zoom and display density can change its physical size. Use a real ruler to measure an object." },
     ],
   },
   cmToInches: {

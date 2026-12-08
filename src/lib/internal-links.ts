@@ -59,15 +59,15 @@ function circularSiblings(slugs: string[], slug: string) {
 function expansionRelatedLinks(slug: string): LinkSection[] | null {
   if (slug === "conversion-charts") {
     return uniqueSections([
-      { title: "Published charts", links: chartIndexLinks() },
+      { title: "Unit conversion charts", links: chartIndexLinks() },
       { title: "Core tools", links: [link("/length-converters", "Length converters"), link("/height-tools", "Height tools"), link("/fraction-converters", "Fraction converters"), link("/site-map", "Full HTML site map")] },
     ]);
   }
   if (expansionUnitSlugs.includes(slug)) {
     return uniqueSections([
-      { title: "Parent hub", links: [link("/length-converters", "Length converters")] },
+      { title: "Browse by topic", links: [link("/length-converters", "Length converters")] },
       { title: "Related unit converters", links: circularSiblings(expansionUnitSlugs, slug) },
-      { title: "Core tools", links: [link("/", "Inch is CM home"), link("/inches-to-cm", "Inches to cm hub"), link("/conversion-charts", "Conversion charts")] },
+      { title: "Core tools", links: [link("/", "Inch is CM home"), link("/inches-to-cm", "Inches to cm converter"), link("/conversion-charts", "Conversion charts")] },
     ]);
   }
   if (expansionFractionSlugs.includes(slug)) {
@@ -76,9 +76,9 @@ function expansionRelatedLinks(slug: string): LinkSection[] | null {
       ? FRACTION_CM_PAGES.find((page) => page.numerator === Number(mmMatch[1]) && page.denominator === Number(mmMatch[2]))
       : null;
     return uniqueSections([
-      { title: "Parent hub", links: [link("/fraction-converters", "Fraction converters")] },
+      { title: "Browse by topic", links: [link("/fraction-converters", "Fraction converters")] },
       {
-        title: "Centimeter landing",
+        title: "Equivalent in centimeters",
         links: cmTwin
           ? [link(fractionCmPath(cmTwin.numerator, cmTwin.denominator), fractionCmPageLabel(cmTwin))]
           : [link("/fraction-inch-to-cm-chart", "Fraction inch to cm chart")],
@@ -90,29 +90,40 @@ function expansionRelatedLinks(slug: string): LinkSection[] | null {
   if (slug === "fraction-inch-to-cm-chart") {
     return uniqueSections([
       { title: "Common fraction inch to cm pages", links: FRACTION_CM_PAGES.map((page) => link(fractionCmPath(page.numerator, page.denominator), fractionCmPageLabel(page))) },
-      { title: "Parent hub", links: [link("/conversion-charts", "Conversion charts"), link("/fraction-converters", "Fraction converters")] },
+      { title: "Browse by topic", links: [link("/conversion-charts", "Conversion charts"), link("/fraction-converters", "Fraction converters")] },
       { title: "Related charts", links: [link("/fraction-inch-to-mm-chart", "Fraction inch to mm chart"), link("/inch-to-cm-chart", "Inch to cm chart")] },
     ]);
   }
   if (expansionScreenSlugs.includes(slug)) {
     return uniqueSections([
-      { title: "Parent hub", links: [link("/screen-tools", "Screen tools")] },
+      { title: "Browse by topic", links: [link("/screen-tools", "Screen tools")] },
       { title: "Related screen calculators", links: circularSiblings(expansionScreenSlugs, slug) },
       { title: "Core tools", links: [link("/screen-size-converter", "Screen size converter"), link("/screen-dimensions-calculator", "Screen dimensions calculator"), link("/ppi-calculator", "PPI calculator")] },
     ]);
   }
   if (expansionChartSlugs.includes(slug)) {
     return uniqueSections([
-      { title: "Parent hub", links: [link("/conversion-charts", "Conversion charts")] },
+      { title: "Browse by topic", links: [link("/conversion-charts", "Conversion charts")] },
       { title: "Related charts", links: circularSiblings(expansionChartSlugs, slug) },
       { title: "Core tools", links: [link("/length-converters", "Length converters"), link("/height-tools", "Height tools"), link("/fraction-converters", "Fraction converters")] },
     ]);
   }
   if (expansionMeasurementGuideSlugs.includes(slug)) {
+    const companions: Record<string, string[]> = {
+      "how-to-read-a-ruler": ["how-to-read-a-tape-measure", "how-to-convert-decimal-inches-to-fractions", "fraction-inch-to-cm-chart"],
+      "how-to-read-a-tape-measure": ["how-to-read-a-ruler", "how-to-measure-product-dimensions", "tape-measure-fractions-guide"],
+      "how-to-measure-screen-size": ["screen-size-converter", "screen-aspect-ratio-calculator", "screen-tools"],
+      "how-to-convert-feet-and-inches-to-cm": ["feet-to-cm", "height-chart", "how-to-convert-cm-to-feet-and-inches"],
+      "how-to-convert-cm-to-feet-and-inches": ["cm-to-feet-and-inches", "height-chart", "how-to-convert-feet-and-inches-to-cm"],
+      "how-to-convert-decimal-inches-to-fractions": ["decimal-inches-to-fractions", "how-to-read-a-ruler", "fraction-inch-to-mm-chart"],
+      "metric-vs-imperial-length": ["yards-to-meters", "feet-to-meters", "common-length-conversion-formulas"],
+      "how-to-round-measurements": ["measurement-accuracy-vs-precision", "conversion-methodology", "inches-to-mm"],
+      "measurement-accuracy-vs-precision": ["how-to-round-measurements", "how-to-read-a-ruler", "conversion-methodology"],
+      "common-length-conversion-formulas": ["length-converters", "conversion-charts", "metric-vs-imperial-length"],
+    };
     return uniqueSections([
-      { title: "Parent hub", links: [link("/measurement-guides", "Measurement guides")] },
-      { title: "Related guides", links: circularSiblings(expansionMeasurementGuideSlugs, slug) },
-      { title: "Core tools", links: [link("/length-converters", "Length converters"), link("/conversion-charts", "Conversion charts"), link("/conversion-methodology", "Conversion methodology")] },
+      { title: "Measurement references", links: [link("/measurement-guides", "All measurement guides")] },
+      { title: "Related calculations and guides", links: companions[slug].map((item) => link(`/${item}`, labelFromSlug(item))) },
     ]);
   }
   return null;
@@ -193,7 +204,8 @@ export function getInchRelatedLinks(value: number): LinkSection[] {
   const screenLinks = isCommonScreenSize(value)
     ? [link("/screen-size-converter", "Screen size converter"), link("/screen-size-vs-width-height", "Screen diagonal vs width and height")]
     : [];
-  const sizeGuideLinks = value === 24 ? [link("/how-big-is-24-inches", "How big is 24 inches?")] : [];
+  const sizeGuideLinks = value === 24 ? [link("/how-big-is-24-inches", "How big is 24 inches?")]
+    : value === 55 ? [link("/55-inch-tv-dimensions", "55-inch TV width and height")] : [];
   const fractionPage = findFractionCmPage(value);
   const fractionLandingLinks = fractionPage
     ? [link(fractionCmPath(fractionPage.numerator, fractionPage.denominator), fractionCmPageLabel(fractionPage))]
@@ -225,7 +237,7 @@ export function getInchRelatedLinks(value: number): LinkSection[] {
       ],
     },
     {
-      title: "Nearby published conversions",
+      title: "Nearby measurements",
       links: nearby.map((item) => link(inchSlug(item), inchPageLabel(item))),
     },
   ]);
@@ -254,7 +266,7 @@ export function getCmRelatedLinks(value: number): LinkSection[] {
       ],
     },
     {
-      title: "Nearby published conversions",
+      title: "Nearby measurements",
       links: nearby.map((item) => link(cmSlug(item), cmPageLabel(item))),
     },
   ]);
@@ -351,7 +363,7 @@ export function getFractionCmRelatedLinks(spec: FractionCmSpec): LinkSection[] {
       ],
     },
     {
-      title: "Nearby published fractions",
+      title: "Nearby fractions",
       links: nearby,
     },
   ]);
@@ -430,7 +442,7 @@ export function getGuideRelatedLinks(slug: string): LinkSection[] {
 
   if (slug === "length-converters") {
     return uniqueSections([
-      { title: "Main tools", links: [link("/", "Inch is CM home"), link("/inches-to-cm", "Inches to cm hub"), link("/cm-to-inches", "CM to inches")] },
+      { title: "Main tools", links: [link("/", "Inch is CM home"), link("/inches-to-cm", "Inches to cm converter"), link("/cm-to-inches", "CM to inches"), link("/mm-to-inches", "Millimeters to inches")] },
       ...lengthUnitConverterSections(),
       { title: "Related hubs", links: [link("/fraction-converters", "Fraction converters"), link("/height-tools", "Height tools"), link("/screen-tools", "Screen tools"), link("/site-map", "Full HTML site map")] },
     ]);
@@ -438,7 +450,7 @@ export function getGuideRelatedLinks(slug: string): LinkSection[] {
   if (slug === "fraction-converters") {
     return uniqueSections([
       { title: "Practical fraction tasks", links: focusedGuideGroups.fractions.map((page) => link("/" + page.slug, page.title)) },
-      { title: "Published fraction pages", links: fractionConverterLinks() },
+      { title: "Fraction conversion tables", links: fractionConverterLinks() },
       { title: "Related converters", links: [link("/inches-to-cm", "Inches to cm"), link("/inches-to-mm", "Inches to mm"), link("/fraction-inch-to-cm-chart", "Fraction inch to cm chart"), link("/length-converters", "Length converters")] },
     ]);
   }
@@ -452,14 +464,14 @@ export function getGuideRelatedLinks(slug: string): LinkSection[] {
   if (slug === "screen-tools") {
     return uniqueSections([
       { title: "Screen size questions", links: focusedGuideGroups.screens.slice(0, 10).map((page) => link("/" + page.slug, page.title)) },
-      { title: "Published screen calculators", links: screenToolLinks().filter((item) => item.href !== "/screen-tools") },
+      { title: "Screen calculators", links: screenToolLinks().filter((item) => item.href !== "/screen-tools") },
       { title: "Related tools", links: [link("/inch-to-cm-chart", "Inch to cm chart"), link("/length-converters", "Length converters")] },
     ]);
   }
   if (slug === "measurement-guides") {
     return uniqueSections([
       { title: "Guide hubs", links: guideHubs.filter((item) => item.href !== "/measurement-guides") },
-      { title: "Published measurement guides", links: measurementGuideLinks() },
+      { title: "Measurement methods", links: measurementGuideLinks() },
       { title: "Practical guides", links: [link("/how-to-measure-inches-without-a-ruler", "Measure inches without a ruler"), link("/tape-measure-fractions-guide", "Tape measure fractions"), link("/metric-vs-imperial-units", "Metric vs imperial units")] },
     ]);
   }
@@ -472,7 +484,7 @@ export function getGuideRelatedLinks(slug: string): LinkSection[] {
   }
   if (unitPairSlugs.has(slug)) {
     return uniqueSections([
-      { title: "Parent hub", links: [link("/length-converters", "Length converters")] },
+      { title: "Browse by topic", links: [link("/length-converters", "Length converters")] },
       { title: "Reference values", links: unitValueLinks(`/${slug}`) },
       { title: "Related unit converters", links: [link("/feet-to-inches", "Feet to inches"), link("/inches-to-feet", "Inches to feet"), link("/meters-to-feet", "Meters to feet"), link("/feet-to-meters", "Feet to meters"), link("/miles-to-km", "Miles to km"), link("/km-to-miles", "KM to miles")].filter((item) => !item.href.includes(slug)) },
       { title: "Core tools", links: [link("/inches-to-cm", "Inches to cm"), link("/cm-to-inches", "CM to inches"), link("/metric-vs-imperial-units", "Metric vs imperial units")] },
@@ -480,14 +492,14 @@ export function getGuideRelatedLinks(slug: string): LinkSection[] {
   }
   if (["decimal-inches-to-fractions", "fractions-to-decimal-inches", "tape-measure-fractions-guide"].includes(slug)) {
     return uniqueSections([
-      { title: "Parent hub", links: [link("/fraction-converters", "Fraction converters")] },
+      { title: "Browse by topic", links: [link("/fraction-converters", "Fraction converters")] },
       { title: "Related fraction pages", links: fractionTools.filter((item) => !item.href.includes(slug)) },
       { title: "Core tools", links: [link("/inches-to-cm", "Inches to cm"), link("/inches-to-mm", "Inches to mm"), link("/length-converters", "Length converters")] },
     ]);
   }
   if (["ppi-calculator", "screen-aspect-ratio-calculator", "screen-dimensions-calculator"].includes(slug)) {
     return uniqueSections([
-      { title: "Parent hub", links: [link("/screen-tools", "Screen tools")] },
+      { title: "Browse by topic", links: [link("/screen-tools", "Screen tools")] },
       { title: "Related screen tools", links: screenTools.filter((item) => !item.href.includes(slug)) },
       { title: "Core tools", links: [link("/screen-size-converter", "Screen size converter"), link("/screen-size-vs-width-height", "Screen size vs width and height"), link("/length-converters", "Length converters")] },
     ]);
@@ -532,7 +544,7 @@ export function getGuideRelatedLinks(slug: string): LinkSection[] {
     {
       title: "Helpful guides",
       links: [
-        link("/inch-vs-cm", "Inch vs cm"),
+        ...(slug === "inch-vs-cm" ? [link("/measurement-guides", "All measurement guides")] : [link("/inch-vs-cm", "Inch vs cm")]),
         link("/metric-vs-imperial-units", "Metric vs imperial units"),
         link("/why-is-one-inch-2-54-cm", "Why one inch equals 2.54 cm"),
         link("/conversion-methodology", "Conversion methodology"),

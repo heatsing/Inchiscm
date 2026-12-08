@@ -43,6 +43,7 @@ export default function ScreenSizeConverterPage() {
         <p className="lead">A 15.6-inch screen has a 39.624 cm diagonal. Enter any diagonal and aspect ratio to estimate the visible display width and height.</p>
         <ScreenDimensionsCalculator defaultDiagonal={15.6} defaultAspectRatio="16:9" />
         <div className="answer-box"><strong>Important:</strong> Two screens with the same diagonal can have different width and height dimensions when their aspect ratios differ. Bezels also add to the overall device size.</div>
+        <p>Know the resolution? Check the <Link href="/screen-aspect-ratio-calculator">aspect ratio</Link> or calculate <Link href="/ppi-calculator">pixels per inch</Link>. Browse <Link href="/screen-tools">all screen tools</Link> for TV and monitor sizes.</p>
         <ScreenComparison />
         <h2>How screen width and height are calculated</h2>
         <p>The diagonal and aspect ratio form a right triangle. For an aspect ratio of width <em>w</em> to height <em>h</em>, use:</p>

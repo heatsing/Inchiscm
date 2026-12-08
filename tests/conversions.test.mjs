@@ -121,3 +121,13 @@ test("calculates screen PPI from resolution and diagonal", () => {
   assert.equal(calculatePpi(1920, 1080, 0), null);
   assert.equal(calculatePpi(1920, -1080, 24), null);
 });
+
+test("whole feet carry correctly when the remainder rounds to twelve inches", () => {
+  for (const value of [12, 24, 36, 48, 60, 96]) {
+    assert.equal(convertLength(value, "in", "in"), value);
+    assert.equal(decimalInchesToFeetAndInches(value - 1e-10), `${value / 12} ft 0 in`);
+  }
+  assert.equal(decimalInchesToFeetAndInches(11.9999), "0 ft 11.9999 in");
+  assert.equal(decimalInchesToFeetAndInches(12.0001), "1 ft 0.0001 in");
+  assert.equal(decimalInchesToFeetAndInches(-23.999999), "-2 ft 0 in");
+});

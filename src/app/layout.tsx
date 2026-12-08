@@ -65,7 +65,7 @@ export default function RootLayout({
         <main id="main-content">{children}</main>
         <footer className="site-footer">
           <div className="shell footer-inner">
-            <p>Copyright © 2026 <Link href="/">Inch is CM</Link> · Last updated July 2026</p>
+            <p>Copyright © 2026 <Link href="/">Inch is CM</Link></p>
             <nav className="footer-links" aria-label="Website policies">
               <Link href="/privacy-policy">Privacy Policy</Link>
               <Link href="/terms-of-service">Terms of Service</Link>
