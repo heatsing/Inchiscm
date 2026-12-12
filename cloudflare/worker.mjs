@@ -10,17 +10,23 @@ const redirectsByPath = new Map(redirects.map((rule) => [
 ]));
 
 const worker = {
-  fetch(request, env) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const rule = redirectsByPath.get(aliasKey(url.pathname));
-    if (!rule) return env.ASSETS.fetch(request);
+    if (rule) {
+      const target = new URL(rule.to, url);
+      target.search = url.search;
+      return new Response(null, {
+        status: rule.status,
+        headers: { Location: `${target.pathname}${target.search}${target.hash}` },
+      });
+    }
 
-    const target = new URL(rule.to, url);
-    target.search = url.search;
-    return new Response(null, {
-      status: rule.status,
-      headers: { Location: `${target.pathname}${target.search}${target.hash}` },
-    });
+    if (request.method !== "GET" && request.method !== "HEAD") return env.ASSETS.fetch(request);
+
+    // Load the error page directly so Static Assets cannot normalize a missing URL into a redirect.
+    const errorPage = await env.ASSETS.fetch(new Request(new URL("/404", url), { method: request.method }));
+    return new Response(errorPage.body, { status: 404, headers: errorPage.headers });
   },
 };
 
