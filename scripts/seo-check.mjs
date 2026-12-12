@@ -1,22 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import {
   FRACTION_CM_UNREDUCED_ALIAS_REDIRECTS,
   LEGACY_HUB_REDIRECTS,
-  MISSING_PATH_404_FALLBACK,
   PROTECTED_HEIGHT_PATHS,
   UNKNOWN_PATH_SAMPLES,
   UNPUBLISHED_CM_ALIAS_SAMPLES,
   UNPUBLISHED_HEIGHT_ALIAS_SAMPLES,
   UNPUBLISHED_INCH_ALIAS_SAMPLES,
-  firstMatchingPathRedirect,
-  formatNetlifyRedirectsFile,
-  isHostScopedRedirect,
-  isMissingPath404Fallback,
-  isOpenPathSplat,
-  isPathLevelRedirectSplat,
-  parseNetlifyRedirectsFile,
-  parseNetlifyTomlRedirects,
   publishedCmAliasRedirects,
   publishedCmCanonicals,
   publishedHeightAliasRedirects,
@@ -29,6 +21,7 @@ import {
 
 const root = process.cwd();
 const outDir = path.join(root, "out");
+const redirectArtifact = "cloudflare/.generated/redirects.json";
 const siteOrigin = "https://inchiscm.com";
 const errors = [];
 const dimensionDetailPattern = /^\/dimensions\/(\d+(?:-\d+)?x\d+(?:-\d+)?(?:x\d+(?:-\d+)?)?)-(inches-to-cm|cm-to-inches)$/;
@@ -183,13 +176,13 @@ const packageJson = JSON.parse(read(path.join(root, "package.json")));
 const verifyScript = packageJson.scripts?.verify ?? "";
 const buildScript = packageJson.scripts?.build ?? "";
 if (!verifyScript.includes("npm run site:check")) {
-  fail("npm run verify must include npm run site:check so Netlify runs the exported-HTML audit.");
+  fail("npm run verify must include npm run site:check for the deployment HTML audit.");
 }
 if (!verifyScript.includes("npm run performance:check")) {
-  fail("npm run verify must include npm run performance:check so Netlify enforces basic speed budgets.");
+  fail("npm run verify must include npm run performance:check to enforce speed budgets.");
 }
 if (!buildScript.includes("scripts/generate-inch-alias-redirects.mjs")) {
-  fail("npm run build must generate published-inch alias redirects into out/_redirects.");
+  fail(`npm run build must generate published alias redirects into ${redirectArtifact}.`);
 }
 if (!buildScript.includes("scripts/unescape-height-marks.mjs")) {
   fail("npm run build must unescape height feet/inches marks in exported HTML.");
@@ -209,37 +202,21 @@ if (/offers:\s*\{/.test(seoSource)) {
   fail("src/lib/seo.ts must not attach Offer markup to free converters.");
 }
 
-const netlifyToml = read(path.join(root, "netlify.toml"));
-const netlifyRedirectBlocks = netlifyToml.split("[[redirects]]").slice(1);
-function hasForcedHostRedirect(from, to) {
-  return netlifyRedirectBlocks.some((block) => (
-    block.includes(`from = "${from}"`)
-    && block.includes(`to = "${to}"`)
-    && block.includes("status = 301")
-    && block.includes("force = true")
-  ));
+const { assets, compatibility_flags, main } = JSON.parse(read(path.join(root, "wrangler.jsonc")));
+if (main !== "./cloudflare/worker.mjs" || assets?.directory !== "./out" || assets.binding !== "ASSETS") {
+  fail("wrangler.jsonc must deploy the site's Worker with the out/ assets bound as ASSETS.");
 }
-if (!hasForcedHostRedirect("http://www.inchiscm.com/*", "https://inchiscm.com/:splat")) {
-  fail("netlify.toml must send http://www.inchiscm.com/* to https://inchiscm.com/:splat in one 301 hop.");
+if (assets?.html_handling !== "drop-trailing-slash" || assets?.not_found_handling !== "404-page") {
+  fail("wrangler.jsonc must serve slashless HTML URLs and use the exported 404 page for missing assets.");
 }
-if (!hasForcedHostRedirect("https://www.inchiscm.com/*", "https://inchiscm.com/:splat")) {
-  fail("netlify.toml must send https://www.inchiscm.com/* to https://inchiscm.com/:splat in one 301 hop.");
+if (!compatibility_flags?.includes("assets_navigation_has_no_effect")) {
+  fail("wrangler.jsonc must route browser navigations to the redirect Worker before using the 404 page.");
 }
-if (!hasForcedHostRedirect("http://inchiscm.com/*", "https://inchiscm.com/:splat")) {
-  fail("netlify.toml must send http://inchiscm.com/* to https://inchiscm.com/:splat in one 301 hop.");
+if (!fs.existsSync(path.join(outDir, "404.html"))) {
+  fail("out/404.html is missing; add the exported not-found page before deployment.");
 }
-const netlifyTomlRedirects = parseNetlifyTomlRedirects(netlifyToml);
-if (netlifyTomlRedirects.some((rule) => isOpenPathSplat(rule.from))) {
-  fail("netlify.toml must not use a path-level splat; put missing-path 404 last in out/_redirects so published 301s still win.");
-}
-const tomlPathRedirects = netlifyTomlRedirects.filter((rule) => !isHostScopedRedirect(rule.from));
-if (tomlPathRedirects.length > 0) {
-  fail(
-    `netlify.toml has ${tomlPathRedirects.length} path-level redirects (${tomlPathRedirects[0].from}); put published 301s in out/_redirects above /* /404.html 404 so they are not shadowed.`,
-  );
-}
-if (netlifyRedirectBlocks.length > 6) {
-  fail(`netlify.toml has ${netlifyRedirectBlocks.length} redirects; keep only host canonicalization here.`);
+if (fs.existsSync(path.join(outDir, "_redirects"))) {
+  fail("out/_redirects would take precedence over the Worker's published path redirects.");
 }
 
 const synonymRedirects = JSON.parse(read(path.join(root, "src/data/page-registry/unit-pair-synonyms.json")));
@@ -308,6 +285,8 @@ const sitemapPaths = sitemapUrls.map((url) => {
   }
 }).filter(Boolean);
 const sitemapPathSet = new Set(sitemapPaths);
+const exportedHtml = exportedPagePaths();
+const exportedHtmlSet = new Set(exportedHtml);
 const dimensionPaths = sitemapPaths.filter((pathname) => pathname.startsWith("/dimensions/"));
 if (dimensionPaths.length !== 23 || dimensionPaths.some((pathname) => !dimensionDetailPattern.test(pathname))) {
   fail(`Expected 23 canonical dimension detail pages in the sitemap, got ${dimensionPaths.length}.`);
@@ -352,22 +331,25 @@ const expectedPathRedirects = publishedPathRedirects({
   heightRedirects: expectedHeightAliasRedirects,
   cmRedirects: expectedCmAliasRedirects,
 });
-const expectedInchAliasFile = formatNetlifyRedirectsFile(expectedPathRedirects);
-const inchAliasRedirectsFile = path.join(outDir, "_redirects");
-if (!fs.existsSync(inchAliasRedirectsFile)) {
-  fail("out/_redirects is missing; npm run build must generate published-inch alias 301s.");
+const aliasRedirectsFile = path.join(root, redirectArtifact);
+if (!fs.existsSync(aliasRedirectsFile)) {
+  fail(`${redirectArtifact} is missing; run npm run build before validating the published path 301s.`);
 } else {
-  const actualInchAliasFile = read(inchAliasRedirectsFile);
-  if (actualInchAliasFile !== expectedInchAliasFile) {
-    fail("out/_redirects does not match the published-inch alias generator.");
-  }
-  let generatedInchRedirects = [];
+  let aliasRules = [];
   try {
-    generatedInchRedirects = parseNetlifyRedirectsFile(actualInchAliasFile);
+    const manifest = JSON.parse(read(aliasRedirectsFile));
+    if (!Array.isArray(manifest) || manifest.some((rule) => (
+      typeof rule?.from !== "string" || typeof rule.to !== "string" || rule.status !== 301
+    ))) {
+      throw new Error("Expected an array of published path 301 records.");
+    }
+    aliasRules = manifest;
   } catch (error) {
-    fail(`out/_redirects is invalid: ${error.message}`);
+    fail(`${redirectArtifact} is invalid. ${error.message}`);
   }
-  const aliasRules = generatedInchRedirects.filter((rule) => !isMissingPath404Fallback(rule));
+  if (!isDeepStrictEqual(aliasRules, expectedPathRedirects)) {
+    fail(`${redirectArtifact} does not match the published alias generator.`);
+  }
   const generatedFrom = new Map(aliasRules.map((rule) => [rule.from, rule]));
   const publishedInchCanonicalSet = new Set(publishedInchCanonicals());
   const publishedHeightCanonicalSet = new Set(publishedHeightCanonicals());
@@ -375,19 +357,18 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
   if (aliasRules.length !== expectedPathRedirects.length) {
     fail(`Expected ${expectedPathRedirects.length} published path redirects, found ${aliasRules.length}.`);
   }
-  if (!isMissingPath404Fallback(generatedInchRedirects.at(-1))) {
-    fail(`out/_redirects must end with ${MISSING_PATH_404_FALLBACK.from} → ${MISSING_PATH_404_FALLBACK.to} ${MISSING_PATH_404_FALLBACK.status}.`);
-  }
-  if (generatedInchRedirects.filter(isMissingPath404Fallback).length !== 1) {
-    fail("out/_redirects must include exactly one missing-path 404 fallback.");
-  }
-  if (!fs.existsSync(path.join(outDir, "404.html"))) {
-    fail("out/404.html is missing; unknown paths cannot hard-404.");
+  for (const { from } of aliasRules) {
+    if (!from.startsWith("/") || /[*:]/.test(from)) {
+      fail(`Redirect source must be an exact published path: ${from}`);
+    }
+    if (exportedHtmlSet.has(from)) {
+      fail(`Exported HTML would take precedence over the published alias ${from}.`);
+    }
   }
   for (const { from, to, status } of expectedInchAliasRedirects) {
     const actual = generatedFrom.get(from);
     if (!actual || actual.to !== to || actual.status !== status) {
-      fail(`Missing one-hop ${status} from ${from} to ${to} in out/_redirects.`);
+      fail(`Missing one-hop ${status} from ${from} to ${to} in ${redirectArtifact}.`);
     }
     if (sitemapPathSet.has(from)) fail(`Inch alias ${from} must not appear in the sitemap.`);
     if (!sitemapPathSet.has(to)) fail(`Inch canonical ${to} must remain in the sitemap.`);
@@ -407,7 +388,7 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
   for (const { from, to, status } of expectedHeightAliasRedirects) {
     const actual = generatedFrom.get(from);
     if (!actual || actual.to !== to || actual.status !== status) {
-      fail(`Missing one-hop ${status} from ${from} to ${to} in out/_redirects.`);
+      fail(`Missing one-hop ${status} from ${from} to ${to} in ${redirectArtifact}.`);
     }
     if (sitemapPathSet.has(from)) fail(`Height alias ${from} must not appear in the sitemap.`);
     const [target, fragment] = to.split("#");
@@ -436,7 +417,7 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
   for (const { from, to, status } of expectedCmAliasRedirects) {
     const actual = generatedFrom.get(from);
     if (!actual || actual.to !== to || actual.status !== status) {
-      fail(`Missing one-hop ${status} from ${from} to ${to} in out/_redirects.`);
+      fail(`Missing one-hop ${status} from ${from} to ${to} in ${redirectArtifact}.`);
     }
     if (sitemapPathSet.has(from)) fail(`CM alias ${from} must not appear in the sitemap.`);
     if (!sitemapPathSet.has(to)) fail(`CM canonical ${to} must remain in the sitemap.`);
@@ -453,7 +434,7 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
   for (const [from, to] of synonymPairs) {
     const actual = generatedFrom.get(from);
     if (!actual || actual.to !== to || actual.status !== 301) {
-      fail(`Missing one-hop 301 from ${from} to ${to} in out/_redirects.`);
+      fail(`Missing one-hop 301 from ${from} to ${to} in ${redirectArtifact}.`);
     }
     if (sitemapPathSet.has(from)) fail(`Redirected synonym ${from} must not appear in the sitemap.`);
     if (!sitemapPathSet.has(to)) fail(`Canonical ${to} must remain in the sitemap.`);
@@ -461,7 +442,7 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
   for (const { from, to } of LEGACY_HUB_REDIRECTS) {
     const actual = generatedFrom.get(from);
     if (!actual || actual.to !== to || actual.status !== 301) {
-      fail(`Missing one-hop 301 from ${from} to ${to} in out/_redirects.`);
+      fail(`Missing one-hop 301 from ${from} to ${to} in ${redirectArtifact}.`);
     }
     if (sitemapPathSet.has(from)) fail(`Hub alias ${from} must not appear in the sitemap.`);
     if (!sitemapPathSet.has(to)) fail(`Hub canonical ${to} must remain in the sitemap.`);
@@ -472,21 +453,16 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
   for (const { from, to, status } of FRACTION_CM_UNREDUCED_ALIAS_REDIRECTS) {
     const actual = generatedFrom.get(from);
     if (!actual || actual.to !== to || actual.status !== status) {
-      fail(`Missing one-hop ${status} from ${from} to ${to} in out/_redirects.`);
+      fail(`Missing one-hop ${status} from ${from} to ${to} in ${redirectArtifact}.`);
     }
     if (sitemapPathSet.has(from)) fail(`Unreduced fraction alias ${from} must not appear in the sitemap.`);
     if (!sitemapPathSet.has(to)) fail(`Reduced fraction canonical ${to} must remain in the sitemap.`);
     if (policy.guidePages.includes(from.slice(1))) fail(`Unreduced fraction alias ${from} must leave the page-policy registry.`);
     if (fs.existsSync(htmlFileForPath(from))) fail(`Unreduced fraction alias ${from} must not export indexable HTML.`);
   }
-  if (aliasRules.some((rule) => isPathLevelRedirectSplat(rule) || rule.from.includes("*") || rule.from.includes(":"))) {
-    fail("Published path redirects must not use splat or placeholder patterns.");
-  }
-  const combinedRedirects = [...generatedInchRedirects, ...netlifyTomlRedirects];
   for (const pathname of UNKNOWN_PATH_SAMPLES) {
-    const hit = firstMatchingPathRedirect(pathname, combinedRedirects);
-    if (!isMissingPath404Fallback(hit)) {
-      fail(`Unknown path ${pathname} must hard-404 via /* /404.html 404, got ${hit?.from} → ${hit?.to} (${hit?.status}).`);
+    if (generatedFrom.has(pathname) || exportedHtmlSet.has(pathname) || sitemapPathSet.has(pathname)) {
+      fail(`Unknown path ${pathname} must remain absent from the redirect manifest, static export, and sitemap.`);
     }
   }
   const publishedAliasSamples = [
@@ -540,9 +516,9 @@ if (!fs.existsSync(inchAliasRedirectsFile)) {
     ["/93-cm-to-inches", "/93-cm-in-inches"],
   ];
   for (const [from, to] of publishedAliasSamples) {
-    const hit = firstMatchingPathRedirect(from, combinedRedirects);
+    const hit = generatedFrom.get(from);
     if (!hit || hit.to !== to || hit.status !== 301) {
-      fail(`Published alias ${from} must 301 one hop to ${to} before the 404 fallback.`);
+      fail(`Published alias ${from} must 301 one hop to ${to}.`);
     }
   }
 }
@@ -1271,8 +1247,7 @@ for (const [pathname, sources] of inboundLinks) {
   if (pathname !== "/" && sources.size < 2) fail(`${pathname} has only ${sources.size} distinct internal-link sources.`);
 }
 
-const exportedHtml = exportedPagePaths();
-if (exportedHtml.length !== new Set(exportedHtml).size) fail("Static export contains duplicate HTML for a route.");
+if (exportedHtml.length !== exportedHtmlSet.size) fail("Static export contains duplicate HTML for a route.");
 for (const pathname of exportedHtml) {
   if (!sitemapPathSet.has(pathname)) fail(`Exported indexable HTML is absent from sitemap: ${pathname}`);
 }
@@ -1301,8 +1276,8 @@ console.log(`PASS: ${titles.size} unique titles and ${descriptions.size} unique 
 console.log(`PASS: every route has one self-canonical, one H1, and matching WebPage/Breadcrumb JSON-LD.`);
 console.log(`PASS: tool routes include WebApplication JSON-LD without Offer; ${jsonLdBlocks} JSON-LD blocks parsed.`);
 console.log(`PASS: JSON-LD graphs have a single @context; thin numeric templates omit FAQPage schema.`);
-console.log(`PASS: netlify.toml canonicalizes www/http to https://inchiscm.com in one hop.`);
-console.log(`PASS: ${synonymPairs.length} formula-grid synonym aliases 301 to dedicated canonicals in out/_redirects and are absent from the sitemap.`);
-console.log(`PASS: ${expectedInchAliasRedirects.length} published-inch, ${expectedHeightAliasRedirects.length} published-height, and ${expectedCmAliasRedirects.length} published-cm 404 aliases plus hub/synonym/fraction 301s win before /* /404.html 404; unknown paths hard-404.`);
+console.log("PASS: Cloudflare Static Assets is configured for slashless URLs and the exported 404 page.");
+console.log(`PASS: ${synonymPairs.length} formula-grid synonym aliases 301 to dedicated canonicals and are absent from the sitemap.`);
+console.log(`PASS: ${expectedPathRedirects.length} published 301 aliases match the Cloudflare redirect manifest. Unknown sample paths are absent from the export and manifest.`);
 console.log(`PASS: ${internalLinks} crawlable internal links target registered routes.`);
 console.log(`PASS: source and exported HTML contain no forbidden Unicode mojibake.`);

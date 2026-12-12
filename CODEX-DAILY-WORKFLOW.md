@@ -66,19 +66,14 @@ For dimension-query growth, the default action is existing-page improvement, not
 Always run:
 
 ```bash
-npm test
-npm run seo:check
-npm run lint
-npm run build
-npm run site:check
-npm run performance:check
+npm run verify
 ```
 
-`npm run verify` runs this complete sequence and is the required Netlify build command.
+`npm run verify` runs the conversion tests, lint, the production build, SEO and rendered HTML checks, and the performance check. It is the required Cloudflare Workers Builds command.
 
 Performance budgets are guardrails, not content strategy. If `performance:check` fails, reduce unnecessary payload, critical CSS, or client-side JavaScript before changing routes or adding pages.
 
-Push validated changes to GitHub and let the connected Netlify Git deployment publish the static `out` directory. Do not replace production with a manual CLI deploy that contains generated `.netlify` functions.
+Push validated changes to GitHub. The connected Cloudflare Worker publishes the static `out` directory and the alias Worker together. Confirm the Git-triggered deployment succeeded and check a canonical URL, a legacy alias, and a missing URL on `https://inchiscm.com`.
 
 The final report must state:
 

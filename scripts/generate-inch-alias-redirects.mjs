@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  formatNetlifyRedirectsFile,
   publishedCmAliasRedirects,
   publishedHeightAliasRedirects,
   publishedInchAliasRedirects,
@@ -10,7 +9,7 @@ import {
 } from "../src/data/page-registry/inch-alias-redirects.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outFile = path.join(root, "out", "_redirects");
+const generatedDir = path.join(root, "cloudflare", ".generated");
 
 if (!fs.existsSync(path.join(root, "out"))) {
   console.error("Missing out/. Run next build before generating inch alias redirects.");
@@ -38,7 +37,8 @@ if (cmRedirects.length === 0) {
   process.exit(1);
 }
 
-fs.writeFileSync(outFile, formatNetlifyRedirectsFile(redirects));
+fs.mkdirSync(generatedDir, { recursive: true });
+fs.writeFileSync(path.join(generatedDir, "redirects.json"), `${JSON.stringify(redirects)}\n`);
 console.log(
-  `Wrote ${redirects.length} path-level 301s (${inchRedirects.length} published-inch aliases, ${heightRedirects.length} published-height aliases, ${cmRedirects.length} published-cm aliases, plus hub/synonym/fraction aliases) and a terminal /* /404.html 404 fallback to out/_redirects`,
+  `Wrote ${redirects.length} path-level 301s to cloudflare/.generated/redirects.json`,
 );

@@ -123,7 +123,7 @@ Added here for remaining GSC height-wording gaps (still one-hop 301s, not indexa
 - Navigational remainder-height wording (2026-09-19 GSC path gaps; still one-hop 301s, not indexable pages):
   - `/how-tall-is-{F}-{I}-in-cm` and `/how-tall-is-{F}-{I}`
   - `/{F}-{I}-height-in-cm` and `/{F}-{I}-height-cm`
-  - EU comma `/{F},{I}-in-cm` and `/{F},{I}-en-cm`, plus percent-encoded `/{F}%2C{I}-in-cm` / `%2c` (Netlify treats encoded commas as distinct from-paths)
+  - EU comma `/{F},{I}-in-cm` and `/{F},{I}-en-cm`, including percent-encoded commas (`%2C` and `%2c`)
   - Compact glued `/{F}{I}-in-cm` only when I is 10 or 11 (`/611-in-cm`, `/410-in-cm`). Do **not** emit `/57-in-cm` or `/67-in-cm` (collides with 57-inch / 67-inch intent).
 - Hub spelling: `/foot-to-cm`, `/ft-to-cm`, `/ft-to-cms` → `/feet-to-cm`
 

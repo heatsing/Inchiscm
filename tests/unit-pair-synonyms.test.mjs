@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import {
-  firstMatchingPathRedirect,
-  formatNetlifyRedirectsFile,
-  publishedPathRedirects,
-} from "../src/data/page-registry/inch-alias-redirects.mjs";
+import { publishedPathRedirects } from "../src/data/page-registry/inch-alias-redirects.mjs";
 
 const UNIT_PAIR_SYNONYM_REDIRECTS = JSON.parse(
   fs.readFileSync("src/data/page-registry/unit-pair-synonyms.json", "utf8"),
@@ -49,17 +45,9 @@ test("keeps remaining formula-grid unit pairs without backfilling mile-to-kilome
   assert.ok(slugs.includes("foot-to-centimeter"));
 });
 
-test("emits synonym 301s into _redirects above the missing-path 404 fallback", () => {
-  const rules = publishedPathRedirects();
-  const parsed = rules.concat([{ from: "/*", to: "/404.html", status: 404 }]);
-  const formatted = formatNetlifyRedirectsFile(rules);
+test("publishes an exact 301 for each synonym", () => {
+  const rules = new Map(publishedPathRedirects().map((rule) => [rule.from, rule]));
   for (const [from, to] of Object.entries(UNIT_PAIR_SYNONYM_REDIRECTS)) {
-    const rule = rules.find((item) => item.from === from);
-    assert.equal(rule?.to, to);
-    assert.equal(rule?.status, 301);
-    assert.match(formatted, new RegExp(`${from}  ${to}  301`));
-    const hit = firstMatchingPathRedirect(from, parsed);
-    assert.equal(hit?.status, 301);
-    assert.equal(hit?.to, to);
+    assert.deepEqual(rules.get(from), { from, to, status: 301 });
   }
 });

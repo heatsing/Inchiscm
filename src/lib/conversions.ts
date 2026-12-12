@@ -37,7 +37,7 @@ export function inchSlug(value: number) {
 
 // Canonical numeric inch paths above are the SSG/sitemap URLs.
 // 404 aliases such as /{n}-inches-to-cm are generated from the same inventory
-// by src/data/page-registry/inch-alias-redirects.mjs into out/_redirects.
+// by src/data/page-registry/inch-alias-redirects.mjs for the Cloudflare Worker.
 
 export function cmSlug(value: number) {
   return `/${numberToSlug(value)}-cm-in-inches`;
@@ -45,7 +45,7 @@ export function cmSlug(value: number) {
 
 // Canonical numeric cm paths above are the SSG/sitemap URLs.
 // 404 aliases such as /{n}-cm-to-inches and dotted /76.2-cm-in-inches are
-// generated from the same inventory by inch-alias-redirects.mjs into out/_redirects.
+// generated from the same inventory by inch-alias-redirects.mjs.
 
 export function parseSlugNumber(value: string) {
   const parsed = Number(value.replace("-", "."));
@@ -65,7 +65,7 @@ export function heightSlug(feet: number, inches: number) {
 // compact / dotted / apostrophe / F-I-to-cm / feet-to-cm / 6.11-feet /
 // how-tall / height-cm / EU-comma (literal + %2C/%2c) / glued-10-11 aliases
 // (/6ft11-in-cm, /how-tall-is-6-11-in-cm, /6,11-in-cm, /6%2C11-in-cm, /611-in-cm),
-// are generated from the same `heights` inventory into out/_redirects.
+// are generated from the same `heights` inventory for the Cloudflare Worker.
 
 export const integerInches = Array.from({ length: seoPolicy.wholeInchesMax }, (_, i) => i + 1);
 export const additionalWholeInches = seoPolicy.additionalWholeInches;

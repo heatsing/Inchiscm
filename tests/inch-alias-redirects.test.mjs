@@ -7,7 +7,6 @@ import {
   HEIGHT_CURLY_APOSTROPHE,
   INCH_ALIAS_SUFFIXES,
   LEGACY_HUB_REDIRECTS,
-  MISSING_PATH_404_FALLBACK,
   PROTECTED_HEIGHT_PATHS,
   UNKNOWN_PATH_SAMPLES,
   UNPUBLISHED_CM_ALIAS_SAMPLES,
@@ -20,17 +19,8 @@ import {
   allHeights,
   allInchValues,
   cmSlug,
-  firstMatchingPathRedirect,
-  formatNetlifyRedirectsFile,
   heightSlug,
   inchSlug,
-  isHostScopedRedirect,
-  isMissingPath404Fallback,
-  isOpenPathSplat,
-  isPathLevelRedirectSplat,
-  netlifyPathRuleMatches,
-  parseNetlifyRedirectsFile,
-  parseNetlifyTomlRedirects,
   publishedCmAliasRedirects,
   publishedCmCanonicals,
   publishedHeightAliasRedirects,
@@ -56,7 +46,6 @@ const pathRedirectMap = new Map(pathRedirects.map((rule) => [rule.from, rule.to]
 const canonicals = new Set(publishedInchCanonicals());
 const heightCanonicals = new Set(publishedHeightCanonicals());
 const cmCanonicals = new Set(publishedCmCanonicals());
-const generatedRules = parseNetlifyRedirectsFile(formatNetlifyRedirectsFile(pathRedirects));
 
 test("inchSlug helpers stay aligned with conversions.ts", () => {
   const source = fs.readFileSync("src/lib/conversions.ts", "utf8");
@@ -178,58 +167,18 @@ test("unpublished and height URLs are not given an open redirect surface", () =>
   assert.equal(redirects.some((rule) => /^\/\d+-feet-in-cm$/.test(rule.from)), false);
 });
 
-test("Netlify /*/ is an open path splat that would 301 unpublished aliases onto themselves", () => {
-  assert.equal(isOpenPathSplat("/*/"), true);
-  assert.equal(isOpenPathSplat("/*"), true);
-  assert.equal(isOpenPathSplat("/:splat"), true);
-  assert.equal(isOpenPathSplat("https://www.inchiscm.com/*"), false);
-  assert.equal(isOpenPathSplat("/2-inches-to-cm"), false);
-  assert.equal(netlifyPathRuleMatches("/999999-inches-to-cm", "/*/"), true);
-  assert.equal(netlifyPathRuleMatches("/999999-inches-to-cm/", "/*/"), true);
-  assert.equal(netlifyPathRuleMatches("/2-inches-to-cm", "/2-inches-to-cm"), true);
-  assert.equal(netlifyPathRuleMatches("/2-inches-to-cm/", "/2-inches-to-cm"), true);
-  assert.equal(netlifyPathRuleMatches("/999999-inches-to-cm", "/2-inches-to-cm"), false);
-});
-
-test("combined netlify.toml and published path rules keep unpublished aliases unmatched", () => {
-  const tomlRules = parseNetlifyTomlRedirects(fs.readFileSync("netlify.toml", "utf8"));
-  assert.equal(tomlRules.some((rule) => isOpenPathSplat(rule.from)), false);
-  assert.equal(tomlRules.every((rule) => isHostScopedRedirect(rule.from)), true);
-  const combined = [...generatedRules, ...tomlRules];
-  for (const alias of UNPUBLISHED_INCH_ALIAS_SAMPLES) {
-    const hit = firstMatchingPathRedirect(alias, combined);
-    assert.equal(isMissingPath404Fallback(hit), true, `${alias} must stay a hard 404`);
-    assert.equal(firstMatchingPathRedirect(`${alias}/`, combined)?.status, 404, `${alias}/ must stay a hard 404`);
+test("the published redirect catalog contains only exact, one-hop 301s", () => {
+  for (const { from, to, status } of pathRedirects) {
+    assert.match(from, /^\/(?!\/)[^*:?#]+$/);
+    assert.equal(status, 301);
+    assert.equal(pathRedirectMap.has(to.split("#")[0]), false, `redirect chain from ${from} through ${to}`);
   }
-  assert.equal(firstMatchingPathRedirect("/2-inches-to-cm", combined)?.to, "/2-inches-in-cm");
-  assert.equal(firstMatchingPathRedirect("/2-inches-to-cm/", combined)?.to, "/2-inches-in-cm");
-  assert.equal(firstMatchingPathRedirect("/1-inch-to-cm", combined)?.to, "/1-inch-in-cm");
-  assert.equal(firstMatchingPathRedirect("/1-inches-in-cm", combined)?.to, "/1-inch-in-cm");
-});
-
-test("unknown paths hard-404 via a terminal /* /404.html fallback after published 301s", () => {
-  const tomlRules = parseNetlifyTomlRedirects(fs.readFileSync("netlify.toml", "utf8"));
-  assert.equal(isMissingPath404Fallback(generatedRules.at(-1)), true);
-  assert.equal(generatedRules.filter(isMissingPath404Fallback).length, 1);
-  assert.equal(generatedRules.filter((rule) => rule.status === 301).length, pathRedirects.length);
-  assert.equal(generatedRules.some(isPathLevelRedirectSplat), false);
-  assert.equal(tomlRules.some((rule) => isOpenPathSplat(rule.from)), false);
-  assert.equal(tomlRules.some((rule) => !isHostScopedRedirect(rule.from)), false);
-
-  const combined = [...generatedRules, ...tomlRules];
   for (const pathname of UNKNOWN_PATH_SAMPLES) {
-    const hit = firstMatchingPathRedirect(pathname, combined);
-    assert.equal(isMissingPath404Fallback(hit), true, `${pathname} must hard-404`);
-    assert.equal(firstMatchingPathRedirect(`${pathname}/`, combined)?.status, 404);
+    assert.equal(pathRedirectMap.has(pathname), false, `${pathname} must stay unpublished`);
   }
-
-  const published = firstMatchingPathRedirect("/2-inches-to-cm", combined);
-  assert.equal(published?.to, "/2-inches-in-cm");
-  assert.equal(published?.status, 301);
-  assert.equal(isMissingPath404Fallback(published), false);
 });
 
-test("published path 301s including unit synonyms win one hop before the 404 fallback", () => {
+test("published path 301s cover each alias family", () => {
   const samples = [
     ["/1-inch-to-cm", "/1-inch-in-cm"],
     ["/1-inches-in-cm", "/1-inch-in-cm"],
@@ -254,10 +203,6 @@ test("published path 301s including unit synonyms win one hop before the 404 fal
   ];
   for (const [from, to] of samples) {
     assert.equal(pathRedirectMap.get(from), to, `${from} should be generated as 301 to ${to}`);
-    const hit = firstMatchingPathRedirect(from, generatedRules);
-    assert.equal(hit?.to, to, `${from} should 301 to ${to}`);
-    assert.equal(hit?.status, 301);
-    assert.equal(isMissingPath404Fallback(hit), false);
   }
   assert.equal(unitPairSynonymRedirects().length, 13);
   assert.equal(LEGACY_HUB_REDIRECTS.length, 5);
@@ -363,11 +308,6 @@ test("published height feet/foot aliases 301 one hop to the canonical height slu
     assert.equal(redirectMap.has(from), false, `numeric inch generator must not own ${from}`);
     assert.equal(heightRedirectMap.has(to), false, `${to} must remain the canonical, not a redirect source`);
     assert.ok(heightCanonicals.has(to) || to.startsWith("/feet-to-cm#ft-"), `unpublished target ${to}`);
-    const hit = firstMatchingPathRedirect(from, generatedRules);
-    assert.equal(hit?.to, to);
-    assert.equal(hit?.status, 301);
-    assert.equal(isMissingPath404Fallback(hit), false);
-    assert.equal(firstMatchingPathRedirect(`${from}/`, generatedRules)?.to, to);
   }
 });
 
@@ -442,7 +382,6 @@ test("height alias rules are a closed set of already published heights", () => {
   for (const alias of UNPUBLISHED_HEIGHT_ALIAS_SAMPLES) {
     assert.equal(heightRedirectMap.has(alias), false, `${alias} must stay 404`);
     assert.equal(pathRedirectMap.has(alias), false, `${alias} must stay 404`);
-    assert.equal(isMissingPath404Fallback(firstMatchingPathRedirect(alias, generatedRules)), true);
   }
   assert.equal(pathRedirectMap.has("/5-7-inches-to-cm"), false, "ambiguous 5.7-inch slug must stay 404");
   assert.equal(pathRedirectMap.has("/6-inches-to-cm"), true, "single-number inch to-cm alias must stay an inch redirect");
@@ -456,32 +395,19 @@ test("height alias rules are a closed set of already published heights", () => {
   assert.equal(pathRedirectMap.get("/57-inches-to-cm"), "/57-inches-in-cm");
 });
 
-test("a 301 path splat would steal unknown paths before the 404 fallback", () => {
-  const stolen = firstMatchingPathRedirect("/nope", [
-    { from: "/*/", to: "/:splat", status: 301 },
-    MISSING_PATH_404_FALLBACK,
-  ]);
-  assert.equal(stolen?.status, 301);
-  assert.equal(isPathLevelRedirectSplat(stolen), true);
-  assert.equal(isMissingPath404Fallback(stolen), false);
+test("the redirect generator rejects wildcard and parameterized paths", () => {
+  for (const from of ["/*/", "/*", "/:value-inches-to-cm"]) {
+    assert.throws(
+      () => publishedPathRedirects({ hubRedirects: [{ from, to: "/inches-to-cm", status: 301 }] }),
+      /open alias pattern/,
+    );
+  }
 });
 
-test("a terminal 404 splat shadows path 301s that appear only after it", () => {
-  const stolen = firstMatchingPathRedirect("/inch-to-millimeter", [
-    ...redirects,
-    MISSING_PATH_404_FALLBACK,
-    { from: "/inch-to-millimeter", to: "/inches-to-mm", status: 301 },
-  ]);
-  assert.equal(isMissingPath404Fallback(stolen), true);
-});
-
-test("puts owner-authorized unit-pair synonym 301s above the 404 fallback", () => {
+test("keeps unit-pair synonyms in the combined catalog", () => {
   for (const [from, to] of Object.entries(UNIT_PAIR_SYNONYM_REDIRECTS)) {
     assert.equal(redirectMap.has(from), false, `inch generator must not treat ${from} as an inch alias`);
     assert.equal(pathRedirectMap.get(from), to, `${from} must be an explicit published path 301`);
-    const hit = firstMatchingPathRedirect(from, generatedRules);
-    assert.equal(hit?.status, 301);
-    assert.equal(hit?.to, to);
   }
 });
 
@@ -495,16 +421,10 @@ test("unreduced eighth fraction aliases 301 one hop to reduced canonicals", () =
   for (const [from, to] of samples) {
     assert.equal(redirectMap.has(from), false, `numeric inch generator must not own ${from}`);
     assert.equal(pathRedirectMap.get(from), to, `${from} should 301 to ${to}`);
-    const hit = firstMatchingPathRedirect(from, generatedRules);
-    assert.equal(hit?.to, to);
-    assert.equal(hit?.status, 301);
     assert.equal(pathRedirectMap.has(to), false, `${to} must remain the canonical, not a redirect source`);
-    assert.equal(firstMatchingPathRedirect(`${from}/`, generatedRules)?.to, to);
   }
   for (const alias of UNPUBLISHED_FRACTION_CM_ALIAS_SAMPLES) {
-    const hit = firstMatchingPathRedirect(alias, generatedRules);
-    assert.equal(isMissingPath404Fallback(hit), true, `${alias} must stay a hard 404`);
-    assert.equal(pathRedirectMap.has(alias), false);
+    assert.equal(pathRedirectMap.has(alias), false, `${alias} must stay unpublished`);
   }
 });
 
@@ -530,11 +450,6 @@ test("published cm to-inches aliases 301 one hop to the canonical in-inches slug
     assert.equal(heightRedirectMap.has(from), false, `height generator must not own ${from}`);
     assert.equal(cmRedirectMap.has(to), false, `${to} must remain the canonical, not a redirect source`);
     assert.ok(cmCanonicals.has(to), `${to} must be a published cm canonical`);
-    const hit = firstMatchingPathRedirect(from, generatedRules);
-    assert.equal(hit?.to, to);
-    assert.equal(hit?.status, 301);
-    assert.equal(isMissingPath404Fallback(hit), false);
-    assert.equal(firstMatchingPathRedirect(`${from}/`, generatedRules)?.to, to);
   }
 });
 
@@ -567,7 +482,6 @@ test("cm alias rules are a closed set of already published cm values", () => {
   for (const alias of UNPUBLISHED_CM_ALIAS_SAMPLES) {
     assert.equal(cmRedirectMap.has(alias), false, `${alias} must stay 404`);
     assert.equal(pathRedirectMap.has(alias), false, `${alias} must stay 404`);
-    assert.equal(isMissingPath404Fallback(firstMatchingPathRedirect(alias, generatedRules)), true);
   }
   assert.equal(pathRedirectMap.get("/1-inch-to-cm"), "/1-inch-in-cm");
   assert.equal(pathRedirectMap.has("/999999-inches-to-cm"), false);

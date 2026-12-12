@@ -1,14 +1,14 @@
 # Next.js SSG SEO Architecture
 
-Last updated: 2026-08-15
+Last updated: 2026-12-12
 
 ## Runtime and hosting
 
-- Next.js version: 16.2.10.
+- Next.js version: 16.3.1.
 - Rendering model: App Router with static export.
 - Build output: `out`.
-- Netlify build command: `npm run verify`.
-- Netlify publish directory: `out`.
+- Cloudflare Workers Builds command: `npm run verify`.
+- Cloudflare deploy command: `npm run deploy`.
 
 The site must not require a Node.js server in production.
 
@@ -72,7 +72,9 @@ Do not add fake ratings, reviews, authors, Offer price 0, or unsupported HowTo m
 
 ## Redirects
 
-`netlify.toml` forces `https://www` and `http://` apex traffic to `https://inchiscm.com/:splat` in one 301 hop (`force = true`). Netlify always upgrades `http://www` to `https://www` on the same host first (HSTS preload), then the www rule sends traffic to the apex. Trailing slashes on existing files collapse via Pretty URLs, not a path-level `/*/` 301 splat — Netlify treats `/*/` as `/*` and 301s unknown paths onto themselves. Path-level 301s (length-unit synonyms, hub aliases, unreduced-eighth fraction aliases, published numeric inch 404 aliases, and published height feet/foot / compact / apostrophe / how-tall / EU-comma wording aliases) are generated after `next build` into `out/_redirects` by `scripts/generate-inch-alias-redirects.mjs`. They must sit above the terminal `/* /404.html 404` because Netlify processes `_redirects` before `netlify.toml`. Do not add splat/`/:value` 301 generators for unpublished numbers, do not index unreduced 2/8, 4/8, or 6/8 fraction URLs, and do not index height wording aliases such as `/5-feet-7-inches-in-cm`, `/how-tall-is-6-11-in-cm`, or `/611-in-cm`.
+The Cloudflare zone's Single Redirect sends `www` and HTTP apex traffic to `https://inchiscm.com`, preserving the path and query string. The Cloudflare Static Assets `drop-trailing-slash` setting redirects exported HTML paths with a trailing slash to the slashless URL with a 307. See the deployment runbook for the domain and redirect configuration. [Production cutover](README.md#production-cutover)
+
+`scripts/generate-inch-alias-redirects.mjs` builds `cloudflare/.generated/redirects.json` after `next build`. It contains path-level 301s for length-unit synonyms, hub aliases, unreduced eighth-inch fractions, and approved wording and number variants of published inch, centimeter, and height pages. The fallback Worker reads this map for paths without a static asset and returns the custom 404 for unlisted paths. Keep the alias set limited to the published inventory. Fraction aliases such as `/fraction-2-8-inch-to-cm` and height aliases such as `/5-feet-7-inches-in-cm`, `/how-tall-is-6-11-in-cm`, and `/611-in-cm` stay out of the sitemap.
 
 ## Validation
 
@@ -82,7 +84,7 @@ Run before any production push:
 npm run verify
 ```
 
-`npm run verify` runs tests, lint, `seo:check`, and `site:check`. `seo:check` builds first and then validates the exported static HTML.
+`npm run verify` runs conversion tests, lint, `seo:check`, `meta:check`, `site:check`, `audit:post`, and `performance:check`. `seo:check` builds first and then validates the exported static HTML.
 `npm run audit:pre` and `npm run audit:post` inspect exported HTML and write JSON/Markdown/CSV reports under `reports/`.
 
 The static HTML validation must confirm:
@@ -95,7 +97,7 @@ The static HTML validation must confirm:
 - valid JSON-LD with URL matching canonical;
 - sitemap coverage;
 - no noindex;
-- no localhost or Netlify canonical URLs;
+- canonical URLs on `https://inchiscm.com`;
 - no unresolved placeholders.
 
 ## Future page rule

@@ -1,7 +1,5 @@
 import fs from "node:fs";
-import { createServer } from "node:http";
 import path from "node:path";
-import { parseNetlifyRedirectsFile } from "../src/data/page-registry/inch-alias-redirects.mjs";
 
 const root = process.cwd();
 const outDir = path.join(root, "out");
@@ -182,36 +180,6 @@ function robotsRules(source) {
   })).sort((first, second) => second.value.length - first.value.length || Number(second.allow) - Number(first.allow));
 }
 
-async function localHttpStatuses(paths, filesByPath) {
-  const redirectsPath = path.join(outDir, "_redirects");
-  const redirects = new Map(fs.existsSync(redirectsPath) ? parseNetlifyRedirectsFile(read(redirectsPath)).map((rule) => [rule.from, rule]) : []);
-  const statuses = new Map();
-  const server = createServer((request, response) => {
-    const pathname = normalizePath(new URL(request.url, siteOrigin).pathname);
-    const rule = redirects.get(pathname);
-    const fileExists = filesByPath.has(pathname);
-    if (rule && !fileExists) response.writeHead(rule.status, { location: rule.to });
-    else response.writeHead(fileExists ? 200 : 404);
-    response.end();
-  });
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", resolve);
-  });
-  try {
-    const origin = `http://127.0.0.1:${server.address().port}`;
-    for (let index = 0; index < paths.length; index += 32) {
-      await Promise.all(paths.slice(index, index + 32).map(async (pathname) => {
-        const response = await fetch(`${origin}${pathname}`, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(10000) });
-        statuses.set(pathname, response.status);
-      }));
-    }
-    return statuses;
-  } finally {
-    await new Promise((resolve) => server.close(resolve));
-  }
-}
-
 const pageAuditFields = [
   ["URL", "url"], ["Page Type", "pageArchetype"], ["H1", "h1"], ["Meta Title", "title"],
   ["Meta Description", "description"], ["Canonical", "canonical"], ["Robots", "robots"],
@@ -229,8 +197,13 @@ function csvField(value) {
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-async function writePageAudit(rows, filesByPath, sitemapUrlsByPath) {
-  const statuses = await localHttpStatuses(rows.map((row) => row.url), filesByPath);
+function writePageAudit(rows, filesByPath, sitemapUrlsByPath) {
+  const redirectsPath = path.join(root, "cloudflare", ".generated", "redirects.json");
+  if (!fs.existsSync(redirectsPath)) {
+    throw new Error("Run npm run build to generate the Cloudflare redirect manifest before the page audit.");
+  }
+  const redirects = JSON.parse(read(redirectsPath));
+  const redirectStatuses = new Map(redirects.map(({ from, status }) => [new URL(from, siteOrigin).pathname, status]));
   const robotsPath = path.join(outDir, "robots.txt");
   const rules = robotsRules(fs.existsSync(robotsPath) ? read(robotsPath) : "");
   const reviewCounts = new Map();
@@ -241,7 +214,7 @@ async function writePageAudit(rows, filesByPath, sitemapUrlsByPath) {
   const pageRows = rows.map((row) => {
     const review = [];
     const sitemapUrls = sitemapUrlsByPath.get(row.url) ?? [];
-    const httpStatus = statuses.get(row.url);
+    const httpStatus = filesByPath.has(row.url) ? 200 : (redirectStatuses.get(row.url) ?? 404);
     const sitemapInclusion = sitemapUrls.length > 0;
     const robotsBlocked = rules.find((rule) => rule.pattern.test(row.url))?.allow === false;
     const eligibleForIndexing = httpStatus === 200 && row.canonicalMatchesSitemap && !robotsBlocked && !row.metaNoindex;
@@ -272,7 +245,7 @@ async function writePageAudit(rows, filesByPath, sitemapUrlsByPath) {
       url: `${siteOrigin}${row.url}`,
       robots: [row.robots || "Implicit index and follow", robotsBlocked ? "robots.txt disallows crawling" : ""].filter(Boolean).join(" | "),
       httpStatus,
-      httpStatusSource: "Local static export (loopback HEAD)",
+      httpStatusSource: "Derived from the local static export and Cloudflare redirect manifest",
       sitemapInclusion,
       duplicateUrl,
       duplicateTitle,
@@ -517,5 +490,5 @@ ${Object.entries(summary).map(([key, value]) => `- ${key}: ${typeof value === "o
   }
 }
 
-if (pagesOnly) await writePageAudit(rows, filesByPath, sitemapUrlsByPath);
+if (pagesOnly) writePageAudit(rows, filesByPath, sitemapUrlsByPath);
 else writeExpansionAudit();
