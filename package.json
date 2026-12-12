@@ -9,6 +9,7 @@
     "start": "npm run preview",
     "preview": "wrangler dev --local",
     "deploy": "wrangler deploy",
+    "deploy:redirects": "wrangler deploy --config wrangler.redirects.jsonc",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "seo:check": "npm run build && node scripts/seo-check.mjs",

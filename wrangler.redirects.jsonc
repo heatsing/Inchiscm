@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "inchiscm-canonical-redirect",
+  "main": "./cloudflare/canonical-redirect.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "http://inchiscm.com/*", "zone_name": "inchiscm.com" },
+    { "pattern": "www.inchiscm.com/*", "zone_name": "inchiscm.com" }
+  ]
+}
