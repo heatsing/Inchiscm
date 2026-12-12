@@ -202,15 +202,15 @@ if (/offers:\s*\{/.test(seoSource)) {
   fail("src/lib/seo.ts must not attach Offer markup to free converters.");
 }
 
-const { assets, compatibility_flags, main } = JSON.parse(read(path.join(root, "wrangler.jsonc")));
+const { assets, main } = JSON.parse(read(path.join(root, "wrangler.jsonc")));
 if (main !== "./cloudflare/worker.mjs" || assets?.directory !== "./out" || assets.binding !== "ASSETS") {
   fail("wrangler.jsonc must deploy the site's Worker with the out/ assets bound as ASSETS.");
 }
-if (assets?.html_handling !== "drop-trailing-slash" || assets?.not_found_handling !== "404-page") {
-  fail("wrangler.jsonc must serve slashless HTML URLs and use the exported 404 page for missing assets.");
+if (assets?.html_handling !== "drop-trailing-slash" || assets?.not_found_handling !== "none") {
+  fail("wrangler.jsonc must serve slashless HTML URLs and leave unmatched paths to the Worker.");
 }
-if (!compatibility_flags?.includes("assets_navigation_has_no_effect")) {
-  fail("wrangler.jsonc must route browser navigations to the redirect Worker before using the 404 page.");
+if (assets?.run_worker_first !== true) {
+  fail("wrangler.jsonc must run host and path redirects before serving static assets.");
 }
 if (!fs.existsSync(path.join(outDir, "404.html"))) {
   fail("out/404.html is missing; add the exported not-found page before deployment.");
@@ -1276,7 +1276,7 @@ console.log(`PASS: ${titles.size} unique titles and ${descriptions.size} unique 
 console.log(`PASS: every route has one self-canonical, one H1, and matching WebPage/Breadcrumb JSON-LD.`);
 console.log(`PASS: tool routes include WebApplication JSON-LD without Offer; ${jsonLdBlocks} JSON-LD blocks parsed.`);
 console.log(`PASS: JSON-LD graphs have a single @context; thin numeric templates omit FAQPage schema.`);
-console.log("PASS: Cloudflare Static Assets is configured for slashless URLs and the exported 404 page.");
+console.log("PASS: Cloudflare serves slashless HTML and lets the site Worker handle redirects and missing paths.");
 console.log(`PASS: ${synonymPairs.length} formula-grid synonym aliases 301 to dedicated canonicals and are absent from the sitemap.`);
 console.log(`PASS: ${expectedPathRedirects.length} published 301 aliases match the Cloudflare redirect manifest. Unknown sample paths are absent from the export and manifest.`);
 console.log(`PASS: ${internalLinks} crawlable internal links target registered routes.`);

@@ -72,9 +72,9 @@ Do not add fake ratings, reviews, authors, Offer price 0, or unsupported HowTo m
 
 ## Redirects
 
-The canonical redirect Worker sends `www` and HTTP apex traffic to `https://inchiscm.com` with status 301, preserving the path and query string. The Cloudflare Static Assets `drop-trailing-slash` setting redirects exported HTML paths with a trailing slash to the slashless URL with a 307. See the deployment runbook for the domain and redirect configuration. [Production cutover](README.md#production-cutover)
+The `inchiscm` Worker sends `www` and HTTP apex traffic to `https://inchiscm.com` with status 301, preserving the path and query string. The Cloudflare Static Assets `drop-trailing-slash` setting redirects exported HTML paths with a trailing slash to the slashless URL with a 307. See the deployment runbook for the domain and redirect configuration. [Production cutover](README.md#production-cutover)
 
-`scripts/generate-inch-alias-redirects.mjs` builds `cloudflare/.generated/redirects.json` after `next build`. It contains path-level 301s for length-unit synonyms, hub aliases, unreduced eighth-inch fractions, and approved wording and number variants of published inch, centimeter, and height pages. The fallback Worker reads this map for paths without a static asset and returns the custom 404 for unlisted paths. Keep the alias set limited to the published inventory. Fraction aliases such as `/fraction-2-8-inch-to-cm` and height aliases such as `/5-feet-7-inches-in-cm`, `/how-tall-is-6-11-in-cm`, and `/611-in-cm` stay out of the sitemap.
+`scripts/generate-inch-alias-redirects.mjs` builds `cloudflare/.generated/redirects.json` after `next build`. It contains path-level 301s for length-unit synonyms, hub aliases, unreduced eighth-inch fractions, and approved wording and number variants of published inch, centimeter, and height pages. The Worker checks this map before serving static assets and returns the custom 404 for unmatched paths. Keep the alias set limited to the published inventory. Fraction aliases such as `/fraction-2-8-inch-to-cm` and height aliases such as `/5-feet-7-inches-in-cm`, `/how-tall-is-6-11-in-cm`, and `/611-in-cm` stay out of the sitemap.
 
 ## Validation
 
