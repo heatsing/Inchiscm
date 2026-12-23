@@ -1,3 +1,4 @@
+import { LengthReading } from "@/components/LengthReading";
 import Link from "next/link";
 import { RoundingReference } from "@/components/MeasurementReferences";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -94,6 +95,7 @@ export function CoreConverterPage({
             the <Link href="/how-to-convert-inches-to-cm#fractional-marks">centimeter and millimeter values for other fractional marks</Link>.
           </p>
         ) : <RoundingReference />}
+        <LengthReading path={path} />
         <Faq items={toolSeoContent[toolKey].faq} />
       </article>
     </>

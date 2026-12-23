@@ -1,3 +1,5 @@
+import { PrecisionReading } from "@/components/PrecisionReading";
+import { LengthReading } from "@/components/LengthReading";
 import { registryMetadata } from "@/data/page-registry";
 import Link from "next/link";
 import { MillimeterReference } from "@/components/MeasurementReferences";
@@ -37,6 +39,8 @@ export default function InchesToMmPage() {
           the <Link href="/fraction-inch-to-mm-chart">fraction to mm chart</Link> for tape measurements.</p>
         <p>Use the <Link href="/inches-to-cm">inches-to-centimeters converter</Link>, compare values in the <Link href="/inch-to-cm-chart">inch-to-cm chart</Link>, or open <Link href="/10-inches-in-cm">10 inches in centimeters</Link>.</p>
         <AdSlot />
+        <LengthReading path="/inches-to-mm" />
+        <PrecisionReading path="/inches-to-mm" />
         <ToolSEOContent config={toolSeoContent.inchesToMm} />
       </article>
     </>

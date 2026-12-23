@@ -1,3 +1,4 @@
+import { LengthReading } from "@/components/LengthReading";
 import { registryMetadata } from "@/data/page-registry";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
@@ -81,6 +82,7 @@ export default function HeightConverterPage() {
           },
         ]} />
         <AdSlot />
+        <LengthReading path="/height-converter" />
         <ToolSEOContent config={toolSeoContent.heightConverter} />
       </article>
     </>

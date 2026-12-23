@@ -1,3 +1,7 @@
+import { LengthReading } from "@/components/LengthReading";
+import { PrecisionReading } from "@/components/PrecisionReading";
+import { SizeReading } from "@/components/SizeReading";
+import { NearbyMeasurements } from "@/components/NearbyMeasurements";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -151,6 +155,9 @@ function ExactInchPage({ value, slug }: { value: number; slug: string }) {
         <div className="formula">{pageData.formula}</div>
         {value <= 12 && <MeasurementRuler inches={value} label={`${modules.valueText} ${modules.unitLabel}`} />}
         <NumericPageModules modules={modules} />
+        <NearbyMeasurements path={`/${slug}`} />
+        <SizeReading path={`/${slug}`} />
+        <PrecisionReading path={`/${slug}`} />
         <RelatedLinks heading="Related inch conversions" sections={getInchRelatedLinks(value)} />
         <AdSlot />
         <Faq items={modules.faq} />
@@ -200,6 +207,8 @@ function ExactCmPage({ value, slug }: { value: number; slug: string }) {
         {example && <p>{example}</p>}
         {inches <= 12 && <MeasurementRuler inches={inches} label={`${modules.valueText} cm`} />}
         <NumericPageModules modules={modules} />
+        <SizeReading path={`/${slug}`} />
+        <PrecisionReading path={`/${slug}`} />
         <RelatedLinks heading="Related centimeter conversions" sections={getCmRelatedLinks(value)} />
         <AdSlot />
         <Faq items={modules.faq} />
@@ -325,6 +334,7 @@ function HeightPage({ feet, inches, slug }: { feet: number; inches: number; slug
           {profile.notableRelationships.map((relationship) => <li key={relationship}>{relationship}</li>)}
         </ul>
         <p className="subtle">{profile.precisionNote}</p>
+        <NearbyMeasurements path={`/${slug}`} />
         <RelatedLinks heading="Related length conversions" sections={getHeightRelatedLinks(feet, inches)} />
         <AdSlot />
         <Faq items={modules.faq} />
@@ -403,6 +413,8 @@ function GuidePage({ guide, slug }: { guide: GuideData; slug: string }) {
         })}
         <DimensionGuideReferences path={`/${slug}`} />
         <GuideReferenceLinks slug={slug} />
+        <LengthReading path={`/${slug}`} />
+        <PrecisionReading path={`/${slug}`} />
         <h2 id="related-tools">Related measurement tools</h2>
         <RelatedLinks sections={getGuideRelatedLinks(slug)} />
         <AdSlot />

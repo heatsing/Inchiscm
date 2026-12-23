@@ -1,3 +1,4 @@
+import { LengthReading } from "@/components/LengthReading";
 import { registryMetadata } from "@/data/page-registry";
 import Link from "next/link";
 import { MeterReference } from "@/components/MeasurementReferences";
@@ -60,6 +61,7 @@ export default function FeetToCmPage() {
         <h2>Related conversions</h2>
         <p><Link href="/height-converter">Use the height converter</Link>, browse the <Link href="/height-chart">feet-and-inches height chart</Link>, or learn <Link href="/how-to-convert-inches-to-cm">how inch conversion works</Link>.</p>
         <AdSlot />
+        <LengthReading path="/feet-to-cm" />
         <ToolSEOContent config={toolSeoContent.feetToCm} />
       </article>
     </>

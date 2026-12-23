@@ -45,6 +45,10 @@ function baselineScore(contentItems: number, relatedLinks: RouteLinkSection[]): 
   };
 }
 
+// Published numeric pages with new measurement examples, December 23.
+const revisedInches = new Set([1, 1.5, 2, 3.5, 4.5, 5, 7, 7.5, 8.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.3, 14, 15, 16, 17.3, 18, 20, 22, 23, 24, 26, 27, 28, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 55, 60, 65, 75, 80, 89, 90, 91, 92, 93, 94, 95, 96, 97]);
+const revisedCentimeters = new Set([1, 2.54, 3, 6, 7, 8, 10, 13, 15, 18, 19, 21, 22, 23, 24, 25.4, 26, 30, 35, 36, 40, 41, 42, 45, 68, 70, 80, 82, 100]);
+
 function inchDefinition(value: number): RouteDefinition {
   const data = getInchPageData(value);
   const path = inchSlug(value);
@@ -69,7 +73,7 @@ function inchDefinition(value: number): RouteDefinition {
     faq: modules.faq,
     relatedLinks,
     breadcrumbLabel: data.breadcrumbLabel,
-    updatedAt: DIMENSION_CONTENT_UPDATED_AT,
+    updatedAt: revisedInches.has(value) ? REFERENCE_UPDATE : DIMENSION_CONTENT_UPDATED_AT,
     seoScore: baselineScore(data.examples.length + data.tips.length + modules.faq.length + 4, relatedLinks),
   };
 }
@@ -98,7 +102,7 @@ function cmDefinition(value: number): RouteDefinition {
     faq: modules.faq,
     relatedLinks,
     breadcrumbLabel: data.breadcrumbLabel,
-    updatedAt: centimeterExamples.has(value) ? REFERENCE_UPDATE : DIMENSION_CONTENT_UPDATED_AT,
+    updatedAt: centimeterExamples.has(value) || revisedCentimeters.has(value) ? REFERENCE_UPDATE : DIMENSION_CONTENT_UPDATED_AT,
     seoScore: baselineScore(data.examples.length + data.tips.length + modules.faq.length + 4, relatedLinks),
   };
 }
@@ -127,7 +131,7 @@ function heightDefinition(feet: number, inches: number): RouteDefinition {
     faq: data.faq,
     relatedLinks,
     breadcrumbLabel: data.breadcrumbLabel,
-    updatedAt: MEASUREMENT_REVIEWED_AT,
+    updatedAt: totalInches >= 48 && totalInches <= 78 ? REFERENCE_UPDATE : MEASUREMENT_REVIEWED_AT,
     seoScore: baselineScore(data.faq.length + 2, relatedLinks),
   };
 }

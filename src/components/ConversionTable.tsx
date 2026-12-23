@@ -76,7 +76,7 @@ export function ConversionTable({ direction, values, inchRows }: { direction: "i
             </button>
           ))}
         </div>
-        <span className="subtle" aria-live="polite">{visibleRowCount} values shown</span>
+        <span className="subtle" aria-live="polite">{visibleRowCount} {visibleRowCount === 1 ? "value" : "values"} shown</span>
       </fieldset>
       <div
         className={`data-table-wrap${isCmChart ? " cm-chart-scroll" : " inch-chart-print-table"}`}

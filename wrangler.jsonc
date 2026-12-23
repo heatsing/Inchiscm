@@ -9,5 +9,17 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "none",
     "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "CRAWL_DB",
+      "database_name": "inchiscm-crawl",
+      "database_id": "ea8e77f2-78ad-4d51-bec0-390e6cc8a9a8"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "15 16 * * *"
+    ]
   }
 }

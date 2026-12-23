@@ -1,3 +1,5 @@
+import { PrecisionReading } from "@/components/PrecisionReading";
+import { LengthReading } from "@/components/LengthReading";
 import Link from "next/link";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { ConversionTable } from "./ConversionTable";
@@ -69,6 +71,8 @@ export function ChartPage({
               <RelatedLinks sections={extraLinkSections} />
             </>
           )}
+          <LengthReading path={path} />
+          <PrecisionReading path={path} />
           <ToolSEOContent config={isInches ? toolSeoContent.inchChart : toolSeoContent.cmChart} />
         </div>
       </article>

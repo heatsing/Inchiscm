@@ -8,13 +8,19 @@ import { roundedCmExamples } from "@/lib/measurement-examples";
 import styles from "./measurement-references.module.css";
 
 // All reference tables are static. Keep their links in the first response, even without JavaScript.
+const converters: Record<string, string> = {
+  ...UNIT_PAIR_SYNONYM_REDIRECTS,
+  "/inch-to-centimeter": "/inches-to-cm",
+  "/centimeter-to-inch": "/cm-to-inches",
+  "/mile-to-kilometer": "/miles-to-km",
+};
+
+export function converterPath(from: string, to: string) {
+  const path = `/${from.toLowerCase()}-to-${to.toLowerCase()}`;
+  return converters[path] ?? path;
+}
+
 export function ConversionFactors() {
-  const converters: Record<string, string> = {
-    ...UNIT_PAIR_SYNONYM_REDIRECTS,
-    "/inch-to-centimeter": "/inches-to-cm",
-    "/centimeter-to-inch": "/cm-to-inches",
-    "/mile-to-kilometer": "/miles-to-km",
-  };
   return (
     <section>
       <h2>Conversion factors by unit</h2>
@@ -30,12 +36,12 @@ export function ConversionFactors() {
                 <th scope="row">1 {from.symbol}</th>
                 {lengthUnits.map((to) => {
                   if (from === to) return <td key={to.symbol}>1</td>;
-                  const path = `/${from.name.toLowerCase()}-to-${to.name.toLowerCase()}`;
+                  const path = converterPath(from.name, to.name);
                   const factor = conversionFactor(from.symbol, to.symbol);
                   const label = factor.toLocaleString("en-US", { maximumSignificantDigits: 6 });
                   return (
                     <td key={to.symbol}>
-                      <Link prefetch={false} href={converters[path] ?? path} aria-label={`${from.name} to ${to.name}, factor ${label}`}>{label}</Link>
+                      <Link prefetch={false} href={path} aria-label={`${from.name} to ${to.name}, factor ${label}`}>{label}</Link>
                     </td>
                   );
                 })}
