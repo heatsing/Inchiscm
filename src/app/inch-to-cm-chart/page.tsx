@@ -19,6 +19,13 @@ export default function InchChartPage() {
           { href: "/conversion-charts", label: "All conversion charts" },
         ] },
         { title: "Decimal inches", links: getDecimalInchChartLinks() },
+        { title: "Reading and combining fractions", links: [
+          { href: "/decimal-inches-to-fractions", label: "Decimal to fraction calculator" },
+          { href: "/how-to-convert-decimal-inches-to-fractions", label: "Find the closest ruler mark" },
+          { href: "/adding-fractional-inches", label: "Add two lengths" },
+          { href: "/subtracting-fractional-inches", label: "Subtract a gap or margin" },
+          { href: "/inch-fractions-for-product-dimensions", label: "Read fractional product sizes" },
+        ] },
       ]}
     />
   );

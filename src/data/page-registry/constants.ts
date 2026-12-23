@@ -6,6 +6,15 @@ export const DIMENSION_CONTENT_UPDATED_AT = "2026-11-25";
 export const SHARED_SOCIAL_IMAGE_PATH = "/icon.png" as const;
 
 // Explicit content revisions: keep untouched URLs on their original date.
+export const REFERENCE_UPDATE = "2026-12-23";
+export const REFERENCE_PATHS = new Set([
+  "/", "/inches-to-cm", "/cm-to-inches", "/inch-to-cm-chart", "/cm-to-inch-chart", "/height-converter",
+  "/feet-to-cm", "/inches-to-mm", "/screen-size-converter", "/conversion-methodology",
+  "/how-to-convert-inches-to-cm", "/inch-vs-cm", "/how-to-measure-inches-without-a-ruler",
+  "/how-big-is-10-inches", "/how-big-is-15-inches", "/common-product-dimensions-in-cm",
+  "/screen-size-vs-width-height", "/height-conversion-guide",
+]);
+
 const CALCULATOR_REVISED_PATHS = new Set([
   "/inches-to-cm-dimensions", "/cm-to-inches-dimensions", "/common-product-dimensions-in-cm", "/a4-paper-size-in-inches-and-cm", "/inch-to-cm-chart",
   "/screen-size-converter",
@@ -45,6 +54,7 @@ const REVIEWED_PATHS = new Set([
 ]);
 
 export function routeUpdatedAt(path: string) {
+  if (REFERENCE_PATHS.has(path)) return REFERENCE_UPDATE;
   if (REVIEWED_PATHS.has(path)) return MEASUREMENT_REVIEWED_AT;
   if (MEASUREMENT_PRACTICE_REVISED_PATHS.has(path)) return "2026-11-25";
   if (DIMENSION_CONTENT_REVISED_PATHS.has(path)) return DIMENSION_CONTENT_UPDATED_AT;

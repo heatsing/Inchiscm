@@ -1,0 +1,16 @@
+.scroll, .matrix {
+  font-variant-numeric: tabular-nums;
+  scroll-padding-block-start: 4rem;
+}
+.scroll:focus-visible, .matrix:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.matrix :is(td, th) { white-space: nowrap; font-size: .88rem; text-transform: none; }
+.matrix td { text-align: right; }
+@media screen {
+  .scroll { max-block-size: min(24rem, 60vh); }
+  .scroll thead { position: sticky; top: 0; z-index: 1; }
+  .matrix th:first-child { position: sticky; left: 0; }
+  .matrix { scroll-padding-inline-start: 5rem; }
+}

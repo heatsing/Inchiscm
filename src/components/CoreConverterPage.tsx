@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RoundingReference } from "@/components/MeasurementReferences";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Converter } from "./Converter";
 import { JsonLd } from "./JsonLd";
@@ -87,6 +88,12 @@ export function CoreConverterPage({
             <p className="methodology-link">Review the <Link href="/conversion-methodology">conversion factors, rounding, and authoritative sources</Link>.</p>
           </section>
         </div>
+        {isFocusedInchesToCm ? (
+          <p>
+            Reading a ruler? A 3/8-inch mark equals 0.9525 cm. Look up
+            the <Link href="/how-to-convert-inches-to-cm#fractional-marks">centimeter and millimeter values for other fractional marks</Link>.
+          </p>
+        ) : <RoundingReference />}
         <Faq items={toolSeoContent[toolKey].faq} />
       </article>
     </>

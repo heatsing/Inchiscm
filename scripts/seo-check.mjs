@@ -644,6 +644,21 @@ for (const pathname of sitemapPaths) {
   if (pathname === "/inches-to-cm" && !visibleHtml.includes('id="visual-ruler"')) {
     fail("The visual ruler must appear in the inches-to-cm HTML.");
   }
+  if (pathname === "/cm-to-inch-chart") {
+    if (/<tr\b[^>]*\shidden\b/i.test(visibleHtml)) fail("All centimeter rows must be visible before filtering.");
+    const detailHrefs = new Set([...visibleHtml.matchAll(/<a\b[^>]*href="(\/\d+(?:-\d+)?-cm-in-inches)"/gi)].map((match) => match[1]));
+    for (const target of sitemapPaths) {
+      if (/^\/\d+(?:-\d+)?-cm-in-inches$/.test(target) && !detailHrefs.has(target)) {
+        fail(`The server-rendered centimeter chart must link to ${target}.`);
+      }
+    }
+  }
+  if (pathname === "/inch-to-cm-chart" && !visibleHtml.includes('href="/86-36-cm-in-inches"')) {
+    fail("The inch chart must link exact centimeter equivalents to their worked calculations.");
+  }
+  if (pathname === "/how-to-convert-inches-to-cm" && !visibleHtml.includes('id="fractional-marks"')) {
+    fail("The fractional ruler reference must be present in the exported guide.");
+  }
   if (pathname === "/inch-to-cm-chart" && !visibleHtml.includes('id="printable-inch-cm"')) {
     fail("The existing inch-to-cm chart must expose its printable section.");
   }

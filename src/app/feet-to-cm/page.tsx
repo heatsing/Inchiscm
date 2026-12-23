@@ -1,5 +1,6 @@
 import { registryMetadata } from "@/data/page-registry";
 import Link from "next/link";
+import { MeterReference } from "@/components/MeasurementReferences";
 import { AdSlot } from "@/components/AdSlot";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -36,6 +37,7 @@ export default function FeetToCmPage() {
         <div className="answer-box"><div className="answer">1 foot = 30.48 cm</div><div className="formula">feet × 30.48 = centimeters</div></div>
         <h2>Common examples</h2>
         <div className="data-table-wrap"><table><caption>Common feet and inches measurements in centimeters</caption><thead><tr><th>Height</th><th>Centimeters</th></tr></thead><tbody>
+          <tr><td><Link href="/3-2-in-cm">3 feet 2 inches</Link></td><td>96.52 cm</td></tr>
           <tr><td>5 feet</td><td>152.4 cm</td></tr><tr><td>5 feet 8 inches</td><td>172.72 cm</td></tr><tr><td>6 feet</td><td>182.88 cm</td></tr>
         </tbody></table></div>
         <h2>Decimal feet in centimeters</h2>
@@ -54,6 +56,7 @@ export default function FeetToCmPage() {
           </table>
         </div>
         <RelatedLinks sections={[{ title: "Room and material lengths", links: unitValueLinks("/feet-to-cm") }]} />
+        <MeterReference />
         <h2>Related conversions</h2>
         <p><Link href="/height-converter">Use the height converter</Link>, browse the <Link href="/height-chart">feet-and-inches height chart</Link>, or learn <Link href="/how-to-convert-inches-to-cm">how inch conversion works</Link>.</p>
         <AdSlot />

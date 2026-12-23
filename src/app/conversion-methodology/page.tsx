@@ -1,5 +1,6 @@
 import { registryMetadata } from "@/data/page-registry";
 import Link from "next/link";
+import { ConversionFactors } from "@/components/MeasurementReferences";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, graphSchema, webPageSchema } from "@/lib/seo";
@@ -55,6 +56,8 @@ export default function ConversionMethodologyPage() {
           For the site&apos;s primary conversion, one inch is exactly 0.0254 meter and one centimeter is
           exactly 0.01 meter, so one inch equals exactly 2.54 centimeters.
         </p>
+
+        <ConversionFactors />
 
         <h2>Rounding and displayed precision</h2>
         <p>

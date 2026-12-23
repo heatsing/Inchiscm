@@ -6,6 +6,16 @@
 .chart-range-controls button:hover { border-color: var(--accent); background: white; }
 .chart-range-controls button.active { border-color: var(--accent); color: white; background: var(--accent); }
 
+@media screen {
+  .cm-chart-scroll {
+    max-block-size: min(60vh, 32rem);
+    overflow: auto;
+    scroll-padding-block-start: 3rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .cm-chart-scroll thead th { position: sticky; top: 0; z-index: 1; }
+}
+
 @media print {
   .table-filter, .chart-range-controls { display: none !important; }
 
@@ -17,6 +27,7 @@
   article.inch-chart-page { width: 100%; max-width: none; margin: 0; padding: 0; color: #000; }
   article.inch-chart-page > h1 { margin: 0 0 4mm; font-size: 16pt; }
   .inch-chart-print-table { border: 0; border-radius: 0; }
+  .inch-chart-print-table a { color: inherit; text-decoration: none; }
   .inch-chart-print-table table { table-layout: fixed; font-variant-numeric: tabular-nums; }
   .inch-chart-print-table th,
   .inch-chart-print-table td { width: 50%; padding: 1.4mm 2mm; border-bottom: 0.5pt solid #aaa; color: #000; background: transparent; }

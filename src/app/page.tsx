@@ -27,6 +27,8 @@ const tools = [
   ["Screen Size Converter", "/screen-size-converter"],
   ["Screen Tools", "/screen-tools"],
   ["Fraction Converters", "/fraction-converters"],
+  ["Inches to MM", "/inches-to-mm"],
+  ["MM to Inches", "/mm-to-inches"],
   ["All Length Converters", "/length-converters"],
 ] as const;
 
@@ -52,6 +54,7 @@ const charts = [
   ["CM to Inches Chart", "/cm-to-inch-chart"],
   ["MM to Inches Chart", "/mm-to-inch-chart"],
   ["Height Conversion Chart", "/height-chart"],
+  ["Fractional Inches to MM", "/fraction-inch-to-mm-chart"],
   ["All Conversion Charts", "/conversion-charts"],
 ] as const;
 

@@ -7,6 +7,7 @@ import { RelatedLinks } from "@/components/RelatedLinks";
 import { FeetToCmConverter } from "@/components/SpecializedConverters";
 import { ToolSEOContent } from "@/components/ToolSEOContent";
 import { toolSeoContent } from "@/data/tools";
+import { cmSlug, isIndexedCmValue } from "@/lib/conversions";
 import { gscPriorityHeightEntries } from "@/lib/gsc-priority-heights";
 import { breadcrumbSchema, graphSchema, webApplicationSchema, webPageSchema } from "@/lib/seo";
 
@@ -49,13 +50,17 @@ export default function HeightConverterPage() {
                 <tr key={height.href}>
                   <td>{height.feet}&apos;{height.inches}&quot;</td>
                   <td>{height.totalInches}</td>
-                  <td>{height.cmText} cm</td>
+                  <td>{isIndexedCmValue(height.cm)
+                    ? <Link prefetch={false} href={cmSlug(height.cm)}>{height.cmText} cm</Link>
+                    : `${height.cmText} cm`}</td>
                   <td><Link href={height.href}>{height.label}</Link></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <p>Starting with a metric height? Select a linked centimeter value to check the reverse calculation
+          or use the <Link href="/height-conversion-chart">height conversion chart</Link> to compare adjacent heights.</p>
         <h2>Related length tools</h2>
         <RelatedLinks sections={[
           {

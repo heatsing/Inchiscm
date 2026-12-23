@@ -13,6 +13,7 @@ import { NumericPageModules } from "@/components/NumericPageModules";
 import { FractionCmPageModules } from "@/components/FractionCmPageModules";
 import { OnThisPage, type OnThisPageItem } from "@/components/OnThisPage";
 import { PpiCalculator } from "@/components/PpiCalculator";
+import { GuideReferenceLinks } from "@/components/GuideReferenceLinks";
 import { RelatedLinks } from "@/components/RelatedLinks";
 import { ScreenAreaCalculator, ScreenAspectRatioCalculator, ScreenDiagonalCalculator } from "@/components/ScreenInputCalculators";
 import { DimensionsConverter } from "@/components/DimensionsConverter";
@@ -34,6 +35,7 @@ import {
   getHeightRelatedLinks,
   getInchRelatedLinks,
 } from "@/lib/internal-links";
+import { centimeterExamples } from "@/lib/measurement-examples";
 import { getHeightPageModules } from "@/lib/height-page-modules";
 import { getCmNumericModules, getInchNumericModules } from "@/lib/numeric-page-modules";
 import { getFractionCmModules } from "@/lib/fraction-cm-modules";
@@ -160,6 +162,7 @@ function ExactInchPage({ value, slug }: { value: number; slug: string }) {
 function ExactCmPage({ value, slug }: { value: number; slug: string }) {
   const pageData = getCmPageData(value);
   const modules = getCmNumericModules(value);
+  const example = centimeterExamples.get(value);
   const inches = cmToInches(value);
   return (
     <>
@@ -194,6 +197,7 @@ function ExactCmPage({ value, slug }: { value: number; slug: string }) {
         <Converter initialValue={value} initialMode="cm-to-in" compact />
         <h2>Conversion formula</h2>
         <div className="formula">{pageData.formula}</div>
+        {example && <p>{example}</p>}
         {inches <= 12 && <MeasurementRuler inches={inches} label={`${modules.valueText} cm`} />}
         <NumericPageModules modules={modules} />
         <RelatedLinks heading="Related centimeter conversions" sections={getCmRelatedLinks(value)} />
@@ -398,6 +402,7 @@ function GuidePage({ guide, slug }: { guide: GuideData; slug: string }) {
           return <section id={href.slice(1)} key={section.heading}><h2>{section.heading}</h2>{section.body}</section>;
         })}
         <DimensionGuideReferences path={`/${slug}`} />
+        <GuideReferenceLinks slug={slug} />
         <h2 id="related-tools">Related measurement tools</h2>
         <RelatedLinks sections={getGuideRelatedLinks(slug)} />
         <AdSlot />

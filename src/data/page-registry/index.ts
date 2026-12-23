@@ -15,7 +15,8 @@ import {
   guides,
   isGuideSlug,
 } from "./content";
-import { MEASUREMENT_REVIEWED_AT, CONVERSION_DATA_UPDATED_AT, DIMENSION_CONTENT_UPDATED_AT, routeUpdatedAt } from "./constants";
+import { centimeterExamples } from "@/lib/measurement-examples";
+import { REFERENCE_PATHS, REFERENCE_UPDATE, MEASUREMENT_REVIEWED_AT, CONVERSION_DATA_UPDATED_AT, DIMENSION_CONTENT_UPDATED_AT, routeUpdatedAt } from "./constants";
 import { getCmRelatedLinks, getFractionCmRelatedLinks, getGuideRelatedLinks, getHeightRelatedLinks, getInchRelatedLinks } from "@/lib/internal-links";
 import { getCmNumericModules, getInchNumericModules } from "@/lib/numeric-page-modules";
 import { FRACTION_CM_PAGES, getFractionCmPageData, type FractionCmSpec } from "@/lib/fraction-cm";
@@ -97,7 +98,7 @@ function cmDefinition(value: number): RouteDefinition {
     faq: modules.faq,
     relatedLinks,
     breadcrumbLabel: data.breadcrumbLabel,
-    updatedAt: DIMENSION_CONTENT_UPDATED_AT,
+    updatedAt: centimeterExamples.has(value) ? REFERENCE_UPDATE : DIMENSION_CONTENT_UPDATED_AT,
     seoScore: baselineScore(data.examples.length + data.tips.length + modules.faq.length + 4, relatedLinks),
   };
 }
@@ -189,7 +190,8 @@ function guideDefinition(slug: string): RouteDefinition {
     faq,
     relatedLinks,
     breadcrumbLabel: guide.title,
-    updatedAt: routeUpdatedAt(path) === MEASUREMENT_REVIEWED_AT ? MEASUREMENT_REVIEWED_AT
+    updatedAt: REFERENCE_PATHS.has(path) ? REFERENCE_UPDATE
+      : routeUpdatedAt(path) === MEASUREMENT_REVIEWED_AT ? MEASUREMENT_REVIEWED_AT
       : referencesForDimensionGuide(path).length ? DIMENSION_CONTENT_UPDATED_AT
       : isNew ? CONVERSION_DATA_UPDATED_AT
         : focusedGuideSpecs.some((page) => page.slug === slug) ? "2026-11-15" : routeUpdatedAt(path),
