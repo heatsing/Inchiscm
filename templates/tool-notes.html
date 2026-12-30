@@ -24,7 +24,7 @@
 <tr data-pick="{{ x }}"><th scope="row"><button type="button"{% if amp %} on="tap:AMP.setState({measure:{raw:'{{ x }}',amount:{{ x }},metric:false,reversed:false}})"{% endif %} aria-label="Use {{ x }} {{ u }}">{{ x }} {{ u }}</button></th><td>{{ y }} {{ v }}</td></tr>
 {% endfor %}</tbody></table></div>
 <a id="chartLink" href="{{ charturl }}">View full chart {{ icon('ChevronRight',15) }}</a>
-<details data-original><summary>{{ n.table_title }}</summary>{{ special_table() }}</details>
+<details data-original open><summary>{{ n.table_title }}</summary>{{ special_table() }}</details>
 </section>
 {% elif n.columns %}
 <section class="lookup"><h2>{{ n.table_title }}</h2>{{ special_table() }}</section>

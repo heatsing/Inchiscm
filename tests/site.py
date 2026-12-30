@@ -89,8 +89,12 @@ for path,record in pages.items():
     assert doc.xpath('//link[@rel="manifest"]/@href')==['/manifest.webmanifest']
     expected_alt=[ORIGIN+AMP_ALTERNATES[path]] if path in AMP_ALTERNATES else []
     assert doc.xpath('//link[@rel="amphtml"]/@href')==expected_alt,path
+    if record.get('pair'):
+        assert doc.xpath('//details[@data-original and @open]/summary/following-sibling::div//table'),path
     if expected_alt:
         other=html.fromstring(output(AMP_ALTERNATES[path]).read_text())
+        if path=='/':
+            assert other.xpath('//details[@open]/summary[text()="Try a measurement"]')
         assert 'amp' in other.attrib and other.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+path]
         assert other.xpath('//h1/text()')==doc.xpath('//h1/text()')
         assert other.xpath('//amp-install-serviceworker')

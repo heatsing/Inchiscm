@@ -36,6 +36,10 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     for(const [,link] of pg[1].matchAll(/href="#(\/[^"#]+)[^"]*"/g))assert.ok(urls.has(link),path+' -> '+link);
   }
   assert.equal(w.document.querySelectorAll('.home-links a').length,6);
+  const exampleTable=$('.notes details[data-original]');
+  assert.equal(exampleTable.open,true);
+  exampleTable.querySelector('summary').click();assert.equal(exampleTable.open,false);
+  exampleTable.querySelector('summary').click();assert.equal(exampleTable.open,true);
   $('.mobile').open=true;
   w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   assert.equal($('.mobile').open,false);
