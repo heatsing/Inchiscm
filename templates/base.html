@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 {% if amp %}<script async src="https://cdn.ampproject.org/v0.js"></script>
 <script async custom-element="amp-install-serviceworker" src="https://cdn.ampproject.org/v0/amp-install-serviceworker-0.1.js"></script>
-{% if p.calc or p.preset or p.kind=='home' %}<script async custom-element="amp-bind" src="https://cdn.ampproject.org/v0/amp-bind-0.1.js"></script>{% endif %}
+{% if p.calc or p.preset or p.area or p.kind=='home' %}<script async custom-element="amp-bind" src="https://cdn.ampproject.org/v0/amp-bind-0.1.js"></script>{% endif %}
 {% if analytics %}<script async custom-element="amp-analytics" src="https://cdn.ampproject.org/v0/amp-analytics-0.1.js"></script>{% endif %}{% endif %}
 <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
 <title>{{ p.seo or p.title }} | Inch is CM</title>
@@ -33,6 +33,7 @@
 {% else %}
 
 <link rel="stylesheet" href="/assets/site.css">
+{% if p.area %}<link rel="stylesheet" href="/assets/area.css"><script defer src="/assets/area.js"></script>{% endif %}
 {% if p.kind=='guide' %}<link rel="stylesheet" href="/assets/guides.css">{% endif %}
 {% if extra %}<link rel="stylesheet" href="/assets/tools.css">{% endif %}
 {% if featured and converter or p.path in ('/','/inches-to-cm','/cm-to-inches') %}<script defer src="/assets/ruler.js"></script>{% endif %}

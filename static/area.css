@@ -1,0 +1,24 @@
+.area-convert .area-figure{margin-top:18px}
+.area-convert .area-figure svg{display:block;width:100%;height:172px;margin:5px auto 0}
+.area-convert .area-figure[hidden],.area-convert .area-figure svg[hidden]{display:none}
+.area-convert .subresult{font-variant-numeric:tabular-nums}
+.area-convert .unitrow{display:flex;align-items:center;gap:5px}
+.area-convert .unit-select{min-width:0;max-width:none}
+.area-convert .unit-select select{text-align:right;cursor:pointer}
+.area-convert .resultrow output{font-variant-numeric:tabular-nums}
+.area-convert .presets button:not(.reset){min-width:0;padding-inline:8px}
+@media(max-width:740px){
+  .area-convert .inputbox{display:block}
+  .area-convert .inputbox input{width:100%;height:42px;margin-top:4px}
+  .area-convert .inputbox input.long,.area-convert .inputbox input.longer{height:42px}
+  .area-convert .unit-select select{font-size:.87rem}
+  .area-convert .presets button:not(.reset){padding-inline:2px}
+  .area-convert .area-figure svg{height:154px}
+}
+@media(max-width:380px){
+  .area-convert .unitrow{flex-wrap:wrap}
+  .area-convert .unit-select{margin-left:auto}
+  .area-convert .unit-select select{field-sizing:content}
+  .area-convert .presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .area-convert .presets .reset{grid-column:1/-1;justify-self:end}
+}

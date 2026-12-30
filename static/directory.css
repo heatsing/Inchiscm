@@ -32,3 +32,10 @@
 .page.index .links svg{flex-shrink:0}
 @media(max-width:959px){.page.index .links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:599px){.page.index .links{grid-template-columns:minmax(0,1fr)}}
+
+/* Area navigation stays separate from the length directory. */
+.area-notes :is([data-area-popular],[data-area-others],[data-area-special]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.area-notes :is([data-area-popular],[data-area-others],[data-area-special]) a{font-weight:510;line-height:1.4;padding:4px 0;overflow-wrap:anywhere;justify-self:start}
+.area-notes .table-wrap{overflow-x:auto;max-width:46rem}
+.area-notes .unit-factors,.area-notes .common-measurements{overflow-wrap:anywhere}
+@media(max-width:580px){.area-notes :is([data-area-popular],[data-area-others],[data-area-special]){grid-template-columns:1fr}.area-notes :is([data-area-popular],[data-area-others],[data-area-special]) a{padding:7px 0}}

@@ -28,7 +28,7 @@ def check_lists(ref,path):
     assert len(links)==len(set(links))==91,path
 
 pages,_=make()
-tools={path:r for path,r in pages.items() if r['kind'] in ('home','tool')}
+tools={path:r for path,r in pages.items() if r['kind'] in ('home','tool') and r['section']!='area'}
 paths=[path for path,r in tools.items() if not r.get('direction')]
 assert len(paths)==25 and set(paths)==set(NOTES)
 directions={path:r['direction'] for path,r in tools.items() if r.get('direction')}

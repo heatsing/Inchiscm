@@ -192,7 +192,8 @@ window.measure = (() => {
   function init(hash=''){
     observer?.disconnect();
     const main=document.querySelector('main');
-    const c=main.querySelector('.convert');
+    const c=main.querySelector('.convert:not(.area-convert)');
+    window.initArea?.(main,hash);
     if(c)converter(c,hash);
     window.initExtraTools?.(main);
     for(const button of main.querySelectorAll('[data-format-copy]')){

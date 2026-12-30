@@ -41,7 +41,7 @@ slugs=dict(inch='in',inches='in',centimeter='cm',cm='cm',millimeter='mm',mm='mm'
 sections=[
  ('length','/length-converters','Length'),('height','/height-tools','Height'),
  ('screens','/screen-tools','Screen'),('dimensions','/inches-to-cm-dimensions','Dimensions'),
- ('fractions','/fraction-converters','Fractions'),('charts','/conversion-charts','Charts'),
+ ('fractions','/fraction-converters','Fractions'),('area','/area-converter','Area'),('charts','/conversion-charts','Charts'),
  ('guides','/guides','Guides')]
 hubs={k:(path,label) for k,path,label in sections}
 topics={
@@ -51,7 +51,7 @@ topics={
 'dimensions':('/inches-to-cm-dimensions','/cm-to-inches-dimensions','/common-product-dimensions-in-cm','/length-width-height-order','/how-to-measure-product-dimensions','/shipping-box-size-chart'),
 'fractions':('/decimal-inches-to-fractions','/fractions-to-decimal-inches','/fraction-inch-to-mm-chart','/fraction-inch-to-cm-chart','/how-to-read-a-ruler','/how-to-read-a-tape-measure')}
 home_tools=['/height-converter','/screen-size-converter','/inches-to-cm-dimensions',
-            '/decimal-inches-to-fractions','/length-converter','/length-converters']
+            '/decimal-inches-to-fractions','/area-converter','/length-converter','/length-converters']
 home_measurements=[
     '/1-inch-in-cm','/6-inches-in-cm','/12-inches-in-cm','/24-inches-in-cm','/70-inches-in-cm',
     '/10-cm-in-inches','/14-cm-in-inches','/30-cm-in-inches','/100-cm-in-inches','/170-cm-in-inches',
@@ -389,7 +389,7 @@ def add_hubs():
         '<h2>Checking measurements</h2><p>Use the measured object and manufacturer specifications for fit. Printed sizes, screen housings, packed dimensions and tolerances can differ from a nominal measurement.</p><h2>Results</h2><p>Check the unit, rounding and input order before using any result. The service is provided as available, without a guarantee that a measurement fits a particular use.</p>')
     add('/sitemap','Site map','Browse tools, tables, practical guides and every published measurement.','site','index')
     body=''
-    for k,heading in [('home','Home'),('hub','Topics'),('tool','Tools'),('chart','Charts'),('size','Size comparisons'),('guide','Measurement guides'),('detail','Measurements'),('policy','About this site')]:
+    for k,heading in [('home','Home'),('hub','Topics'),('tool','Tools'),('chart','Charts'),('size','Size comparisons'),('guide','Measurement guides'),('detail','Measurements'),('area-result','Area measurements'),('policy','About this site')]:
         urls=[p for p,r in pages.items() if r['kind']==k]
         body+='<section><h2>'+heading+'</h2>'+listlinks(urls)+'</section>'
     pages['/sitemap']['body']=body
@@ -434,6 +434,7 @@ def complete_mapping():
         r['related']=clean[:6]
 def make():
     from length_directory import direction_pages
+    from area_pages import area_pages
     pages.clear();merged.clear()
     add_numbers()
     for spec in extra_pages(sorted(extras), factors, number):
@@ -445,6 +446,8 @@ def make():
     for path,a,b,d in direction_pages():
         add(path,d['title'],d['summary'],'length','tool',description=d['description'],
             direction=d,units=(a,b))
+    for spec in area_pages():
+        add(**spec)
     add_hubs()
     complete_mapping()
     return pages,merged

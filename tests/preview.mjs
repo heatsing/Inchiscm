@@ -26,7 +26,7 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     $(s).value=v;$(s).dispatchEvent(new w.Event('input',{bubbles:true}));
   };
   const urls=new Set(Object.keys(w.INCH_PREVIEW.pages).filter(path=>path!=='/404'));
-  assert.equal(urls.size,1353);
+  assert.equal(urls.size,2526);
   assert.equal($('#find, #finder, input[type=search]'),null);
   assert.equal(Object.keys(w.INCH_PREVIEW.redirects).length,4181);
   for(const path of urls) {
@@ -35,7 +35,7 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     assert.ok(!pg[1].includes('href="/'),path);
     for(const [,link] of pg[1].matchAll(/href="#(\/[^"#]+)[^"]*"/g))assert.ok(urls.has(link),path+' -> '+link);
   }
-  assert.equal(w.document.querySelectorAll('.home-links a').length,6);
+  assert.equal(w.document.querySelectorAll('.home-links a').length,7);
   const exampleTable=$('.notes details[data-original]');
   assert.equal(exampleTable.open,true);
   exampleTable.querySelector('summary').click();assert.equal(exampleTable.open,false);
@@ -46,7 +46,7 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   $('.mobile').open=true;$('h1').click();
   assert.equal($('.mobile').open,false);
   for(const menu of ['.nav','.mobile nav']){
-    for(const [label,input] of [['Length','#fromVal'],['Height','[name="feet"]'],['Screen','[name="diag"]'],['Dimensions','[name="side0"]'],['Fractions','[name="fraction"]']]){
+    for(const [label,input] of [['Length','#fromVal'],['Height','[name="feet"]'],['Screen','[name="diag"]'],['Dimensions','[name="side0"]'],['Fractions','[name="fraction"]'],['Area','.area-convert #fromVal']]){
       const hit=Array.from(w.document.querySelectorAll(menu+' a')).find(a=>a.textContent===label);
       if(menu!=='.nav')$('.mobile').open=true;
       const selected=once(w,'hashchange');hit.click();await selected;

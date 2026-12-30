@@ -18,17 +18,18 @@ AMP_ALTERNATES=amp_alternates(pages)
 assert len(preserve)==234 and preserve <= pages.keys()
 assert len(legacy)==len(set(legacy))==872
 assert not redirects.keys() & pages.keys()
-assert len(pages)==1353
-new_paths=set(pages)-set(legacy)-{'/length-converter','/about-us','/sitemap','/guides'}
+area={u for u,p in pages.items() if p['section']=='area'}
+assert len(area)==1173 and len(pages)==2526
+new_paths=set(pages)-area-set(legacy)-{'/length-converter','/about-us','/sitemap','/guides'}
 assert len(new_paths)==680
 assert Counter(pages[p]['units'] for p in new_paths)=={(u,'ext'):85 for u in SINGULAR}
-assert set(legacy) == (set(pages) - new_paths - {'/length-converter','/about-us','/sitemap','/guides'}) | set(redirects)
+assert set(legacy) == (set(pages) - area - new_paths - {'/length-converter','/about-us','/sitemap','/guides'}) | set(redirects)
 assert len(set(legacy) & pages.keys())==669 and len(redirects)==203
 assert redirects['/measurement-guides']=='/guides'
 assert redirects['/site-map']=='/sitemap'
 assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(amp)==607 and len(AMP_ALTERNATES)==582
+assert len(amp)==1023 and len(AMP_ALTERNATES)==998
 assert len(amp & pages.keys())==25 and set(AMP_ALTERNATES.values())==amp-pages.keys()
 production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
@@ -47,6 +48,19 @@ def expected_source(page):
 sources={path:expected_source(page) for path,page in pages.items()}
 
 def check_directory(doc,path):
+    if path in area:
+        c=pages[path]['area']
+        assert not doc.xpath('//*[@data-popular or @data-others or @id="popular-length" or @id="inch-units"]'),path
+        assert doc.xpath('//*[@data-directory-jump]/@data-directory-jump')==['popular-area','area-units'],path
+        popular=doc.xpath('//*[@data-area-popular]/a/@href')
+        assert len(set(popular))==len(popular) in (37,38) and path not in popular,path
+        assert all(u in area and pages[u]['area']['kind']=='direction' for u in popular),path
+        assert doc.xpath('//section[@id="area-units"]/@data-source')==[c['src']],path
+        links=doc.xpath('//*[@data-area-others]/a/@href')
+        assert len(links)==len(set(links))==27,path
+        for dest in links:
+            assert dest in area and pages[dest]['area']['kind']=='direction' and pages[dest]['area']['src']==c['src'],(path,dest)
+        return
     if pages[path]['section'] not in ('home','length') or path=='/game' or pages[path]['kind']=='guide':
         assert not doc.xpath('//*[@data-popular or @data-others or @data-directory-jump or @id="popular-length" or @id="inch-units"]'),path
         return
@@ -78,9 +92,9 @@ for path,record in pages.items():
     for menu in ('Main','Mobile'):
         links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
         assert '/conversion-charts' not in links,(path,menu)
-        assert links[:5]==['/length-converter','/height-converter','/screen-size-converter',
-                           '/inches-to-cm-dimensions','/decimal-inches-to-fractions'],(path,menu)
-        assert all(pages[u]['kind']=='tool' for u in links[:5])
+        assert links[:7]==['/length-converter','/height-converter','/screen-size-converter',
+                           '/inches-to-cm-dimensions','/decimal-inches-to-fractions','/area-converter','/guides'],(path,menu)
+        assert all(pages[u]['kind']=='tool' for u in links[:6])
     for selector,seen in [('//head/title/text()',titles),('//meta[@name="description"]/@content',descriptions),('//main//h1/text()',headings)]:
         values=doc.xpath(selector)
         assert len(values)==1 and values[0].strip() and values[0] not in seen,(path,selector,values)
@@ -111,7 +125,7 @@ for path,record in pages.items():
         assert all(u.startswith('https://cdn.ampproject.org/') for u in doc.xpath('//script/@src'))
     if path=='/':
         assert doc.xpath('//div[contains(@class,"home-links")]//h2/text()')==['More measurement tools']
-        assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==6
+        assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==7
     assert not doc.xpath('//section[@class="related"]')
     if path in ('/sitemap','/privacy-policy','/terms-of-service','/guides') or pages[path]['kind']=='guide':
         assert not doc.xpath('//div[@class="common-measurements"]'),path
@@ -121,11 +135,13 @@ for path,record in pages.items():
             assert set(entries)==pages.keys()-{path}
         else:
             assert not doc.xpath('//*[contains(@class,"shared-notes")] | //h2[text()="More measurement tools"]'),path
+    elif path in area and not record['area']['common']:
+        assert not doc.xpath('//div[@class="common-measurements"]')
     else:
         common=doc.xpath('//div[@class="common-measurements"]/a/@href')
         assert 0<len(common)<=15 and len(set(common))==len(common) and path not in common,path
         if path=='/':assert common==home_measurements
-        if record['section'] in ('length','height','screens','dimensions','fractions'):
+        if record['section'] in ('length','height','screens','dimensions','fractions','area'):
             assert all(pages[dest]['section']==record['section'] for dest in common),path
         if path=='/5-9-in-cm':assert common[:2]==['/5-8-in-cm','/5-10-in-cm']
         if expected_alt:assert common==other.xpath('//div[@class="common-measurements"]/a/@href'),path
@@ -204,8 +220,8 @@ assert max(main.values())<=3
 def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
 shards=locs(OUT/'sitemap-index.xml')
-expected={'tools':750,'length':416,'height':61,'screen':11,'dimensions':19,
-          'fractions':23,'guides':33,'charts':16,'site':6}
+expected={'tools':1507,'length':416,'height':61,'screen':11,'dimensions':19,
+          'fractions':23,'area':416,'guides':33,'charts':16,'site':6}
 files={k:('/sitemap.xml' if k=='site' else f'/sitemap-{k}.xml') for k in expected}
 assert shards==list(files.values()),shards
 assert set(OUT.glob('sitemap*.xml'))=={OUT/'sitemap-index.xml',*(OUT/s[1:] for s in shards)}
@@ -218,16 +234,16 @@ for name in ['sitemap-index.xml',*(s[1:] for s in shards)]:
     if name=='sitemap.xml':
         assert b'xml-stylesheet' not in (OUT/name).read_bytes()
         assert not (OUT/'assets/sitemap.css').exists()
-        maps=entries[:8]
+        maps=entries[:9]
         assert all(link.tag=='{http://www.w3.org/2005/Atom}link' and link.get('rel')=='related' for link in maps)
         assert [link.get('href') for link in maps]==[ORIGIN+s for s in shards if s!='/sitemap.xml']
-        entries=entries[8:]
+        entries=entries[9:]
         assert len(entries)==6
     assert all(child.tag==ns+('sitemap' if index else 'url') and len(child)==1 and child[0].tag==ns+'loc' for child in entries),name
 buckets={k:set(locs(OUT/path[1:])) for k,path in files.items()}
 assert {k:len(group) for k,group in buckets.items()}==expected
 for page in pages.values():
-    if page['kind'] in ('detail','size') and page['path'] not in link_only:
+    if page['kind'] in ('detail','size','area-result') and page['path'] not in link_only:
         topic=page['section']
         assert page['path'] in buckets['screen' if topic=='screens' else topic]
 for sample in ['/', '/kilometer-to-centimeter','/meters-to-cm','/yards-to-meters',
@@ -240,7 +256,7 @@ assert buckets['guides']=={'/guides',*(u for u,r in pages.items() if r['kind']==
 assert '/conversion-charts' in buckets['charts']
 assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]
-assert len(urls)==len(set(urls))==1335
+assert len(urls)==len(set(urls))==2508
 assert set(urls)==pages.keys()-link_only
 assert len(link_only)==18 and not link_only & preserve and preserve<=set(urls)
 for group in anchors.values(): assert set(group.values())<=set(urls)

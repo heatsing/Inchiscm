@@ -58,7 +58,7 @@ def destination(routes,chosen,src,x):
 
 SITEMAP_INDEX='sitemap-index.xml'
 SITEMAP_FILES={key:f'sitemap-{key}.xml' for key in
-               ('tools','length','height','screen','dimensions','fractions','guides','charts')}
+               ('tools','length','height','screen','dimensions','fractions','area','guides','charts')}
 SITEMAP_FILES['site']='sitemap.xml'
 
 def sitemap_bucket(r):
@@ -66,6 +66,7 @@ def sitemap_bucket(r):
     kind=r['kind']
     if r.get('sitemap') is False or kind=='error':
         return None
+    if kind=='area-result':return 'area'
     if kind in ('detail','size'):
         return 'screen' if r['section']=='screens' else r['section']
     if kind=='hub':

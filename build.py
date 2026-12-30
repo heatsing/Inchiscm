@@ -9,17 +9,19 @@ from tools import tool_markup, amp_size_controls
 from unit_reference import reference,live_reference
 from measurement_routes import SITEMAP_INDEX, SITEMAP_FILES, sitemap_bucket
 from common_measurements import recommendations_for
+from area_pages import UNITS as AREA_UNITS, POPULAR as AREA_POPULAR, TOPIC_LINKS, directory as area_directory
 from length_directory import directory_links, source_for_page, live_directories
 from unit_reference import SINGULAR
 ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
 def amp_alternates(pages):
     return {u:'/amp'+u.rstrip('/') for u,p in pages.items()
-            if p['kind']=='home' or 'calc' in p or 'preset' in p or 'amp_calc' in p}
+            if p['kind'] in ('home','area-result') or 'calc' in p or 'preset' in p or 'amp_calc' in p}
 
 
 STATIC=ROOT/'static'
 env=Environment(loader=FileSystemLoader(ROOT/'templates'),autoescape=select_autoescape(['html']))
+env.globals.update(area_units=AREA_UNITS,area_popular=area_directory(AREA_POPULAR),area_special=area_directory(TOPIC_LINKS))
 env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,home_tools=home_tools)
 def put(path,txt):
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -32,9 +34,9 @@ def output(p):
     return OUT/('index.html' if p=='/' else p[1:]+'.html')
 def schema(p,crumbs):
     kind=p['kind'];url=ORIGIN+p['path']
-    node={'@type':{'home':'WebSite','hub':'CollectionPage','tool':'WebApplication','guide':'BlogPosting','index':'CollectionPage'}.get(kind,'WebPage'),
+    node={'@type':{'home':'WebSite','hub':'CollectionPage','tool':'WebApplication','area-result':'WebApplication','guide':'BlogPosting','index':'CollectionPage'}.get(kind,'WebPage'),
           'name':p['title'],'url':url,'description':p.get('description') or p['summary'],'inLanguage':'en'}
-    if kind=='tool':node.update(applicationCategory='UtilitiesApplication',operatingSystem='Any')
+    if kind in ('tool','area-result'):node.update(applicationCategory='UtilitiesApplication',operatingSystem='Any')
     if p['kind']=='guide':
         node.update(headline=p['title'],articleSection=p['topic'],mainEntityOfPage=url,
                     author={'@type':'Organization','name':'Inch is CM','url':ORIGIN+'/about-us'})
@@ -60,6 +62,8 @@ def context(p,amp):
         elif selected!='length' and nav_paths[selected]!=hub:
             label+=' tools'
         crumbs.append((hub,label))
+    if p['kind']=='area-result':
+        crumbs.append((p['area']['parent'],p['area']['name']))
     if p['kind']=='detail':
         if key=='height':crumbs.append(('/height-converter','Height converter'))
         elif p.get('origin'):
@@ -127,13 +131,14 @@ def build(production=False):
         writer=csv.writer(stream)
         writer.writerow(['Path','Source','Input','Featured','Protected','Sitemap','SEO title'])
         for url,p in pages.items():
-            if p['kind']!='detail':continue
-            c=p['calc']
+            if p['kind'] not in ('detail','area-result'):continue
+            c=p.get('area') or p['calc']
             writer.writerow([url,c['src'],c['value'],bool(p.get('featured')),url in preserve,sitemap_bucket(p) or '',p['seo']])
     # AMP results use just the shared styles. The interactive build still needs one stylesheet.
     css=(STATIC/'site.css').read_text()
     css+=(STATIC/'directory.css').read_text()
     blog_css=(STATIC/'guides.css').read_text()
+    area_css=(STATIC/'area.css').read_text()
     interactive=css+(STATIC/'converters.css').read_text()
     directory_js=(STATIC/'directory.js').read_text().replace('/*DIRECTORIES*/{}',dump(live_directories()))
     put(OUT/'assets/app.js',directory_js+'\n;'+(STATIC/'app.js').read_text())
@@ -161,7 +166,7 @@ def build(production=False):
             alt_path=alternates[url]
             amp_urls.append(alt_path)
             put(output(alt_path),template.render(**{**args,**alt,'content':content.render(**alt),
-                                                  'css':interactive if url=='/' else args['css']}))
+                                                  'css':interactive if url=='/' or p.get('area') else args['css']}))
         bucket=sitemap_bucket(p)
         if bucket:
             feeds[bucket].append(url)
@@ -212,17 +217,18 @@ def build(production=False):
     }))
     core=['/','/assets/site.css','/assets/dmsans.woff2','/assets/app.js','/assets/ruler.js','/manifest.webmanifest']
     core.extend(icon['src'] for icon in icons)
-    more=['/assets/tools.css','/assets/tools.js']+[p for p,r in pages.items() if r['kind'] in ('tool','detail','size') or r.get('extra')]
+    more=['/assets/tools.css','/assets/tools.js']+[p for p,r in pages.items() if r['kind'] in ('tool','detail','size','area-result') or r.get('extra')]
+    more+=['/assets/area.css','/assets/area.js']
     version=hashlib.sha256(b''.join(x.read_bytes() for x in sorted(OUT.rglob('*')) if x.is_file())).hexdigest()[:12]
     put(OUT/'sw.js',"const files="+dump(core)+",onDemand="+dump(more)+",cacheName='inch-v4-"+version+"';\n"+(ROOT/'service-worker.js').read_text())
     # Standalone file reuses the same rendered content, with a local router and equivalent JS for AMP state.
     font=base64.b64encode((STATIC/'dmsans.woff2').read_bytes()).decode('ascii')
-    styles=interactive.replace('/assets/dmsans.woff2','data:font/woff2;base64,'+font)+(STATIC/'tools.css').read_text()+blog_css
+    styles=interactive.replace('/assets/dmsans.woff2','data:font/woff2;base64,'+font)+(STATIC/'tools.css').read_text()+blog_css+area_css
     bundle=dump({'pages':portable_pages,'redirects':{r['from']:r['to'] for r in redirects}})
     scripts='<script>window.INCH_PREVIEW='+bundle+';</script>'
     attribution='\n'.join(f.name+'\n'+f.read_text() for f in sorted(STATIC.glob('*-LICENSE.txt')))
     scripts+='<!--\n'+attribution.replace('--','- -')+'\n-->\n'
-    for script in ['ruler.js','tools.js','app.js','directory.js']:
+    for script in ['ruler.js','tools.js','area.js','app.js','directory.js']:
         code=directory_js if script=='directory.js' else (STATIC/script).read_text()
         scripts+='<script>'+code.replace('</script','<\\/script')+'</script>\n'
     skeleton=template.render(**{**home_args,'preview':True,'analytics':'','portable':True,'css':styles,'scripts':'<!--scripts-->'})

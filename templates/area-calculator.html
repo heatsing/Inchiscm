@@ -1,0 +1,51 @@
+{% set c=p.area %}
+<div class="convert area-convert" data-src="{{ c.src }}" data-dst="{{ c.dst }}" data-n="{{ c.value }}">
+  <div class="length-entry">
+    <div class="fields">
+      {% for k,unit,val in [('from',c.src,c.value),('to',c.dst,c.result)] %}
+      <div class="inputbox {{ k }}">
+        <div class="unitrow">
+          <label for="{{ k }}Val">{{ k|capitalize }}</label>
+          <div class="unit-select">
+            <select id="{{ k }}Unit" aria-label="{{ k|capitalize }} unit">
+              {% for key,u in area_units.items() -%}
+              <option value="{{ key }}"{% if k=='from' %} data-sqm="{{ u.sqm }}" data-symbol="{{ u.symbol }}" data-slug="{{ u.slug }}"{% endif %}{% if key==unit %} selected{% endif %}>{{ u.plural[0]|upper }}{{ u.plural[1:] }} ({{ u.symbol }})</option>
+              {% endfor -%}
+            </select>{{ icon('ChevronDown',16) }}
+          </div>
+        </div>
+        <input type="text" id="{{ k }}Val" value="{{ val }}" inputmode="text" aria-label="{{ k|capitalize }} value" autocomplete="off" maxlength="32" spellcheck="false">
+      </div>
+      {% if loop.first %}<button type="button" class="swap" aria-label="Swap units" title="Swap units">{{ icon('ArrowLeftRight',21) }}</button>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="presets">
+      <span>Try</span>
+      {% for v in ['1/2','1','10','100','500','1000'] %}
+      <button type="button" data-value="{{ v }}"{% if v==c.value %} class="chosen"{% endif %}>{{ v }}</button>
+      {% endfor %}
+      <button type="button" class="reset" title="Reset values">{{ icon('RotateCcw',15) }} Reset</button>
+    </div>
+    <button type="button" class="copy">{{ icon('Copy',17) }}<span>Copy result</span></button>
+  </div>
+  <div class="length-result">
+    <div class="resultrow"><div><span class="minor">Result</span>
+      <output aria-live="polite" id="answer">{{ c.value }} {{ area_units[c.src].symbol }} {{ c.sign }} {{ c.result }} {{ area_units[c.dst].symbol }}</output>
+    </div></div>
+    <div class="area-figure" hidden>
+      <div class="chart-head"><span>Equivalent square</span><small>Scaled to fit</small></div>
+      <svg viewBox="0 0 310 172" aria-hidden="true" fill="none" stroke-linejoin="round">
+        <rect x="91" y="7" width="128" height="128" fill="#c6eed8"/>
+        <path data-grid stroke="#fff" stroke-width="1"/>
+        <rect x="91" y="7" width="128" height="128" stroke="#148361" stroke-width="1.6"/>
+        <path d="M81 7v128M76 7h10M76 135h10M91 145h128M91 140v10M219 140v10" stroke="#3f8069" stroke-width="1.3"/>
+        <path d="M91 121h14v14" stroke="#148361" stroke-width="1.3"/>
+        <g fill="#09573e" text-anchor="middle" font-size="13" font-weight="620">
+          <text data-side-from x="155" y="164"></text><text data-side-to transform="translate(73 71) rotate(-90)"></text>
+        </g>
+      </svg>
+      <div class="subresult" data-sides></div>
+    </div>
+    <noscript>Enable JavaScript to change the area or units.</noscript>
+  </div>
+</div>
