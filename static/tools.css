@@ -69,7 +69,7 @@
 .toolbox .tb-caption {font-size:.9375rem;font-weight:600;color:#2f5b49}
 .toolbox .tb-output strong {
   display:block; margin:.45rem 0 .6rem; color:var(--deep,#064c37);
-  font-size:clamp(1.7rem,3.3vw,2.6rem); line-height:1.13; letter-spacing:-.035em;
+  font-size:clamp(1.7rem,2.4vw,2.6rem); line-height:1.13; letter-spacing:-.035em;
   font-weight:750; text-wrap:balance
 }
 .toolbox[data-tool=dimensions] .tb-output strong {font-size:clamp(1.4rem,2.8vw,2.15rem)}
@@ -107,7 +107,7 @@
 .toolbox [data-round] details {margin-top:1.2rem}
 .toolbox [data-round] summary {cursor:pointer;font-weight:650}
 /* Keep controls first for small screens, keyboard navigation and assistive technology. */
-@media(min-width:851px){
+@media(min-width:1200px){
   .toolbox[data-toolpath] {
     grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-areas:"controls result"
@@ -117,13 +117,13 @@
   .toolbox .tb-figure svg {max-width:390px}
   .toolbox .tb-ruler svg {max-width:100%}
 }
-@media(min-width:851px) and (max-width:1000px){
+@media(min-width:1200px) and (max-width:1500px){
   .toolbox .tb-control,.toolbox .tb-panel {padding:20px}
   .toolbox .tb-switch button {padding:7px 6px}
   .toolbox .tb-field input {font-size:1.05rem; padding-left:9px}
   .toolbox .tb-actions button {padding:.6rem .8rem}
 }
-@media(max-width:850px){
+@media(max-width:1199.98px){
   .toolbox .tb-figure svg {max-width:265px}
   .toolbox .tb-ruler svg {max-width:100%}
   .toolbox .tb-figure {margin-top:.8rem}
