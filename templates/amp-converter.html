@@ -8,7 +8,12 @@
 <amp-bind-macro id="shown" arguments="n" expression="n &gt; 0 &amp;&amp; n &lt; 0.001 ? n.toPrecision(9) : '' + round(n * 1000000) / 1000000"></amp-bind-macro>
 <amp-bind-macro id="converted" arguments="n,metric" expression="validLength(n) ? shown(metric ? n / 2.54 : n * 2.54) : ''"></amp-bind-macro>
 <amp-bind-macro id="fieldText" arguments="metric" expression="measure.metric == metric ? measure.raw : converted(asLength(measure.raw),measure.metric)"></amp-bind-macro>
-<amp-bind-macro id="equation" arguments="n,metric,rev" expression="!validLength(n) ? 'Enter a decimal or fraction' : fieldText(rev) + (rev ? ' cm' : ' in') + (abs(converted(n,metric) - (metric ? n / 2.54 : n * 2.54)) &lt; 0.0000000001 ? ' = ' : ' ≈ ') + fieldText(!rev) + (rev ? ' in' : ' cm')"></amp-bind-macro>
+{# AMP counts the contents of every nested macro against its 250-node limit.
+   Pass the parsed length once and format the two sides without calling fieldText again. #}
+<amp-bind-macro id="inputSize" arguments="value" expression="value.length &gt; 12 ? 'longer' : value.length &gt; 8 ? 'long' : ''"></amp-bind-macro>
+<amp-bind-macro id="lineText" arguments="source,target,sign,swapOrder,rev" expression="(swapOrder ? target : source) + (rev ? ' cm' : ' in') + sign + (swapOrder ? source : target) + (rev ? ' in' : ' cm')"></amp-bind-macro>
+<amp-bind-macro id="equationFor" arguments="raw,result,metric,rev" expression="lineText(raw,shown(result),abs(shown(result) - result) &lt; 0.0000000001 ? ' = ' : ' ≈ ',metric != rev,rev)"></amp-bind-macro>
+<amp-bind-macro id="equation" arguments="n,metric,rev" expression="validLength(n) ? equationFor(measure.raw,metric ? n / 2.54 : n * 2.54,metric,rev) : 'Enter a decimal or fraction'"></amp-bind-macro>
 <div class="convert">
   <div class="length-entry">
     <div class="fields">
@@ -18,7 +23,7 @@
           <label for="{{ key }}Val" [text]="{{ metric }} ? 'Centimeters (cm)' : 'Inches (in)'">{{ unit }}</label>
         </div>
         <input id="{{ key }}Val" type="text" value="{{ value }}" autocomplete="off" maxlength="32" spellcheck="false"
-          [value]="fieldText({{ metric }})" [class]="fieldText({{ metric }}).length &gt; 12 ? 'longer' : fieldText({{ metric }}).length &gt; 8 ? 'long' : ''"
+          [value]="fieldText({{ metric }})" [class]="inputSize(fieldText({{ metric }}))"
           on="input-throttled:AMP.setState({measure:{raw:event.value,metric:{{ metric }}}})">
       </div>
       {% if loop.first %}<button type="button" class="swap" aria-label="Swap units" on="tap:AMP.setState({measure:{reversed:!measure.reversed}})">{{ icon('ArrowLeftRight',21) }}</button>{% endif %}
