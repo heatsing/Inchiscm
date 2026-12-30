@@ -33,7 +33,7 @@ production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
 assert ('Disallow: /' in robots)==(not production)
 if production:
-    assert 'Allow: /' in robots and 'Sitemap: https://inchiscm.com/sitemap.xml' in robots
+    assert 'Allow: /' in robots and 'Sitemap: https://inchiscm.com/sitemap-index.xml' in robots
 assert ('noindex' in (OUT/'_headers').read_text())==(not production)
 
 def expected_source(page):
@@ -183,11 +183,19 @@ assert pages.keys()-main.keys() <= {'/about-us','/privacy-policy','/terms-of-ser
 assert max(main.values())<=3
 def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
-shards=locs(OUT/'sitemap.xml')
+shards=locs(OUT/'sitemap-index.xml')
 expected={'tools':750,'length':416,'height':61,'screen':11,'dimensions':19,
-          'fractions':23,'guides':33,'charts':16,'games':1,'site':5}
-assert shards==[f'/sitemap-{k}.xml' for k in expected],shards
-buckets={k:set(locs(OUT/f'sitemap-{k}.xml')) for k in expected}
+          'fractions':23,'guides':33,'charts':16,'site':6}
+files={k:('/sitemap.xml' if k=='site' else f'/sitemap-{k}.xml') for k in expected}
+assert shards==list(files.values()),shards
+assert set(OUT.glob('sitemap*.xml'))=={OUT/'sitemap-index.xml',*(OUT/s[1:] for s in shards)}
+ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
+for name in ['sitemap-index.xml',*(s[1:] for s in shards)]:
+    root=etree.parse(OUT/name).getroot()
+    index=name=='sitemap-index.xml'
+    assert root.tag==ns+('sitemapindex' if index else 'urlset'),name
+    assert all(child.tag==ns+('sitemap' if index else 'url') and len(child)==1 and child[0].tag==ns+'loc' for child in root),name
+buckets={k:set(locs(OUT/path[1:])) for k,path in files.items()}
 assert {k:len(group) for k,group in buckets.items()}==expected
 for page in pages.values():
     if page['kind'] in ('detail','size') and page['path'] not in link_only:
@@ -198,14 +206,15 @@ for sample in ['/', '/kilometer-to-centimeter','/meters-to-cm','/yards-to-meters
     doc=html.fromstring(output(sample).read_text())
     for href in doc.xpath('//*[@data-popular or @data-others]/a/@href | //nav[@aria-label="Main"]/a/@href | //h2[text()="More measurement tools"]/following-sibling::ul//a/@href'):
         assert href in buckets['guides' if href=='/measurement-guides' else 'tools'],(sample,href)
-assert '/game' in buckets['games'] and '/conversion-charts' in buckets['charts']
+assert buckets['site']=={'/about-us','/conversion-methodology','/game','/privacy-policy','/sitemap','/terms-of-service'}
+assert '/conversion-charts' in buckets['charts']
 assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]
 assert len(urls)==len(set(urls))==1335
 assert set(urls)==pages.keys()-link_only
 assert len(link_only)==18 and not link_only & preserve and preserve<=set(urls)
 for group in anchors.values(): assert set(group.values())<=set(urls)
-for shard in shards:
-    assert all(Path(shard).stem.removeprefix('sitemap-')==sitemap_bucket(pages[p]) for p in locs(OUT/shard[1:]))
+for group,paths in buckets.items():
+    assert all(group==sitemap_bucket(pages[p]) for p in paths)
 print('Internal pages',len(graph),'distinct links',sum(map(len,graph.values())), 'max clicks excluding sitemap',max(dist.values()))
 print('Depths',sorted(Counter(dist.values()).items()),'sitemaps',len(shards),'protected',len(preserve),'orphans', len(pages.keys()-dist.keys()))

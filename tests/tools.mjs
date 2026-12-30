@@ -50,6 +50,7 @@ test('Height mode changes preserve the entered value until an edit replaces it',
   h.mode('cm');
   for(const cm of ['170','170.123456']){
     h.type('cm',cm);
+    assert.match(h.$('.tb-hint').textContent,/centimeters/);
     for(let i=0;i<3;i++){
       h.mode('ft');
       assert.equal(h.result(),cm+' cm');
@@ -105,6 +106,8 @@ test('Changing direction applies a pending full-size paste once, in either unit'
     assert.equal(d.result(),'—');
     select(unit);
     assert.equal(d.result(),expected);
+    assert.equal(d.$('[name=pasted]').value,text);
+    assert.ok(d.$('.tb-hint').textContent.endsWith(' '+unit+'.'));
     assert.equal(d.$('[data-mode][aria-pressed=true]').dataset.mode,String(sides.length));
     sides.forEach((value,i)=>assert.equal(Number(d.$('[name=side'+i+']').value),value));
     assert.ok(!d.$('[data-copy]').disabled);

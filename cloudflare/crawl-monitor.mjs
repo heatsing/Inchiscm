@@ -49,8 +49,7 @@ export async function observe(request, env, status, start, end) {
   await db.batch(batch);
 }
 
-// Supported inventory formats are the old /sitemap.xml and V2's grouped
-// index. Only read files emitted by our static builder through ASSETS.
+// Read the complete index and its URL sets through the static ASSETS binding.
 function localPaths(xml) {
   const entries = [...xml.matchAll(/<loc>\s*https:\/\/inchiscm\.com(\/[a-zA-Z0-9_./-]*)\s*<\/loc>/g)].map(m => m[1]);
   if (!entries.length || entries.length !== (xml.match(/<loc>/g) || []).length ||
@@ -87,7 +86,7 @@ export async function inventory(xml, assets) {
 export async function refresh(env, now = Date.now(), fetcher = fetch) {
   const [feed, sitemap] = await Promise.all([
     fetcher(networkList, { redirect: "error", signal: AbortSignal.timeout(12000) }),
-    env.ASSETS.fetch(new Request("https://inchiscm.com/sitemap.xml")),
+    env.ASSETS.fetch(new Request("https://inchiscm.com/sitemap-index.xml")),
   ]);
   if (!feed.ok || !sitemap.ok) throw new Error("Crawl monitor data unavailable");
   const list = await feed.json();

@@ -3,7 +3,9 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
 const read=file=>fs.readFileSync('out/'+file,'utf8');
 assert.match(read('robots.txt'),/^Allow: \/$/m);
 assert.doesNotMatch(read('robots.txt'),/^Disallow: \/\s*$/m);
-assert.match(read('robots.txt'),/^Sitemap: https:\/\/inchiscm\.com\/sitemap\.xml$/m);
+assert.match(read('robots.txt'),/^Sitemap: https:\/\/inchiscm\.com\/sitemap-index\.xml$/m);
+assert.match(read('sitemap-index.xml'),/<sitemap><loc>https:\/\/inchiscm\.com\/sitemap\.xml<\/loc><\/sitemap>/);
+assert.equal(read('sitemap.xml').match(/<url>/g).length,6);
 assert.doesNotMatch(read('_headers'),/noindex|nofollow/i);
 // AMP Bind starts its expression evaluator from a Blob in a dedicated worker.
 assert.match(read('_headers'),/worker-src 'self' blob:;/);

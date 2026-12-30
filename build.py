@@ -7,7 +7,7 @@ from catalog import (ROOT, make, read, number, legacy, preserve, names, factors,
 from art import art,icon,logo
 from tools import tool_markup, amp_size_controls
 from unit_reference import reference,live_reference
-from measurement_routes import SITEMAP_GROUPS, sitemap_bucket
+from measurement_routes import SITEMAP_INDEX, SITEMAP_FILES, sitemap_bucket
 from common_measurements import recommendations_for
 from length_directory import directory_links, source_for_page, live_directories
 from unit_reference import SINGULAR
@@ -167,22 +167,22 @@ def build(production=False):
         portable_pages[url]=[p.get('seo') or p['title'],offline_body(content.render(**{**ctx,'amp':False})),selected,p.get('description') or p['summary'],args['schema']]
     # Keep the root index stable. A tool may appear in several visible lists.
     # Its only XML entry is at its first position in the navigation or directories.
-    if set(feeds)!=set(SITEMAP_GROUPS):
-        raise ValueError(f'Unexpected sitemap groups: {set(feeds)^set(SITEMAP_GROUPS)}')
+    if set(feeds)!=set(SITEMAP_FILES):
+        raise ValueError(f'Unexpected sitemap groups: {set(feeds)^set(SITEMAP_FILES)}')
     priority=['/',*[url for _,url,_ in nav if url in feeds['tools']],*home_tools]
     priority.extend(url for url,_ in directory_links()[0])
     for source in names:
         priority.extend(url for url,_,_ in directory_links(source)[1])
     if not set(priority)<=set(feeds['tools']):
         raise ValueError('A tool directory linked to a non-tool URL')
-    for group in SITEMAP_GROUPS:
+    for group,filename in SITEMAP_FILES.items():
         urls=sorted(feeds[group])
         if group=='tools':
             urls=list(dict.fromkeys([*priority,*urls]))
-        put(OUT/f'sitemap-{group}.xml',xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in urls),'urlset'))
-    put(OUT/'sitemap.xml',xml(''.join(f'  <sitemap><loc>{ORIGIN}/sitemap-{k}.xml</loc></sitemap>\n' for k in SITEMAP_GROUPS),'sitemapindex'))
+        put(OUT/filename,xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in urls),'urlset'))
+    put(OUT/SITEMAP_INDEX,xml(''.join(f'  <sitemap><loc>{ORIGIN}/{filename}</loc></sitemap>\n' for filename in SITEMAP_FILES.values()),'sitemapindex'))
     if production:
-        put(OUT/'robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {ORIGIN}/sitemap.xml\n')
+        put(OUT/'robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {ORIGIN}/{SITEMAP_INDEX}\n')
     else:
         put(OUT/'robots.txt','User-agent: *\nDisallow: /\n')
         put(OUT/'_headers','/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n')

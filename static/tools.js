@@ -131,6 +131,7 @@
     const figure=query('.tb-figure'), status=query('.tb-status'), copyBtn=query('[data-copy]'), link=query('[data-link]');
     const base=el.innerHTML;
     const initialMode=query('[data-mode][aria-pressed=true]')?.dataset.mode;
+    const hint=query('.tb-hint'), initialHint=hint?.textContent;
     let mode=initialMode, share='', full='';
     // Switching the view must not turn rounded display fields into new inputs.
     let heightSource=mode, originalSize=null;
@@ -161,6 +162,9 @@
     function height(target) {
       if(target)heightSource=mode;
       const ftMode=mode==='ft';
+      if(hint)hint.textContent=mode===initialMode ? initialHint : ftMode
+        ? 'Half inches work too. Type 6 1/2 or 6.5 in the inches field.'
+        : 'For a height of 1.75 meters, enter 175 centimeters.';
       window.updateLengthDirectory?.(mode);
       const feet=val('feet'), inches=val('inches');
       const fromFeet=heightSource==='ft';
@@ -205,6 +209,9 @@
         if(originalSize.text)pasted.value=original ? originalSize.text : fields.join(' × ')+' '+unit;
       }
       const labels=mode==='2'?['Width','Height']:['Length','Width','Height'];
+      if(hint)hint.textContent=mode==='2'
+        ? 'For a flat print, paste two sides, such as '+(unit==='cm'?'20 × 30 cm.':'8 × 10 in.')
+        : 'For a box, paste three sides, such as '+(unit==='cm'?'40 × 30 × 25 cm.':'22 × 14 × 9 in.');
       [0,1,2].forEach(i=>{
         const input=field('side'+i), label=input.closest('label');
         label.hidden=i>=labels.length;

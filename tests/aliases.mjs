@@ -86,7 +86,7 @@ const parts = fixture(["/maps/length.xml", "/maps/screen.xml"], true);
 const mockAssets = {
   async fetch(request) {
     const path = new URL(request.url).pathname;
-    if (path === "/sitemap.xml") return new Response(parts);
+    if (path === "/sitemap-index.xml") return new Response(parts);
     if (path.endsWith("length.xml")) return new Response(fixture(["/", "/length-converters"]));
     if (path.endsWith("screen.xml")) return new Response(fixture(["/screen-tools"]));
     return new Response(null,{status:404});
@@ -152,7 +152,7 @@ test("Consolidation preserves legacy meaning, anchors and calculator presets", (
 
 test("The preview sitemap inventory contains every preserved URL, never a redirect", async () => {
   const read = path => readFileSync(new URL("../out" + path, import.meta.url), "utf8");
-  const urls = new Set(await inventory(read("/sitemap.xml"), {
+  const urls = new Set(await inventory(read("/sitemap-index.xml"), {
     async fetch(request) { return new Response(read(new URL(request.url).pathname)); }
   }));
   const data = key => JSON.parse(readFileSync(new URL("../data/" + key + ".json",import.meta.url),"utf8"));
@@ -170,9 +170,10 @@ test("The preview sitemap inventory contains every preserved URL, never a redire
 });
 
 test('Retired XML files redirect in one hop to the relevant active sitemap', async () => {
-  const legacyGroups = ['cm-to-inches','inches-to-cm','mm-to-inches','inches-to-mm','meters-to-feet','feet-to-cm','heights','sizes'];
+  const legacyGroups = ['cm-to-inches','inches-to-cm','mm-to-inches','inches-to-mm','meters-to-feet','feet-to-cm','heights','sizes','site','games'];
+  const targets = {sizes:'/sitemap-index.xml',heights:'/sitemap-height.xml',site:'/sitemap.xml',games:'/sitemap.xml'};
   for (const group of legacyGroups) {
-    const target = group==='sizes' ? '/sitemap.xml' : group==='heights' ? '/sitemap-height.xml' : '/sitemap-length.xml';
+    const target = targets[group] || '/sitemap-length.xml';
     const r=await hit('/sitemap-'+group+'.xml');
     assert.equal(r.status,301);
     assert.equal(r.headers.get('Location'),target);
