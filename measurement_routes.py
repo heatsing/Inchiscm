@@ -58,8 +58,7 @@ def destination(routes,chosen,src,x):
 
 SITEMAP_INDEX='sitemap-index.xml'
 SITEMAP_FILES={key:f'sitemap-{key}.xml' for key in
-               ('tools','length','height','screen','dimensions','fractions','guides','charts')}
-SITEMAP_FILES['site']='sitemap.xml'
+               ('tools','length','height','screen','dimensions','fractions','guides','charts','games','site')}
 
 def sitemap_bucket(r):
     """Group calculators together and file result pages under their navigation topic."""
@@ -71,6 +70,6 @@ def sitemap_bucket(r):
     if kind=='hub':
         return r['section'] if r['section'] in ('guides','charts') else 'tools'
     if r.get('extra')=='game' or r['path']=='/game':
-        return 'site'
+        return 'games'
     return {'home':'tools','tool':'tools','chart':'charts','guide':'guides',
             'policy':'site','index':'site'}[kind]

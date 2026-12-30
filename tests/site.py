@@ -185,10 +185,10 @@ def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
 shards=locs(OUT/'sitemap-index.xml')
 expected={'tools':750,'length':416,'height':61,'screen':11,'dimensions':19,
-          'fractions':23,'guides':33,'charts':16,'site':6}
-files={k:('/sitemap.xml' if k=='site' else f'/sitemap-{k}.xml') for k in expected}
+          'fractions':23,'guides':33,'charts':16,'games':1,'site':5}
+files={k:f'/sitemap-{k}.xml' for k in expected}
 assert shards==list(files.values()),shards
-assert set(OUT.glob('sitemap*.xml'))=={OUT/'sitemap-index.xml',*(OUT/s[1:] for s in shards)}
+assert set(OUT.glob('sitemap*.xml'))=={OUT/'sitemap.xml',OUT/'sitemap-index.xml',*(OUT/s[1:] for s in shards)}
 ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
 for name in ['sitemap-index.xml',*(s[1:] for s in shards)]:
     root=etree.parse(OUT/name).getroot()
@@ -206,7 +206,20 @@ for sample in ['/', '/kilometer-to-centimeter','/meters-to-cm','/yards-to-meters
     doc=html.fromstring(output(sample).read_text())
     for href in doc.xpath('//*[@data-popular or @data-others]/a/@href | //nav[@aria-label="Main"]/a/@href | //h2[text()="More measurement tools"]/following-sibling::ul//a/@href'):
         assert href in buckets['guides' if href=='/measurement-guides' else 'tools'],(sample,href)
-assert buckets['site']=={'/about-us','/conversion-methodology','/game','/privacy-policy','/sitemap','/terms-of-service'}
+assert buckets['site']=={'/about-us','/conversion-methodology','/privacy-policy','/sitemap','/terms-of-service'}
+assert buckets['games']=={'/game'}
+public_index=etree.parse(OUT/'sitemap.xml')
+assert public_index.getroot().tag==ns+'sitemapindex'
+assert locs(OUT/'sitemap.xml')==shards and (OUT/'assets/sitemap.css').is_file()
+for group,entry in zip(files,public_index.getroot(),strict=True):
+    assert entry.tag==ns+'sitemap' and entry[0].tag==ns+'loc'
+    links=entry.findall('{http://www.w3.org/1999/xhtml}a')
+    destinations=[entry[0].text]
+    if group in ('site','games'):
+        destinations.extend(ORIGIN+p for p in sorted(buckets[group]))
+    assert [a.get('href') for a in links]==destinations
+    assert [a.text for a in links]==destinations
+    assert not entry.findall(ns+'url')
 assert '/conversion-charts' in buckets['charts']
 assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]

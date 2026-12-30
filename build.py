@@ -181,6 +181,9 @@ def build(production=False):
             urls=list(dict.fromkeys([*priority,*urls]))
         put(OUT/filename,xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in urls),'urlset'))
     put(OUT/SITEMAP_INDEX,xml(''.join(f'  <sitemap><loc>{ORIGIN}/{filename}</loc></sitemap>\n' for filename in SITEMAP_FILES.values()),'sitemapindex'))
+    # Both indexes have exactly the same child maps. The public view also
+    # includes clickable links without listing HTML pages as XML sitemaps.
+    put(OUT/'sitemap.xml',env.get_template('sitemap.xml').render(files=SITEMAP_FILES,feeds=feeds))
     if production:
         put(OUT/'robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {ORIGIN}/{SITEMAP_INDEX}\n')
     else:

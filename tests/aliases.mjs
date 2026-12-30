@@ -152,9 +152,11 @@ test("Consolidation preserves legacy meaning, anchors and calculator presets", (
 
 test("The preview sitemap inventory contains every preserved URL, never a redirect", async () => {
   const read = path => readFileSync(new URL("../out" + path, import.meta.url), "utf8");
-  const urls = new Set(await inventory(read("/sitemap-index.xml"), {
+  const assets = {
     async fetch(request) { return new Response(read(new URL(request.url).pathname)); }
-  }));
+  };
+  const urls = new Set(await inventory(read("/sitemap-index.xml"), assets));
+  assert.deepEqual(await inventory(read("/sitemap.xml"), assets), [...urls]);
   const data = key => JSON.parse(readFileSync(new URL("../data/" + key + ".json",import.meta.url),"utf8"));
   for(const entries of Object.values(data("protected"))) for(const p of entries) assert.ok(urls.has(p), p);
   for(const path of paths.keys()) assert.ok(!urls.has(path), path);
@@ -170,8 +172,11 @@ test("The preview sitemap inventory contains every preserved URL, never a redire
 });
 
 test('Retired XML files redirect in one hop to the relevant active sitemap', async () => {
-  const legacyGroups = ['cm-to-inches','inches-to-cm','mm-to-inches','inches-to-mm','meters-to-feet','feet-to-cm','heights','sizes','site','games'];
-  const targets = {sizes:'/sitemap-index.xml',heights:'/sitemap-height.xml',site:'/sitemap.xml',games:'/sitemap.xml'};
+  const legacyGroups = ['cm-to-inches','inches-to-cm','mm-to-inches','inches-to-mm','meters-to-feet','feet-to-cm','heights','sizes'];
+  const targets = {sizes:'/sitemap-index.xml',heights:'/sitemap-height.xml'};
+  for (const group of ['site','games']) {
+    assert.ok(!(await hit('/sitemap-'+group+'.xml')).headers.has('Location'));
+  }
   for (const group of legacyGroups) {
     const target = targets[group] || '/sitemap-length.xml';
     const r=await hit('/sitemap-'+group+'.xml');
