@@ -9,27 +9,51 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build import OUT, ORIGIN, ROOT, output, AMP_ALTERNATES
 from catalog import legacy, preserve, make, link_only, anchors, home_measurements
+from length_directory import source_for_page
 from measurement_routes import sitemap_bucket
+from unit_reference import SINGULAR
 
 pages, redirects = make()
 assert len(preserve)==234 and preserve <= pages.keys()
 assert len(legacy)==len(set(legacy))==872
 assert not redirects.keys() & pages.keys()
-assert len(pages)==740
-new_paths=set(pages)-set(legacy)-{'/length-converter'}
-assert len(new_paths)==85 and all(pages[p]['units']==('in','ext') for p in new_paths)
-assert set(legacy) == (set(pages) - new_paths - {'/length-converter'}) | set(redirects)
-assert len(set(legacy) & pages.keys())==654 and len(redirects)==218
+assert len(pages)==1353
+new_paths=set(pages)-set(legacy)-{'/length-converter','/about-us'}
+assert len(new_paths)==680
+assert Counter(pages[p]['units'] for p in new_paths)=={(u,'ext'):85 for u in SINGULAR}
+assert set(legacy) == (set(pages) - new_paths - {'/length-converter','/about-us'}) | set(redirects)
+assert len(set(legacy) & pages.keys())==671 and len(redirects)==201
 assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(amp)==606 and len(AMP_ALTERNATES)==16
-assert len(amp & pages.keys())==590 and set(AMP_ALTERNATES.values())==amp-pages.keys()
+assert len(amp)==607 and len(AMP_ALTERNATES)==16
+assert len(amp & pages.keys())==591 and set(AMP_ALTERNATES.values())==amp-pages.keys()
 production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
 assert ('Disallow: /' in robots)==(not production)
 if production:
     assert 'Allow: /' in robots and 'Sitemap: https://inchiscm.com/sitemap.xml' in robots
 assert ('noindex' in (OUT/'_headers').read_text())==(not production)
+
+def expected_source(page):
+    for key in ('pair','units'):
+        if page.get(key): return page[key][0]
+    if page.get('calc'):
+        return 'ft' if 'feet' in page['calc'] else page['calc']['start']
+    return source_for_page(page)
+
+sources={path:expected_source(page) for path,page in pages.items()}
+
+def check_directory(doc,path):
+    source=sources[path]
+    heading=f'Convert {SINGULAR[source]} to Other Length Units'
+    assert doc.xpath('//section[@id="inch-units"]/@data-source')==[source],(path,source)
+    assert doc.xpath('//section[@id="inch-units"]/h2/text()')==[heading],(path,heading)
+    assert len(doc.xpath('//*[@data-popular]/a/@href'))==38,path
+    links=doc.xpath('//section[@id="inch-units"]//*[@data-others]/a/@href')
+    assert len(links)==len(set(links))==91,path
+    for href in links:
+        assert sources.get(href)==source and pages[href]['kind']=='tool',(path,source,href)
+
 graph={}
 content={}
 ids={}
@@ -42,6 +66,9 @@ for path,record in pages.items():
     doc=html.fromstring(text)
     assert len(doc.xpath('//main'))==1
     assert not doc.xpath('//*[@id="find" or @id="finder"]|//input[@type="search"]'),path
+    assert doc.xpath('//footer//nav/a/text()')==['about us','terms of use','privacy policy','sitemap'],path
+    assert doc.xpath('//footer//nav/a/@href')==['/about-us','/terms-of-service','/privacy-policy','/site-map'],path
+    assert doc.xpath('//footer//small/text()')==['©2026 inchiscm.com'],path
     for menu in ('Main','Mobile'):
         links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
         assert '/conversion-charts' not in links,(path,menu)
@@ -68,6 +95,7 @@ for path,record in pages.items():
         assert other.xpath('//h1/text()')==doc.xpath('//h1/text()')
         assert other.xpath('//amp-install-serviceworker')
         assert other.xpath('//main//h2/text()')==doc.xpath('//main//h2/text()'),path
+        check_directory(other,path)
     if path in amp:
         assert doc.xpath('//amp-install-serviceworker')
         assert all(u.startswith('https://cdn.ampproject.org/') for u in doc.xpath('//script/@src'))
@@ -76,7 +104,7 @@ for path,record in pages.items():
         assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==6
     assert not doc.xpath('//section[@class="related"]')
     assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
-    assert len(doc.xpath('//*[@data-popular]/a'))==38 and len(doc.xpath('//*[@data-others]/a'))==91
+    check_directory(doc,path)
     if path=='/length-converter':
         assert doc.xpath('//nav[@class="crumb"]/a/text()')==['Home','Length']
     pageids=doc.xpath('//@id')
@@ -124,13 +152,13 @@ dist=walk(graph)
 assert dist.keys()==pages.keys(),pages.keys()-dist.keys()
 assert max(dist.values())<=3,Counter(dist.values())
 main=walk(content)
-assert pages.keys()-main.keys() <= {'/privacy-policy','/terms-of-service','/site-map'},pages.keys()-main.keys()
+assert pages.keys()-main.keys() <= {'/about-us','/privacy-policy','/terms-of-service','/site-map'},pages.keys()-main.keys()
 assert max(main.values())<=3
 def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
 shards=locs(OUT/'sitemap.xml')
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]
-assert len(urls)==len(set(urls))==722
+assert len(urls)==len(set(urls))==1335
 assert set(urls)==pages.keys()-link_only
 assert len(link_only)==18 and not link_only & preserve and preserve<=set(urls)
 for group in anchors.values(): assert set(group.values())<=set(urls)

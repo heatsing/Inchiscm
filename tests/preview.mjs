@@ -26,9 +26,9 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     $(s).value=v;$(s).dispatchEvent(new w.Event('input',{bubbles:true}));
   };
   const urls=new Set(Object.keys(w.INCH_PREVIEW.pages).filter(path=>path!=='/404'));
-  assert.equal(urls.size,740);
+  assert.equal(urls.size,1353);
   assert.equal($('#find, #finder, input[type=search]'),null);
-  assert.equal(Object.keys(w.INCH_PREVIEW.redirects).length,4196);
+  assert.equal(Object.keys(w.INCH_PREVIEW.redirects).length,4179);
   for(const path of urls) {
     const pg=w.INCH_PREVIEW.pages[path];
     assert.ok(pg,path);

@@ -17,7 +17,7 @@
 {% if p.kind=='home' %}<div class="home-links primary-tools"><section><h2>More measurement tools</h2>{{ listlinks(home_tools)|safe }}</section></div>{% endif %}
 <nav class="jump-links" aria-label="Conversion lists">
 <a href="{{ p.path }}#popular-length" data-directory-jump="popular-length">Popular length conversions {{ icon('ChevronDown',15) }}</a>
-<a href="{{ p.path }}#inch-units" data-directory-jump="inch-units">Inches to other units {{ icon('ChevronDown',15) }}</a>
+<a href="{{ p.path }}#inch-units" data-directory-jump="inch-units"><span>{{ names[source] }} to other units</span> {{ icon('ChevronDown',15) }}</a>
 </nav>
 {% endif %}
 {% if p.direction %}

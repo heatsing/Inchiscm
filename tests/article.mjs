@@ -73,6 +73,11 @@ test('Common measurements open prefilled tools and examples follow all 56 direct
   assert.equal($('#unit-2 h2').textContent,'Kilometer');
   assert.match($('#unit-1 p').textContent,/0.0000254 km/);
   const factors={in:25.4,cm:10,mm:1,ft:304.8,m:1000,yd:914.4,km:1e6,mi:1609344};
+  const sources={in:'Inch',cm:'Centimeter',mm:'Millimeter',ft:'Foot',m:'Meter',yd:'Yard',km:'Kilometer',mi:'Mile'};
+  const popular=()=>all('#popular-length [data-popular] a').map(a=>[a.textContent.trim(),a.getAttribute('href')]);
+  const fixed=popular();
+  assert.equal(fixed.length,38);
+  const directories=new Map();
   for(const a of Object.keys(factors)) for(const b of Object.keys(factors)){
     if(a===b)continue;
     $('#fromUnit').value=a;$('#toUnit').value=b;$('#fromUnit').dispatchEvent(new w.Event('change'));
@@ -83,13 +88,29 @@ test('Common measurements open prefilled tools and examples follow all 56 direct
       assert.equal(val[1],b);
       assert.ok(Math.abs(Number(val[0])-Number(tr.dataset.pick)*factors[a]/factors[b])<1e-7);
     }
-    const links=all('.conversion-index a').map(n=>n.getAttribute('href'));
-    assert.equal(new Set(links).size,124);
-    assert.equal(links.length,129);
-    assert.equal(all('[data-others] a').length,91);
-    for(const href of links)assert.ok(w.INCH_PREVIEW.pages[href.slice(1).split('#')[0]],href);
+    const name=sources[a],pair=a+'-'+b;
+    assert.equal($('#inch-units h2').textContent.trim(),'Convert '+name+' to Other Length Units',pair);
+    assert.deepEqual(popular(),fixed,pair);
+    const others=all('#inch-units [data-others] a');
+    const links=others.map(n=>n.getAttribute('href'));
+    assert.equal(links.length,91,pair);
+    assert.equal(new Set(links).size,91,pair);
+    assert.ok(links.includes('#/'+name.toLowerCase()+'-to-nanometer'),pair);
+    assert.equal(others.at(-1).textContent.trim(),name+" to Sun's Radius",pair);
+    for(const link of others.slice(9)){
+      assert.ok(link.textContent.trim().startsWith(name+' to '),pair+' '+link.textContent);
+      assert.ok(link.getAttribute('href').startsWith('#/'+name.toLowerCase()+'-to-'),pair+' '+link.href);
+    }
+    if(directories.has(a))assert.deepEqual(links,directories.get(a),pair);
+    else directories.set(a,links);
+    for(const href of [...fixed.map(([,href])=>href),...links]){
+      assert.match(href,/^#\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/,pair);
+      assert.ok(w.INCH_PREVIEW.pages[href.slice(1)],href);
+    }
   }
+  assert.equal(directories.size,8);
   $('.reset').click();assert.equal($('#unit-1 h2').textContent,'Yard');
+  assert.equal($('#inch-units h2').textContent.trim(),'Convert Yard to Other Length Units');
   assert.ok($('#alt-example').hidden);assert.ok(!$('.explain [data-original]').hidden);
   await go('#/170-cm-in-inches');
   assert.equal($('.conversion-sample tr.current td').textContent,'≈ 66.9291338583 in');

@@ -13,11 +13,11 @@ const existing = new Set(['inches to cm','cm to inches','mm to inches','inches t
 const mm = {inches:25.4, Inch:25.4, cm:10, mm:1, m:1000, meters:1000, feet:304.8,
   yards:914.4, km:1e6, miles:1609344, Mile:1609344};
 
-async function open(t, portable, fragment='', replace) {
+async function open(t, portable, path='/', fragment='', replace) {
   const errors = [], console = new VirtualConsole();
   console.on('jsdomError',e=>errors.push(e));
-  const source = portable ? 'review/Inchiscm-V4-Preview.html' : 'out/length-converter.html';
-  const url = (portable ? 'file:///preview.html#/length-converter' : origin+'/length-converter')+fragment;
+  const source = portable ? 'review/Inchiscm-V4-Preview.html' : 'out'+(path==='/'?'/index':path)+'.html';
+  const url = (portable ? 'file:///preview.html#' : origin)+path+fragment;
   const {window:w} = new JSDOM(read(source), {
     url,runScripts:portable ? 'dangerously' : 'outside-only',virtualConsole:console,
     beforeParse(win){
@@ -39,9 +39,10 @@ async function open(t, portable, fragment='', replace) {
   return w;
 }
 
-function directory(w,portable){
+function homeDirectory(w,portable){
   const all=s=>Array.from(w.document.querySelectorAll(s));
-  const popular=all('#popular-length a'),inch=all('#inch-units a');
+  const popular=all('#popular-length [data-popular] a'),inch=all('#inch-units [data-others] a');
+  assert.equal(w.document.querySelector('#inch-units h2').textContent.trim(),'Convert Inch to Other Length Units');
   assert.equal(popular.length,38);
   assert.equal(inch.length,91);
   assert.deepEqual(popular.map(a=>a.textContent),data.popular);
@@ -137,10 +138,10 @@ function exercise(w,label) {
   near(y,factor,label);
 }
 
-test('Both directory lists link to 124 standalone, self-canonical tool pages',async t=>{
+test('The two homepage lists link to 124 standalone, self-canonical tool pages',async t=>{
   const w=await open(t,false);
   checkJumps(w);
-  for(const [path] of directory(w,false)){
+  for(const [path] of homeDirectory(w,false)){
     const html=read('out'+path+'.html');
     assert.ok(html.includes('<link rel="canonical" href="'+origin+path+'">'),path);
     assert.ok(!html.includes('id="inch-unit"'),path);
@@ -149,24 +150,79 @@ test('Both directory lists link to 124 standalone, self-canonical tool pages',as
   }
 });
 
-test('The offline preview opens all 124 destinations and converts 85 additional inch units both ways', async t=>{
+test('Kilometer and meter pages render the correct source directory before JavaScript',()=>{
+  const examples=[
+    ['/kilometer-to-centimeter','Kilometer',[
+      'km to m','Kilometer to Decimeter','km to cm','Kilometer to Millimeter',
+      'Kilometer to Micrometer','Kilometer to Nanometer','Kilometer to Yard','Kilometer to Foot','Kilometer to Inch']],
+    ['/meters-to-cm','Meter',[
+      'm to km','Meter to Decimeter','m to mm','Meter to Micrometer','Meter to Nanometer',
+      'meters to miles','meters to yards','meters to feet','meters to inches']],
+  ];
+  for(const [path,name,first] of examples){
+    const {window:w}=new JSDOM(read('out'+path+'.html'));
+    try{
+      const section=w.document.querySelector('#inch-units');
+      assert.equal(section.querySelector('h2').textContent.trim(),'Convert '+name+' to Other Length Units',path);
+      const links=Array.from(section.querySelectorAll('[data-others] a'));
+      const labels=links.map(a=>a.textContent.trim());
+      assert.equal(links.length,91,path);
+      assert.deepEqual(labels.slice(0,9),first,path);
+      assert.equal(labels.at(-1),name+" to Sun's Radius",path);
+      const paths=links.map(a=>a.getAttribute('href'));
+      assert.equal(new Set(paths).size,91,path);
+      for(const href of paths)assert.match(href,/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/,path);
+    }finally{ w.close(); }
+  }
+});
+
+async function navigate(w,path){
+  const changed=once(w,'hashchange');
+  w.location.hash='#'+path;
+  await changed;
+  assert.equal(w.document.querySelector('link[rel=canonical]').href,origin+path,path);
+}
+
+test('Offline navigation covers all 124 homepage links and two-way extensions from every source', async t=>{
   const w=await open(t,true);
   checkJumps(w);
-  for(const [path,label] of directory(w,true)){
-    const changed=once(w,'hashchange');
-    w.location.hash='#'+path;
-    await changed;
-    assert.equal(w.document.querySelector('link[rel=canonical]').href,origin+path,label);
+  for(const [path,label] of homeDirectory(w,true)){
+    await navigate(w,path);
     exercise(w,label);
+  }
+  const $=s=>w.document.querySelector(s);
+  await navigate(w,'/length-converter');
+  assert.deepEqual([$('#fromUnit').value,$('#toUnit').value],['yd','m']);
+  assert.equal($('#inch-units h2').textContent.trim(),'Convert Yard to Other Length Units');
+  checkJumps(w);
+  for(const [source,unit,nanometers] of [
+    ['centimeter','cm',1e7],['millimeter','mm',1e6],['meter','m',1e9],['kilometer','km',1e12],
+    ['foot','ft',304800000],['yard','yd',914400000],['mile','mi',1609344000000],
+  ]){
+    const path='/'+source+'-to-nanometer';
+    await navigate(w,path);
+    const x=$('.convert #fromVal'),y=$('.convert #toVal');
+    assert.equal($('#fromUnit').value,unit,path);
+    assert.equal(x.value,'1',path);
+    near(y,nanometers,path);
+    fill(w,x,'1/2');near(y,nanometers/2,path);
+    fill(w,y,'2.5');near(x,2.5/nanometers,path);
+    $('.convert .swap').click();
+    assert.equal($('#toUnit').value,unit,path);
+    fill(w,x,'3/4');near(y,.75/nanometers,path);
+    $('.convert .reset').click();
+    assert.equal($('#fromUnit').value,unit,path);
+    assert.equal(x.value,'1',path);
+    near(y,nanometers,path);
   }
 });
 
 test('Legacy inch fragments open the same standalone conversion in both modes', async t=>{
   const redirects=[];
-  const page=await open(t,false,'#inch=nanometer',url=>redirects.push(new URL(url,origin).href));
-  const [path]=[...directory(page,false)].find(([,label])=>label==='Inch to Nanometer');
+  const path='/inch-to-nanometer';
+  await open(t,false,'/length-converter','#inch=nanometer',url=>redirects.push(new URL(url,origin).href));
   assert.deepEqual(redirects,[origin+path]);
-  const w=await open(t,true,'#inch=nanometer');
+  const w=await open(t,true,'/length-converter','#inch=nanometer');
   const canonical=()=>w.document.querySelector('link[rel=canonical]').href;
   if(canonical()!==origin+path)await once(w,'hashchange',{signal:AbortSignal.timeout(3000)});
   assert.equal(w.location.hash,'#'+path);

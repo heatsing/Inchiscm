@@ -24,6 +24,7 @@ const hit = (path, base = origin, method = "GET") => worker.fetch(new Request(ba
 
 test("All legacy aliases and consolidated pages route in one hop", async () => {
   assert.equal(legacy.length, 3978);
+  assert.equal(redirects.length, 4179);
   assert.equal(paths.size, redirects.length);
   for (const {from} of legacy) assert.ok(paths.has(from), "Missing legacy alias " + from);
   const pending=new Set(JSON.parse(readFileSync(new URL('../data/restore.json',import.meta.url),'utf8')).pending);
@@ -159,7 +160,7 @@ test("The preview sitemap inventory contains every preserved URL, never a redire
     assert.ok(!urls.has(path) && !paths.has(path),path);
     assert.ok(existsSync(new URL('../out'+path+'.html',import.meta.url)));
   }
-  assert.equal(urls.size,722);
+  assert.equal(urls.size,1335);
   assert.ok(urls.has('/170-cm-in-inches'));
   assert.equal(paths.get('/170-cm-to-inches'),'/170-cm-in-inches');
   for(const path of data("legacy")) assert.ok(paths.has(path) || urls.has(path) || secondary.has(path), path);

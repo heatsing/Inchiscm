@@ -15,6 +15,12 @@ for a,b in [('cm','km'),('mm','ft'),('m','mi'),('ft','mi'),('yd','ft'),
     for x,y in ((a,b),(b,a)):
         DIRECTORY_PAIRS[x,y]=f'/{SINGULAR[x].lower()}-to-{SINGULAR[y].lower()}'
 DIRECTORY_PAIRS['in','mi']='/inch-to-mile'
+# Fill out the remaining 17 legacy directions without changing established slugs.
+for a in names:
+    for b in names:
+        if a==b or (a,b) in pairs.values() or {a,b}=={'cm','ft'}:
+            continue
+        DIRECTORY_PAIRS.setdefault((a,b),f'/{SINGULAR[a].lower()}-to-{SINGULAR[b].lower()}')
 POPULAR = [('cm','in'),('in','cm'),('mm','in'),('in','mm'),('m','ft'),('ft','m'),
            ('km','mi'),('mi','km'),('cm','ft'),('ft','cm'),('in','ft'),('ft','in'),
            ('m','yd'),('yd','m'),('mm','cm'),('cm','mm'),('m','cm'),('cm','m')]
@@ -25,7 +31,7 @@ def url(a,b):
     if (a,b)==('ft','cm'): return '/feet-to-cm'
     if (a,b)==('cm','ft'): return '/cm-to-feet-and-inches'
     if (a,b) in pairs.values(): return next(k for k,pair in pairs.items() if pair==(a,b))
-    return f'/length-converter#from={a}&to={b}&value='+('15' if (a,b)==('in','km') else '1')
+    raise ValueError(f'Unknown conversion: {a} to {b}')
 
 def choice(a,b):
     label='centimeters to feet and inches' if (a,b)==('cm','ft') else f'{names[a].lower()} to {names[b].lower()}'

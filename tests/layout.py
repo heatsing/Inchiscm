@@ -21,7 +21,7 @@ def shared_lists(doc, path):
 
 counts=Counter()
 pages,_=make()
-assert len(pages)==740 and set(AMP_ALTERNATES)=={'/',*home_measurements}
+assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/',*home_measurements}
 for url, page in pages.items():
     doc=html.fromstring(output(url).read_text())
     shared_lists(doc,url)
@@ -79,7 +79,7 @@ for url, page in pages.items():
             counts['special']+=1
     else:
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
-assert counts=={'results':518,'length':14,'special':10,'directions':110,
+assert counts=={'results':518,'length':14,'special':10,'directions':722,
                'height_presets':5,'length_presets':10},counts
 print('Layout and controls:', dict(counts))
 

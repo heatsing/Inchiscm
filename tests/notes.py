@@ -18,16 +18,23 @@ def shingles(text):
     words=re.findall(r"[a-z0-9]+",norm(text))
     return {tuple(words[i:i+5]) for i in range(len(words)-4)}
 
+def check_lists(ref,path):
+    assert len(ref.xpath('.//div[@class="common-measurements"]/a'))==15,path
+    assert len(ref.xpath('.//*[@data-popular]/a'))==38,path
+    links=ref.xpath('.//*[@data-others]/a/@href')
+    assert len(links)==len(set(links))==91,path
+
 pages,_=make()
 tools={path:r for path,r in pages.items() if r['kind'] in ('home','tool')}
 paths=[path for path,r in tools.items() if not r.get('direction')]
 assert len(paths)==25 and set(paths)==set(NOTES)
 directions={path:r['direction'] for path,r in tools.items() if r.get('direction')}
-assert len(directions)==110 and len({d['tip'] for d in directions.values()})==110
+assert len(directions)==722 and len({d['tip'] for d in directions.values()})==722
 direction_rows=0
 for path,d in directions.items():
     doc=html.fromstring(output(path).read_text(encoding='utf-8'))
     ref,=doc.xpath('//main//section[@class="notes"]')
+    check_lists(ref,path)
     assert ref.xpath('preceding::div[@class="convert"]'),path
     assert ref.xpath('./section/@class')[:4]==['unit-profile','unit-profile','lookup','explain'],path
     assert ref.xpath('./section[@class="unit-profile"]/h2/text()')==[u['name'] for u in d['profiles']],path
@@ -72,10 +79,7 @@ for path in paths:
     ref=only('//main//section[@class="notes"]')
     assert ref.xpath('preceding::*[@class="convert" or @data-tool]'),path
     assert len(ref.xpath('.//h3'))>=2
-    assert len(ref.xpath('.//div[@class="common-measurements"]/a'))==15,path
-    assert len(ref.xpath('.//*[@data-popular]/a'))==38,path
-    assert len(ref.xpath('.//*[@data-others]/a'))==91,path
-    assert len(set(ref.xpath('.//*[@data-popular or @data-others]/a/@href')))==124,path
+    check_lists(ref,path)
     if path!='/game':
         sections=ref.xpath('./section/@class')
         assert sections[:4]==['unit-profile','unit-profile','lookup','explain'],path

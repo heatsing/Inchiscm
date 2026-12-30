@@ -21,7 +21,7 @@
 <h2 id="ref-heading">{{ guide.heading }}</h2>
 <div class="table-wrap"><table aria-labelledby="ref-heading"><thead><tr><th scope="col" id="ref-src">{{ guide.headings[0] }}</th><th scope="col" id="ref-dst">{{ guide.headings[1] }}</th></tr></thead>
 <tbody id="refbody" data-pair="{{ u }}-{{ v }}">{% for x,y in guide['values'] %}
-<tr data-pick="{{ x }}"><th scope="row"><button type="button"{% if amp %} on="tap:AMP.setState({measure:{raw:'{{ x }}',metric:false,reversed:false}})"{% endif %} aria-label="Use {{ x }} {{ u }}">{{ x }} {{ u }}</button></th><td>{{ y }} {{ v }}</td></tr>
+<tr data-pick="{{ x }}"><th scope="row"><button type="button"{% if amp %} on="tap:AMP.setState({measure:{raw:'{{ x }}',amount:{{ x }},metric:false,reversed:false}})"{% endif %} aria-label="Use {{ x }} {{ u }}">{{ x }} {{ u }}</button></th><td>{{ y }} {{ v }}</td></tr>
 {% endfor %}</tbody></table></div>
 <a id="chartLink" href="{{ charturl }}">View full chart {{ icon('ChevronRight',15) }}</a>
 <details data-original><summary>{{ n.table_title }}</summary>{{ special_table() }}</details>

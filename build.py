@@ -8,7 +8,8 @@ from art import art,icon,logo
 from tools import tool_markup
 from unit_reference import reference,live_reference
 from measurement_routes import sitemap_bucket
-from length_directory import directory_links
+from length_directory import directory_links, source_for_page, live_directories
+from unit_reference import SINGULAR
 ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
 AMP_ALTERNATES={path:'/amp'+path.rstrip('/') for path in ['/',*home_measurements]}
@@ -53,7 +54,8 @@ def context(p,amp):
         elif p['path'].endswith('cm-in-inches'):crumbs.append(('/cm-to-inches','CM to inches'))
         else:crumbs.append(('/inches-to-cm','Inches to cm'))
     featured=not amp and p['path'] in home_measurements
-    data=dict(p=p,guide=reference(p),amp=amp,selected=selected,crumbs=crumbs,related=p['related'],
+    source=source_for_page(p)
+    data=dict(p=p,source=source,source_title=SINGULAR[source],guide=reference(p),amp=amp,selected=selected,crumbs=crumbs,related=p['related'],
               featured=featured,amp_path=AMP_ALTERNATES.get(p['path']))
     if featured:
         c=p['calc']
@@ -110,7 +112,8 @@ def build(production=False):
     css=(STATIC/'site.css').read_text()
     css+=(STATIC/'directory.css').read_text()
     interactive=css+(STATIC/'converters.css').read_text()
-    put(OUT/'assets/app.js',(STATIC/'app.js').read_text()+'\n;'+(STATIC/'directory.js').read_text())
+    directory_js=(STATIC/'directory.js').read_text().replace('/*DIRECTORIES*/{}',dump(live_directories()))
+    put(OUT/'assets/app.js',directory_js+'\n;'+(STATIC/'app.js').read_text())
     put(OUT/'assets/site.css',interactive)
     template=env.get_template('base.html');content=env.get_template('body.html')
     feeds=defaultdict(list);portable_pages={};amp_urls=[]
@@ -176,7 +179,8 @@ def build(production=False):
     attribution='\n'.join(f.name+'\n'+f.read_text() for f in sorted(STATIC.glob('*-LICENSE.txt')))
     scripts+='<!--\n'+attribution.replace('--','- -')+'\n-->\n'
     for script in ['ruler.js','tools.js','app.js','directory.js']:
-        scripts+='<script>'+ (STATIC/script).read_text().replace('</script','<\\/script')+'</script>\n'
+        code=directory_js if script=='directory.js' else (STATIC/script).read_text()
+        scripts+='<script>'+code.replace('</script','<\\/script')+'</script>\n'
     skeleton=template.render(**{**home_args,'preview':True,'analytics':'','portable':True,'css':styles,'scripts':'<!--scripts-->'})
     skeleton=offline_body(skeleton)
     portable=skeleton.replace('<!--scripts-->',scripts)

@@ -1,4 +1,4 @@
-<div class="convert" data-src="{{ u }}" data-dst="{{ v }}" data-n="{{ n }}"{% if precise %} data-precise{% endif %}{% if extension %} data-symbol="{{ extension.symbol or '' }}"{% if extension.approximate %} data-approximate{% endif %} data-unit-name="{{ extension.target }}" data-per-inch="{{ extension.factor }}"{% endif %}>
+<div class="convert" data-src="{{ u }}" data-dst="{{ v }}" data-n="{{ n }}"{% if precise %} data-precise{% endif %}{% if extension %} data-symbol="{{ extension.symbol or '' }}"{% if extension.approximate %} data-approximate{% endif %} data-unit-name="{{ extension.target }}" data-per-inch="{{ extension.per_inch }}"{% endif %}>
 <div class="length-entry">
 <div class="fields">
 {% for k,unit,val in [('from',u,n),('to',v,res)] %}

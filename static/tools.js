@@ -150,6 +150,7 @@
     }
     function height() {
       const ftMode=mode==='ft';
+      window.updateLengthDirectory?.(mode);
       const feet=val('feet'), inches=val('inches');
       if(ftMode && !(feet>=0 && inches>=0 && inches<12))return invalid('Use nonnegative feet and inches below 12.');
       const cm=ftMode?(feet*12+inches)*2.54:val('cm');
@@ -163,6 +164,7 @@
     }
     function dimensions(target) {
       const unit=field('direction').value, to=unit==='in'?'cm':'in';
+      window.updateLengthDirectory?.(unit);
       let pasted=field('pasted');
       if(target===field('direction')) {
         const sides=Array.from({length:+mode},(_,i)=>val('side'+i));

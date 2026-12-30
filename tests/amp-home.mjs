@@ -36,7 +36,11 @@ test('AMP homepage equation and fields track both directions without repeating t
     ['30.48',true,true,'30.48','12','30.48 cm = 12 in'],
     ['1/0',false,false,'1/0','','Enter a decimal or fraction']
   ]){
-    ctx.measure={raw,metric,reversed};
+    ctx.event={value:raw};
+    ctx.measure={reversed};
+    const field=doc.getElementById(metric===reversed?'fromVal':'toVal');
+    const action=field.getAttribute('on').split('AMP.setState(')[1].slice(0,-1);
+    Object.assign(ctx.measure,evaluate(action).measure);
     assert.equal(binding('fromVal','value'),from);
     assert.equal(binding('toVal','value'),to);
     assert.equal(binding('answer','text'),answer);

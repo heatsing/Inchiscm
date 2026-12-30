@@ -494,5 +494,73 @@
   "Inch to Sun's Radius": {
     "amount": "900000000",
     "tip": "For a scaled solar diagram, measure from the center to the rim and account for the drawing scale. The result expresses the distance as a fraction of the nominal solar radius."
+  },
+  "in to km": {
+    "amount": "15",
+    "tip": "An inch is 25.4 millimeters. Divide millimeters by a million to express the same distance in kilometers. Keep the leading zeros when entering the result on a map."
+  },
+  "cm to yd": {
+    "amount": "150",
+    "tip": "A roll of fabric marked 150 cm wide is a little over a yard and a half across. Compare that width with the pattern layout before calculating the length to order."
+  },
+  "cm to mi": {
+    "amount": "160934.4",
+    "tip": "An international mile is exactly 160,934.4 centimeters. For a map scale, multiply the distance on paper by the scale denominator before converting to miles."
+  },
+  "mm to yd": {
+    "amount": "1828.8",
+    "tip": "A cut length of 1,828.8 mm spans two yards. On a tape measure, the second yard ends at the 72-inch mark."
+  },
+  "mm to km": {
+    "amount": "250000",
+    "tip": "A survey log may store distances in millimeters. A quarter kilometer is 250 meters, so its recorded length is 250,000 mm."
+  },
+  "mm to mi": {
+    "amount": "804672",
+    "tip": "Half a mile spans 804,672 millimeters. For a route made of several short segments, add their millimeter lengths before converting the total."
+  },
+  "ft to km": {
+    "amount": "5280",
+    "tip": "One mile contains 5,280 international feet. This gives the same kilometer value as converting a mile directly."
+  },
+  "yd to cm": {
+    "amount": "2.5",
+    "tip": "Two and a half yards of ribbon give you 228.6 centimeters before trimming the ends. Allow for each cut when dividing the ribbon into equal pieces."
+  },
+  "yd to mm": {
+    "amount": "0.25",
+    "tip": "A quarter yard is 9 inches. Multiplying those 9 inches by 25.4 gives the same millimeter length for a cutting template."
+  },
+  "yd to km": {
+    "amount": "440",
+    "tip": "One lap of a 440-yard track is a quarter mile. Four laps measure 1.609344 kilometers, slightly more than four laps of a 400-meter track."
+  },
+  "km to in": {
+    "amount": "0.001",
+    "tip": "One thousandth of a kilometer is one meter. On an inch tape, the end of a meter falls just below the 39⅜-inch mark."
+  },
+  "km to mm": {
+    "amount": "0.35",
+    "tip": "Moving from kilometers to meters and then to millimeters adds two factors of 1,000. A 350-meter cable therefore spans 350,000 millimeters."
+  },
+  "km to ft": {
+    "amount": "1.5",
+    "tip": "For a 1.5 km walking route, the converted distance falls short of 5,280 feet by about 359 feet."
+  },
+  "km to yd": {
+    "amount": "5",
+    "tip": "When comparing a 5 km run with a route measured in yards, use the unrounded total before dividing the run into equal intervals."
+  },
+  "mi to in": {
+    "amount": "0.125",
+    "tip": "An eighth of a mile contains 660 feet. With 12 inches in each foot, that is 7,920 inches."
+  },
+  "mi to cm": {
+    "amount": "0.25",
+    "tip": "A quarter mile is 402.336 meters. Multiply by 100 to compare that distance with an instrument reading in centimeters."
+  },
+  "mi to mm": {
+    "amount": "2.5",
+    "tip": "A wheel sensor may report distance in millimeters. A 2.5-mile trip corresponds to 4,023,360 mm before accounting for wheel slip."
   }
 }

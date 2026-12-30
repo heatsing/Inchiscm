@@ -16,7 +16,7 @@ amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
 assert len(restored)==250
 assert {AMP_ALTERNATES.get(p,p) for p in restored}<=amp
 states={p:(s,t) for p,s,t,_ in list(csv.reader((ROOT/'review/url-map.csv').open(encoding='utf-8-sig')))[1:]}
-assert (len(states),Counter(s for s,t in states.values()))==(872,{'200':654,'301':207,'302':11})
+assert (len(states),Counter(s for s,t in states.values()))==(872,{'200':671,'301':190,'302':11})
 assert pending=={p for p,(s,_) in states.items() if s=='302'}
 for p in restored:
     assert states[p]==('200',p) and p not in redirects

@@ -20,6 +20,30 @@ for (const { from, to, status } of redirects) {
   redirectsByPath.set(key, { to, status });
 }
 
+// Do not start optional Google measurement in these regions without a consent flow.
+// Keep this decision on the request, including for AMP pages and their paired URLs.
+const optInRegions = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
+function withholdTracking(request) {
+  if (request.headers.get("Sec-GPC") === "1") return true;
+  const cf = request.cf;
+  if (!cf) return false; // Unit tests and local requests without a Cloudflare edge.
+  return !cf.country || cf.country === "XX" || cf.country === "T1" ||
+    cf.isEUCountry === "1" || optInRegions.has(cf.country);
+}
+
+function withoutAnalytics(asset) {
+  const headers = new Headers(asset.headers);
+  for (const name of ["Content-Length", "ETag", "Last-Modified"]) headers.delete(name);
+  headers.set("Cache-Control", "private, no-store");
+  const remove = { element(node) { node.remove(); } };
+  return new HTMLRewriter()
+    .on('script[src^="https://www.googletagmanager.com/gtag/js"]', remove)
+    .on('script[src="/assets/analytics.js"]', remove)
+    .on('script[custom-element="amp-analytics"]', remove)
+    .on("amp-analytics", remove)
+    .transform(new Response(asset.body, { status: asset.status, headers }));
+}
+
 async function serve(request, env) {
   const url = new URL(request.url);
   const canonicalize = url.hostname === "www.inchiscm.com" ||
@@ -41,7 +65,19 @@ async function serve(request, env) {
 
   const assess = url.origin === canonicalOrigin && configured(env);
   if (assess && url.pathname === "/api/recaptcha") return assessHomepage(request, env, url);
-  const asset = await env.ASSETS.fetch(request);
+  const restrict = request.method === "GET" && withholdTracking(request);
+  let assetRequest = request;
+  if (restrict && (request.headers.has("If-None-Match") || request.headers.has("If-Modified-Since"))) {
+    const headers = new Headers(request.headers);
+    headers.delete("If-None-Match");
+    headers.delete("If-Modified-Since");
+    assetRequest = new Request(request, { headers });
+  }
+  const asset = await env.ASSETS.fetch(assetRequest);
+  if (restrict && asset.ok && url.pathname !== "/404" &&
+      /^text\/html\b/i.test(asset.headers.get("Content-Type"))) {
+    return withoutAnalytics(asset);
+  }
   if (assess && url.pathname === "/" && request.method === "GET" && asset.status === 200 &&
       /^text\/html\b/i.test(asset.headers.get("Content-Type"))) {
     return enableHomepageAssessment(asset, env.RECAPTCHA_SITE_KEY);

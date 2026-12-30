@@ -50,8 +50,9 @@
 </details>
 </div></header>
 <main id="main" tabindex="-1">{{ content|safe }}</main>
-<footer><div class="shell foot"><a class="brand" href="/">{{ logo|safe }}<span>Inch <i>is</i> CM</span></a>
-<nav aria-label="Footer"><a href="/conversion-methodology">Methodology</a><a href="/site-map">Site map</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms</a></nav>
+<footer><div class="shell foot">
+<nav aria-label="Footer"><a href="/about-us">about us</a><span aria-hidden="true">|</span><a href="/terms-of-service">terms of use</a><span aria-hidden="true">|</span><a href="/privacy-policy">privacy policy</a><span aria-hidden="true">|</span><a href="/site-map">sitemap</a></nav>
+<small>©2026 inchiscm.com</small>
 </div></footer>
 {% if amp and analytics %}<amp-analytics type="gtag" data-credentials="include"><script type="application/json">{"vars":{"gtag_id":"{{ analytics }}","config":{"{{ analytics }}":{}}}}</script></amp-analytics>{% endif %}
 {% if amp %}<amp-install-serviceworker src="{{ origin }}/sw.js" layout="nodisplay"></amp-install-serviceworker>{% endif %}

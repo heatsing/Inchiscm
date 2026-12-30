@@ -137,6 +137,7 @@ window.measure = (() => {
     let current;
     function render(reverse=false){
       const a=src.value,b=dst.value,f=localUnits[a][1]/localUnits[b][1];
+      window.updateLengthDirectory?.(a==='ext'?c.dataset.src:a);
       const raw=parse(reverse?y.value:x.value),ok=Number.isFinite(raw)&&raw>=0&&raw<=(extended?1e70:1e12);
       const m=reverse?raw/f:raw,n=reverse?raw:raw*f;
       current=ok?[a,b,m,n]:null;

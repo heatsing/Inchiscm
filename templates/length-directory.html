@@ -1,10 +1,10 @@
-{% set popular, other = directory_links() %}
+{% set popular, other = directory_links(source) %}
 <div class="conversion-index length-directory">
 <section id="popular-length"><h2 tabindex="-1">Popular Length Unit Conversions</h2>
 <div data-popular>
 {% for href, label in popular %}<a href="{{ href }}">{{ label }}</a>
 {% endfor %}</div></section>
-<section id="inch-units"><h2 tabindex="-1">Convert Inch to Other Length Units</h2>
+<section id="inch-units" data-source="{{ source }}"><h2 tabindex="-1">Convert {{ source_title }} to Other Length Units</h2>
 <div data-others>
 {% for href, label, spec in other %}<a href="{{ href }}"{% if spec %} data-inch="{{ spec.key }}"{% endif %}>{{ label }}</a>
 {% endfor %}</div></section>

@@ -1,6 +1,6 @@
 # Inch is CM V4
 
-The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the tools, and 590 pages use canonical AMP. The homepage and 15 common measurements have separate AMP versions. The six navigation destinations share centered headings and descriptions. The header, tools, articles and footer use 60% of the available width from 1000px up, capped at 1280px. Smaller screens gradually reduce side margins to 4%. The converters show inputs on the left and results on the right from 1200px. Small screens show inputs first. Article content remains in one column.
+The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the tools, and 591 pages use canonical AMP. The homepage and 15 common measurements have separate AMP versions. The six navigation destinations share centered headings and descriptions. The header, tools, articles and footer use 60% of the available width from 1000px up, capped at 1280px. Smaller screens gradually reduce side margins to 4%. The converters show inputs on the left and results on the right from 1200px. Small screens show inputs first. Article content remains in one column.
 
 ## Build and release
 
@@ -13,9 +13,9 @@ Use Node 24, Python 3.13 and npm. Run `npm ci` once. The build uses the Python e
 
 ## Routing
 
-The 740 canonical pages include all 250 restored URLs. The two shared length lists link to 124 distinct converter pages. data/protected.json pins retained paths. The XML index links to 13 root-level sitemaps with 722 entries. The other 18 pages are reachable through contextual links. Only the root sitemap needs to be referenced by robots.txt. See review/url-map.csv after building for the 872 legacy URLs and review/measurement-map.csv for the 518 numeric pages. Local exports are excluded from Git.
+The 1,353 canonical pages include all 250 restored URLs. The popular list has 38 pairs. The 91 links in the second list follow the input unit. Eight input units cover 56 standard pairs and 680 specialized directions. data/protected.json pins retained paths. The XML index links to 13 root-level sitemaps with 1,335 entries. The other 18 pages are reachable through contextual links. Only the root sitemap needs to be referenced by robots.txt. See review/url-map.csv after building for the 872 legacy URLs and review/measurement-map.csv for the 518 numeric pages. Local exports are excluded from Git.
 
-Production uses the existing Google Analytics property, the original social assets and the site privacy and terms documents. Offline previews do not include analytics. Advertising remains disabled.
+Production uses the existing Google Analytics property, the original social assets and the site privacy and terms documents. Offline previews do not include analytics. Advertising remains disabled. The Worker omits analytics tags for EEA, UK, Swiss and Global Privacy Control requests. Before enabling ads, review vendor disclosures and configure the appropriate certified consent flow.
 
 ## Optional reCAPTCHA v3
 
