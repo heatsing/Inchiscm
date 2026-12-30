@@ -64,6 +64,28 @@ test('Height mode changes preserve the entered value until an edit replaces it',
   h.mode('cm');
   assert.equal(h.$('[name=cm]').value,'170.18');
 });
+test('Invalid height stays visible and focused until corrected in either mode',t=>{
+  const h=mount(t,'height','/height-converter');
+  for (const [field,value,next,valid] of [
+    ['feet','-1','cm','6'],['inches','12','cm','0'],['cm','','ft','170.123456']
+  ]){
+    const input=h.$('[name='+field+']');
+    h.type(field,value);
+    h.mode(next);
+    assert.equal(input.closest('[data-modes]').hidden,false);
+    assert.equal(h.window.document.activeElement,input);
+    assert.equal(input.getAttribute('aria-invalid'),'true');
+    assert.equal(h.result(),'—');
+    assert.ok(h.$('[data-copy]').disabled);
+    h.type(field,valid);
+    assert.equal(h.$('[aria-invalid=true]'),null);
+    if(field==='feet')continue;
+    h.mode(next);
+    assert.equal(h.$('[data-mode][aria-pressed=true]').dataset.mode,next);
+    if(field==='inches')assert.equal(h.$('[name=cm]').value,'182.88');
+  }
+  assert.equal(h.result(),'170.123456 cm');
+});
 test('Switching units does not rewrite decimal feet as separate feet and inches', t=>{
   const h=mount(t,'height','/feet-to-cm','#ft-5-7');
   for(let i=0;i<3;i++){
@@ -86,11 +108,48 @@ test('Dimensions preserve order and mixed unit input cannot return a stale answe
   d.type('direction','cm');
   assert.equal(d.result(),'8 × 10 in');
   d.mode('3');
-  assert.equal(d.result(),'22 × 14 × 9 in');
+  assert.equal(d.result(),'8 × 10 × 9 in');
   d.type('side2','0');
   assert.equal(d.result(),'—');
   assert.equal(mount(t,'dimensions','/cm-to-inches-dimensions','#size=55x35x25-cm').result(),'21.65354 × 13.77953 × 9.84252 in');
   assert.equal(mount(t,'dimensions','/inches-to-cm-dimensions','#2d').result(),'20.32 × 25.4 cm');
+});
+test('Dimension modes retain pasted sides, direction, and the hidden third side',t=>{
+  const d=mount(t,'dimensions','/inches-to-cm-dimensions');
+  const text='18 3/4 × 12 1/2 × 9';
+  d.type('pasted',text);
+  d.mode('2');
+  assert.equal(d.result(),'47.625 × 31.75 cm');
+  assert.equal(d.$('[name=pasted]').value,'');
+  d.mode('3');
+  assert.equal(d.result(),'47.625 × 31.75 × 22.86 cm');
+  assert.equal(d.$('[name=pasted]').value,text);
+  d.type('side2','2 1/3');
+  d.mode('2');
+  d.type('direction','cm');
+  d.type('side0','50.8');
+  d.mode('3');
+  assert.equal(d.result(),'20 × 12.5 × 2.33333 in');
+  d.type('direction','in');
+  assert.equal(d.$('[name=side2]').value,'2 1/3');
+  d.$('[data-reset]').click();
+  assert.equal(d.result(),'55.88 × 35.56 × 22.86 cm');
+});
+test('Flat presets expand without replacing the entered first two sides',t=>{
+  const d=mount(t,'dimensions','/cm-to-inches-dimensions','#size=50.8x25.4-cm');
+  d.type('direction','in');
+  d.mode('3');
+  assert.equal(d.result(),'50.8 × 25.4 × 22.86 cm');
+  d.mode('2');
+  d.type('direction','cm');
+  assert.equal(d.result(),'20 × 10 in');
+  d.type('pasted','4 x 5 in');
+  d.mode('3');
+  assert.equal(d.result(),'—');
+  assert.equal(d.$('[name=pasted]').value,'4 x 5 in');
+  d.type('direction','in');
+  d.mode('3');
+  assert.equal(d.result(),'10.16 × 12.7 × 22.86 cm');
 });
 test('Changing direction applies a pending full-size paste once, in either unit', t=>{
   const d=mount(t,'dimensions','/inches-to-cm-dimensions');

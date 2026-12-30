@@ -20,7 +20,7 @@ window.measure = (() => {
   'use strict';
   const {parse,fmt,fraction}=window.measure;
   const units={in:['Inches',25.4],cm:['Centimeters',10],mm:['Millimeters',1],ft:['Feet',304.8],m:['Meters',1000],yd:['Yards',914.4],km:['Kilometers',1e6],mi:['Miles',1609344]};
-  const display=v=>v&&Math.abs(v)<.001 ? Number(v.toPrecision(9)).toString():fmt(v);
+  const display=v=>v&&Math.abs(v)<.01 ? Number(v.toPrecision(9)).toString():fmt(v);
   const portable=window.INCH_PREVIEW;
   const route=p=>portable?'#'+p:p;
   function localPath(s){
@@ -134,12 +134,16 @@ window.measure = (() => {
       return false;
     }
     const startReverse=applyPreset(hash);
-    let current;
-    function render(reverse=false){
+    let current, lastReverse;
+    function render(reverse=false, retainedValue){
       const a=src.value,b=dst.value,f=localUnits[a][1]/localUnits[b][1];
       window.updateLengthDirectory?.(a==='ext'?c.dataset.src:a);
-      const raw=parse(reverse?y.value:x.value),ok=Number.isFinite(raw)&&raw>=0&&raw<=(extended?1e70:1e12);
+      // Only parse new edits. A calculated field is rounded for display and
+      // may represent a much larger quantity than the original valid input.
+      const raw=retainedValue??parse(reverse?y.value:x.value);
+      const ok=Number.isFinite(raw)&&raw>=0&&(retainedValue!==undefined||raw<=(extended?1e70:1e12));
       const m=reverse?raw/f:raw,n=reverse?raw:raw*f;
+      lastReverse=reverse;
       current=ok?[a,b,m,n]:null;
       (reverse?x:y).value=ok?format(reverse?m:n):'';
       for(const el of [x,y]){el.classList.toggle('long',el.value.length>8);el.classList.toggle('longer',el.value.length>12)}
@@ -162,13 +166,14 @@ window.measure = (() => {
       if(ok) scale(ruler,a,b,m,n,localUnits);else ruler.innerHTML='';
     }
     x.addEventListener('input',()=>render());y.addEventListener('input',()=>render(true));
-    src.onchange=dst.onchange=()=>render();
+    // Changing either unit holds the From quantity, including hidden digits.
+    src.onchange=dst.onchange=()=>render(false,current?.[2]);
     const choose=s=>{x.value=s;render()};
     c.querySelector('.swap').onclick=()=>{
-      const old=x.value;
       [src.value,dst.value]=[dst.value,src.value];
       if(!current){choose(y.value);return}
-      if(parse(old)===current[2]){y.value=old;render(true)}else choose(y.value);
+      [x.value,y.value]=[y.value,x.value];
+      render(!lastReverse,current[lastReverse?3:2]);
     };
     c.querySelector('.reset').onclick=()=>{src.value=c.dataset.src;dst.value=c.dataset.dst;choose(c.dataset.n)};
     c.querySelectorAll('[data-value]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.value));

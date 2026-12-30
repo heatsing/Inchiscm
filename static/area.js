@@ -4,7 +4,9 @@
   // Retain exact decimal and fractional inputs, including the survey-foot ratio.
   // Only the rendered values and the diagram need rounding.
   function read(raw) {
-    const s=raw.trim().replace(/⁄/g,'/').replace(/\s*\/\s*/g,'/').replace(/^(\d+)-(\d+\/\d+)$/,'$1 $2');
+    // Strip only a fully grouped US integer. Leave misplaced commas invalid.
+    const s=raw.trim().replace(/^[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/,v=>v.replaceAll(',',''))
+      .replace(/⁄/g,'/').replace(/\s*\/\s*/g,'/').replace(/^(\d+)-(\d+\/\d+)$/,'$1 $2');
     const ratio=/^(?:(\d+)\s+)?(\d+)\/(\d+)$/.exec(s);
     if(ratio){
       const d=BigInt(ratio[3]);
@@ -107,13 +109,15 @@
       copy.lastElementChild.textContent='Copy result';
       input.setAttribute('aria-invalid',String(!raw&&!!input.value));
       output.removeAttribute('aria-invalid');
+      let left=null;
       if(!raw){
         output.value='';
-        out.textContent='Enter a nonnegative area';
+        out.textContent=input.value.includes(',')?'Use groups of three digits, e.g. 1,000':'Enter a nonnegative area';
         figure.hidden=true;
       }else{
         const [n,m]=raw;
-        const left=reverse?[n*c*b,m*d*a]:raw, right=reverse?raw:[n*a*d,m*b*c];
+        left=reverse?[n*c*b,m*d*a]:raw;
+        const right=reverse?raw:[n*a*d,m*b*c];
         const [first,exactX]=display(left),[second,exactY]=display(right);
         output.value=reverse?first:second;
         out.textContent=first+' '+from.symbol+(exactX&&exactY?' = ':' ≈ ')+second+' '+to.symbol;
@@ -124,7 +128,8 @@
         field.classList.toggle('longer',field.value.length>12);
       }
       for(const button of buttons){
-        const chosen=!!raw&&window.measure.parse(button.dataset.value)===window.measure.parse(x.value);
+        const [num,den]=read(button.dataset.value);
+        const chosen=!!left&&left[0]*den===num*left[1];
         button.classList.toggle('chosen',chosen);
         button.setAttribute('aria-pressed',String(chosen));
       }

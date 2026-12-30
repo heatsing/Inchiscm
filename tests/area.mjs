@@ -44,6 +44,48 @@ test('Area tool handles fractional inputs, reverse edits, swaps and reset withou
   assert.equal($('#answer').textContent,'100 ft² = 9.290304 m²');
 });
 
+test('Area accepts grouped US values in both fields and preserves them across swaps',async t=>{
+  const {$,set}=await openArea(t,'square-feet-to-acres','#value=43%2C560');
+  assert.equal($('#fromVal').value,'43,560');
+  assert.equal($('#answer').textContent,'43560 ft² = 1 ac');
+  $('.swap').click();
+  assert.equal($('#toVal').value,'43,560');
+  set('toVal','21,780');
+  assert.equal($('#fromVal').value,'0.5');
+  $('.swap').click();
+  assert.equal($('#fromVal').value,'21,780');
+  set('fromVal','1,000');
+  assert.equal($('[data-value="1000"]').getAttribute('aria-pressed'),'true');
+  set('fromUnit','m2');set('toUnit','ha');
+  for(const [input,value] of [
+    ['1,234.56','0.123456'],['1,000,000','100'],['1,000 1/2','0.10005'],
+    ['1,000.5e-1','0.010005'],['1/2','0.00005'],['1e4','1']
+  ]){
+    set('fromVal',input);
+    assert.equal($('#fromVal').value,input);
+    assert.equal($('#toVal').value,value,input);
+    assert.ok(!$('.copy').disabled);
+  }
+  $('.reset').click();
+  assert.equal($('#fromVal').value,'1');
+  assert.equal($('#fromUnit').value,'ft2');
+  assert.equal($('#toUnit').value,'ac');
+});
+
+test('Area rejects malformed grouping and clears stale results until corrected',async t=>{
+  const {$,set}=await openArea(t);
+  for(const input of ['4,3,560','1,00','1000,000','00,001','1,2345','1,234,',',500','1,,000','1.2,345','1e2,000']){
+    set('toVal',input);
+    assert.equal($('#toVal').getAttribute('aria-invalid'),'true',input);
+    assert.equal($('#fromVal').value,'');
+    assert.ok($('.copy').disabled && $('.area-figure').hidden);
+  }
+  set('toVal','9,290.304');
+  assert.equal($('#fromVal').value,'100000');
+  assert.equal($('#toVal').getAttribute('aria-invalid'),'false');
+  assert.ok(!$('.copy').disabled && !$('.area-figure').hidden);
+});
+
 test('Area conversions use squared factors, land units and minute areas',async t=>{
   const {$,set}=await openArea(t,'1-acre-to-square-feet');
   assert.equal($('#answer').textContent,'1 ac = 43560 ft²');

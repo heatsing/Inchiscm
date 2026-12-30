@@ -134,7 +134,7 @@
     const hint=query('.tb-hint'), initialHint=hint?.textContent;
     let mode=initialMode, share='', full='';
     // Switching the view must not turn rounded display fields into new inputs.
-    let heightSource=mode, originalSize=null;
+    let heightSource=mode, originalSize=null, depth=null;
     const panel=query('.tb-panel');
     const defaults={in:{2:[8,10],3:[22,14,9]},cm:{2:[20,30],3:[55.88,35.56,22.86]}};
     function result(label, text, note, chart, data='') {
@@ -161,6 +161,11 @@
     }
     function height(target) {
       if(target)heightSource=mode;
+      query('[aria-invalid="true"]')?.removeAttribute('aria-invalid');
+      function reject(name,message){
+        field(name).setAttribute('aria-invalid','true');
+        invalid(message);
+      }
       const ftMode=mode==='ft';
       if(hint)hint.textContent=mode===initialMode ? initialHint : ftMode
         ? 'Half inches work too. Type 6 1/2 or 6.5 in the inches field.'
@@ -168,9 +173,12 @@
       window.updateLengthDirectory?.(mode);
       const feet=val('feet'), inches=val('inches');
       const fromFeet=heightSource==='ft';
-      if(fromFeet && !(feet>=0 && inches>=0 && inches<12))return invalid('Use nonnegative feet and inches below 12.');
+      if(fromFeet && !(feet>=0))return reject('feet','Enter a nonnegative number of feet.');
+      if(fromFeet && !(inches>=0 && inches<12))return reject('inches','Enter inches from 0 up to, but not including, 12. For 12 inches, add one foot and enter 0 inches.');
       const cm=fromFeet?(feet*12+inches)*2.54:val('cm');
-      if (!(cm>=0 && cm<=1e9)) return invalid('Enter a valid height in centimeters.');
+      if (!(cm>=0 && cm<=1e9)) return fromFeet
+        ? reject('feet','Enter a smaller height in feet.')
+        : reject('cm','Enter a valid height in centimeters.');
       const [ft,inch]=footParts(cm);
       if(fromFeet) set('cm',Number(cm.toFixed(8)));
       else {set('feet',ft);set('inches',inch)}
@@ -199,14 +207,11 @@
         const sides=raw.map(parse);
         if(sides.every(v=>v>0)){
           const converted=sides.map(v=>unit==='in'?v*2.54:v/2.54);
-          originalSize={unit,raw,sides,converted,text:pasted.value};
+          // A flat view hides the third side. Keep its source precision even if
+          // the first two sides are edited after changing units in flat mode.
+          if(mode==='3')depth={unit,raw:raw[2],value:sides[2],other:converted[2]};
+          originalSize={unit,raw,sides,converted,text:pasted.value,pastedMode:mode};
         } else error='Enter a positive measurement for every side.';
-      }
-      if(originalSize && target===field('direction')){
-        const original=unit===originalSize.unit;
-        const fields=original ? originalSize.raw : originalSize.converted.map(v=>num(v,9));
-        assign(fields);
-        if(originalSize.text)pasted.value=original ? originalSize.text : fields.join(' × ')+' '+unit;
       }
       const labels=mode==='2'?['Width','Height']:['Length','Width','Height'];
       if(hint)hint.textContent=mode==='2'
@@ -222,8 +227,22 @@
         }
       });
       if(error)return invalid(error);
+      const original=unit===originalSize.unit;
       const {sides,converted}=originalSize;
-      const [a,b]=unit===originalSize.unit?[sides,converted]:[converted,sides];
+      const a=(original?sides:converted).slice(0,2);
+      const b=(original?converted:sides).slice(0,2);
+      const fields=original?originalSize.raw.slice(0,2):a.map(v=>num(v,9));
+      if(mode==='3'){
+        const same=unit===depth.unit;
+        a.push(same?depth.value:depth.other);
+        b.push(same?depth.other:depth.value);
+        fields.push(same?depth.raw:num(depth.other,9));
+      }
+      if(!target || target===field('direction')){
+        fields.forEach((value,i)=>set('side'+i,value));
+        pasted.value=originalSize.text && mode===originalSize.pastedMode
+          ? (original?originalSize.text:fields.join(' × ')+' '+unit) : '';
+      }
       const volume=v=>v.reduce((p,q)=>p*q,1);
       const extra=mode==='2'?('Area '+num(volume(b))+' '+to+'²  ·  Ratio '+ratioText(...sides)):
         ('Volume '+num(volume(b))+' '+to+'³  ·  '+num(volume(unit==='cm'?a:b)/1000,4)+' L');
@@ -322,6 +341,7 @@
         const sides=m && parseSides(m[1],m[2]);
         if(sides || ref==='2d' || ref==='3d'){
           originalSize=null;
+          depth=null;
           if(sides)set('direction',m[2]);
           set('pasted','');assign(sides || defaults[field('direction').value][ref[0]]);
         }
@@ -366,11 +386,21 @@
       if (!b) return;
       if(b.dataset.mode) {
         if (mode===b.dataset.mode) return;
-        if(kind==='dimensions') {
-          originalSize=null;
-          set('pasted','');
-          assign(defaults[field('direction').value][b.dataset.mode]);
-        } else change(b.dataset.mode);
+        if(kind==='height' && query('[aria-invalid="true"]')){
+          query('[aria-invalid="true"]').focus();
+          return;
+        }
+        if(kind==='dimensions' && !originalSize){
+          const bad=field('pasted').value.trim() ? field('pasted') :
+            all('input[name^="side"]').find(input=>!(parse(input.value)>0));
+          bad?.focus();
+          return;
+        }
+        if(kind==='dimensions' && b.dataset.mode==='3' && !depth) {
+          const unit=field('direction').value,value=defaults[unit][3][2];
+          depth={unit,raw:String(value),value,other:defaults[unit==='in'?'cm':'in'][3][2]};
+        }
+        change(b.dataset.mode);
         update();
       } else if(b===copyBtn) copy(full,status);
       else if(b===link && share){

@@ -7,12 +7,20 @@
 </div>
 <div class="main-grid">
 {% if amp %}
+  {# Native number inputs discard commas before amp-bind receives the value.
+     Check the integer groups before removing separators. #}
+  <amp-bind-macro id="areaGroups" arguments="groups,count"
+    expression="groups.length == count &amp;&amp; groups[0].length &gt; 0 &amp;&amp; groups[0].length &lt;= 3 &amp;&amp; groups[0][0] != '0' &amp;&amp; !groups.slice(1).some(g =&gt; g.length != 3) &amp;&amp; !groups.join('').split('').some(c =&gt; '0123456789'.indexOf(c) &lt; 0)"></amp-bind-macro>
+  <amp-bind-macro id="areaDecimal" arguments="s"
+    expression="s.length &gt; 0 &amp;&amp; !s.split('').some(c =&gt; '0123456789.eE+-'.indexOf(c) &lt; 0) &amp;&amp; s * 1 &gt;= 0 &amp;&amp; s * 1 &lt;= '1e160' * 1 ? s * 1 : -1"></amp-bind-macro>
+  <amp-bind-macro id="areaAmount" arguments="s"
+    expression="s.indexOf(',') &lt; 0 || areaGroups(s.split('e')[0].split('E')[0].split('.')[0].split(','),s.split(',').length) ? areaDecimal(s.split(',').join('')) : -1"></amp-bind-macro>
   <section class="single-calc" aria-label="Area calculator">
     <div class="answer-entry"><label for="amp-num">{{ first.plural|title }} ({{ first.symbol }})</label>
-      <input type="number" id="amp-num" min="0" step="any" value="{{ c.value }}" inputmode="decimal" on="input-debounced:AMP.setState({qty:event.value})">
+      <input type="text" id="amp-num" maxlength="32" value="{{ c.value }}" inputmode="decimal" on="input-debounced:AMP.setState({qty:areaAmount(event.value)})">
     </div>
     <div class="answer-value"><span class="lab">{{ last.plural|title }}</span>
-      <strong id="amp-answer" aria-live="polite" [text]="qty == '' || qty &lt; 0 ? '—' : (qty * {{ c.ratio.numerator }} / {{ c.ratio.denominator }}).toPrecision(10) * 1 + ' {{ last.symbol }}'">{{ c.result }} {{ last.symbol }}</strong>
+      <strong id="amp-answer" aria-live="polite" [text]="qty &lt; 0 ? '—' : (qty * {{ c.ratio.numerator }} / {{ c.ratio.denominator }}).toPrecision(10) * 1 + ' {{ last.symbol }}'">{{ c.result }} {{ last.symbol }}</strong>
     </div>
   </section>
 {% else %}
