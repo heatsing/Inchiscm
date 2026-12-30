@@ -53,7 +53,9 @@
 </section>
 {% if p.kind=='home' %}
 <section class="context-links"><h2>Common measurements</h2>
-<div class="inline-links"><a href="/170-cm-in-inches">170 cm to inches</a> <a href="/5-7-in-cm">5′7″ in cm</a> <a href="/cm-to-inches#value=16.94&amp;marks=1">16.94 cm on a ruler</a> <a href="/length-converter#from=in&amp;to=km&amp;value=15">15 inches to kilometers</a></div></section>
+<div class="common-measurements">
+{% for url,label in p.measurements %}<a href="{{ url }}">{{ label }}</a>
+{% endfor %}</div></section>
 {% endif %}
 {% if p.body %}<section class="context-links" data-original>{{ p.body|safe }}</section>{% endif %}
 {% include 'length-directory.html' %}

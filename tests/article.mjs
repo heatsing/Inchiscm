@@ -14,8 +14,15 @@ test('Definitions and examples follow all 56 directions without making new pages
   await once(w,'load');
   const $=s=>w.document.querySelector(s),all=s=>Array.from(w.document.querySelectorAll(s));
   const go=async href=>{const done=once(w,'hashchange');w.location.hash=href;await done;};
-  const km=$('.context-links a[href*="to=km"]');
-  await go(km.getAttribute('href'));
+  const common=all('.common-measurements a');
+  assert.equal(common.length,15);
+  assert.equal(new Set(common.map(a=>a.getAttribute('href'))).size,15);
+  for(const a of common){
+    await go(a.getAttribute('href'));
+    assert.equal($('main h1').textContent.trim(),a.textContent.trim());
+    assert.ok($('.single-calc input'));
+  }
+  await go('#/length-converter#from=in&to=km&value=15');
   assert.equal($('#answer').textContent,'15 in = 0.000381 km');
   assert.equal($('#ref-heading').textContent,'Inch to Kilometer Conversion Table');
   assert.equal($('#ref-forward').textContent,'1 in = 0.0000254 km');

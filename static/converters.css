@@ -56,6 +56,14 @@ dialog{width:min(550px,92vw);padding:0;border:1px solid var(--line);border-radiu
 .notes .rule{font-size:1.04rem;overflow-wrap:anywhere}
 .notes .explain .rule+*{margin-top:12px}
 .notes .context-links h2:not(:first-child){margin-top:20px}
+.common-measurements{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(8px,1vw,16px);line-height:1.4}
+.common-measurements a{padding:8px 0;font-size:clamp(.875rem,1.12vw,1rem);font-variant-numeric:tabular-nums}
+@media(max-width:1199.98px){
+  .common-measurements{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .common-measurements a{padding:11px 0;font-size:.95rem}
+}
+@media(max-width:590px){.common-measurements{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.common-measurements a{font-size:.875rem}}
 .notes h3{letter-spacing:-.01em}
 .notes [hidden]{display:none}
 @media(max-width:590px){

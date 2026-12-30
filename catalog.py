@@ -51,6 +51,11 @@ topics={
 'fractions':('/decimal-inches-to-fractions','/fractions-to-decimal-inches','/fraction-inch-to-mm-chart','/fraction-inch-to-cm-chart','/how-to-read-a-ruler','/how-to-read-a-tape-measure')}
 home_tools=['/height-converter','/screen-size-converter','/inches-to-cm-dimensions',
             '/decimal-inches-to-fractions','/length-converter','/length-converters']
+home_measurements=[
+    '/1-inch-in-cm','/6-inches-in-cm','/12-inches-in-cm','/24-inches-in-cm','/70-inches-in-cm',
+    '/10-cm-in-inches','/14-cm-in-inches','/30-cm-in-inches','/100-cm-in-inches','/170-cm-in-inches',
+    '/5-4-in-cm','/5-7-in-cm','/5-9-in-cm','/5-10-in-cm','/6-feet-in-cm',
+]
 cats=[dict(key=k,title=title,sub=description,path=path) for k,title,description,path in [
  ('height','Height converter','Feet, inches and centimeters','/height-converter'),
  ('screens','Screen size','Width, height and pixel density','/screen-size-converter'),
@@ -113,7 +118,8 @@ def add_tools():
             heading={'height':'Common heights','dimensions':'Print and package sizes','screens':'TV and monitor dimensions'}[section]
             body+='<h2>'+heading+'</h2>'+listlinks(note['more'])
         add(path,title,section=section,kind='home' if path=='/' else 'tool',body=body,**kw,**info)
-    tool('/','Inch & CM Converter','home',pair=('in','cm'))
+    tool('/','Inch & CM Converter','home',pair=('in','cm'),
+         measurements=[(url,pages[url]['title']) for url in home_measurements])
     tool('/length-converter','Length converter','length',pair=('yd','m'))
     for path,(a,b) in pairs.items():
         title=names[a]+' to '+names[b].lower()
