@@ -1,0 +1,15 @@
+{% set c=p.calc %}
+{% if c.feet is defined %}
+{% if amp %}<amp-state id="stature"><script type="application/json">{"feet":"{{ c.feet }}","inches":"{{ c.inches }}"}</script></amp-state>{% endif %}
+<section class="single-calc height-input" aria-label="Height calculator" data-factor="2.54">
+<div class="answer-entry">
+<div><label for="amp-num">Feet</label><input id="amp-num" type="number" min="0" step="1" value="{{ c.feet }}" inputmode="numeric"{% if amp %} on="input-debounced:AMP.setState({stature:{feet:event.value}})"{% endif %}></div>
+<div><label for="amp-rem">Inches</label><input id="amp-rem" type="number" min="0" max="11.999999" step="any" value="{{ c.inches }}" inputmode="decimal"{% if amp %} on="input-debounced:AMP.setState({stature:{inches:event.value}})"{% endif %}></div>
+</div>
+<div class="answer-value"><span class="lab">Centimeters</span><strong id="amp-answer" aria-live="polite"{% if amp %} [text]="stature.feet == '' || stature.inches == '' || stature.feet &lt; 0 || stature.feet % 1 != 0 || stature.inches &lt; 0 || stature.inches &gt;= 12 ? '—' : (round((stature.feet * 12 + stature.inches * 1) * 2540000) / 1000000) + ' cm'"{% endif %}>{{ c.out }} cm</strong></div>
+</section>
+{% else %}
+<section class="single-calc" aria-label="Length calculator" data-factor="{{ c.factor }}"><div class="answer-entry"><label for="amp-num">Convert {{ c.src }}</label>
+<input id="amp-num" type="number" min="0" step="any" inputmode="decimal" value="{{ c.value }}"{% if amp %} on="input-debounced:AMP.setState({amount:event.value})"{% endif %}></div>
+<div class="answer-value"><span class="lab">{{ c.target }}</span><strong id="amp-answer" aria-live="polite"{% if amp %} [text]="amount == '' || amount &lt; 0 ? '—' : (round(amount * {{ c.factor }} * 1000000) / 1000000) + ' {{ c.unit }}'"{% endif %}>{{ c.out }} {{ c.unit }}</strong></div></section>
+{% endif %}

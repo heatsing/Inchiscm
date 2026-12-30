@@ -1,0 +1,288 @@
+{
+  "/inches-to-mm": {
+    "seo": "Inches to MM for Fractions and Decimals",
+    "description": "Convert an inch fraction, mixed number or decimal to millimeters. Check exact sizes from 1/16 to 1 inch and compare a 3/8-inch slot with 10 mm.",
+    "intro": "Type an inch measurement such as 3/8, 1 1/4 or 0.75 to see its size in millimeters.",
+    "heading": "Convert an inch fraction to millimeters",
+    "formula": "Millimeters = inches × 25.4",
+    "method": "Divide the top number of the fraction by the bottom number. Add any whole inches before multiplying by 25.4.",
+    "example_title": "Will a 10 mm strip fit a 3/8-inch slot?",
+    "example": "The slot is 3 ÷ 8 = 0.375 inch wide. Multiplying by 25.4 gives 9.525 mm. A 10 mm strip is 0.475 mm wider than the slot.",
+    "question": "Should I round 1/8 inch to 3 mm?",
+    "answer": "One eighth of an inch is exactly 3.175 mm. Rounding down to 3 mm across eight equal spaces would shorten the total by 1.4 mm.",
+    "related": [
+      "/mm-to-inches",
+      "/fraction-inch-to-mm-chart",
+      "/inches-to-nearest-millimeter-chart"
+    ],
+    "values": [
+      0.0625,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.75,
+      1
+    ],
+    "table_title": "Common inch fractions in millimeters",
+    "source": [
+      "https://www.nist.gov/pml/owm/si-units-length",
+      "NIST · Definition of the international inch"
+    ]
+  },
+  "/mm-to-inches": {
+    "seo": "MM to Inches Converter and Ruler Fractions",
+    "description": "Turn millimeters into decimal inches and find the closest mark on an inch ruler. See how much a rounded fraction changes the measurement.",
+    "intro": "Enter the millimeters from your drawing or label to get decimal inches.",
+    "heading": "Find the closest mark on an inch ruler",
+    "formula": "Inches = millimeters ÷ 25.4",
+    "method": "For a ruler marked in sixteenths, multiply the inch result by 16 and round to the nearest whole mark. Count that many intervals from zero.",
+    "example_title": "Mark a 35 mm margin on a print",
+    "example": "Dividing 35 by 25.4 gives about 1.378 inches. On a sixteenth-inch ruler, the nearest mark is 22/16, or 1 3/8 inches. That line falls at 34.925 mm, just 0.075 mm short of the target.",
+    "question": "Are 25 mm and 1 inch interchangeable?",
+    "answer": "An inch measures 25.4 mm, so a 25 mm piece is 0.4 mm shorter. If the fit depends on that difference, keep the original metric size.",
+    "related": [
+      "/inches-to-mm",
+      "/mm-to-inch-chart",
+      "/decimal-inches-to-fractions"
+    ],
+    "values": [
+      1,
+      5,
+      10,
+      20,
+      25,
+      25.4,
+      35
+    ],
+    "table_title": "Small metric marks and margins in inches",
+    "source": [
+      "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "NIST · Length conversion factors"
+    ]
+  },
+  "/meters-to-feet": {
+    "seo": "Meters to Feet for Room and Floor Plans",
+    "description": "Read a metric floor plan in feet. Convert meters to decimal feet, then turn the decimal part into inches for a tape measure.",
+    "intro": "Enter a distance in meters, including any decimal part, to read it in feet.",
+    "heading": "Read decimal feet on a tape measure",
+    "formula": "Feet = meters ÷ 0.3048",
+    "method": "Keep the whole feet and multiply only the part after the decimal point by 12. This gives the extra inches to measure past the last foot mark.",
+    "example_title": "Lay out a 3.6 m wall",
+    "example": "A 3.6 m wall measures about 11.811 ft. The remaining 0.811 ft adds about 9.73 inches to the 11-foot mark. On a tape marked in quarters, the closest reading is 11 ft 9 3/4 in.",
+    "question": "Can I multiply meters by 3.28?",
+    "answer": "For an estimate, yes. Over 10 m that gives 32.8 ft, roughly 0.1 inch short of the full conversion. Divide by 0.3048 when laying out a precise distance.",
+    "related": [
+      "/feet-to-meters",
+      "/meter-to-feet-chart",
+      "/how-to-read-a-tape-measure"
+    ],
+    "values": [
+      0.9,
+      1.2,
+      2.4,
+      3,
+      3.6,
+      4.5,
+      6
+    ],
+    "table_title": "Door openings and room spans in feet",
+    "source": [
+      "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "NIST · Length conversion factors"
+    ]
+  },
+  "/feet-to-meters": {
+    "seo": "Feet to Meters for Whole and Decimal Feet",
+    "description": "Convert feet to meters with the exact 0.3048 factor. See how to enter feet and inches and compare cable lengths before ordering.",
+    "intro": "Enter whole or decimal feet. For 8 feet 6 inches, enter 8.5.",
+    "heading": "Include the extra inches in your measurement",
+    "formula": "Meters = feet × 0.3048",
+    "method": "Divide any leftover inches by 12 and add that fraction to the whole feet. An extra 3 inches adds 0.25 ft, while 9 inches adds 0.75 ft.",
+    "example_title": "Choose a cable for a 16-foot run",
+    "example": "The route measures 16 × 0.3048 = 4.8768 m. A 5 m cable leaves 0.1232 m, or 12.32 cm, for bends and slack. Measure the full route around corners before deciding whether that margin is enough.",
+    "question": "Does 6.4 ft mean 6 feet 4 inches?",
+    "answer": "The decimal 0.4 ft equals 4.8 inches. A length of 6 ft 4 in is 76 inches, or 1.9304 m, while 6.4 ft is 1.95072 m.",
+    "related": [
+      "/meters-to-feet",
+      "/feet-to-meter-chart",
+      "/feet-to-inches"
+    ],
+    "values": [
+      3,
+      6,
+      10,
+      16,
+      25,
+      50,
+      100
+    ],
+    "table_title": "Cable and cord lengths in meters",
+    "source": [
+      "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "NIST · Length conversion factors"
+    ]
+  },
+  "/inches-to-feet": {
+    "seo": "Inches to Feet and Remaining Inches",
+    "description": "Convert total inches to decimal feet or split a tape reading into feet and leftover inches. Check common shelf widths and a 78-inch opening.",
+    "intro": "Enter the full inch reading from your tape, including any fraction.",
+    "heading": "Split a long inch reading into feet and inches",
+    "formula": "Feet = inches ÷ 12",
+    "method": "Count complete groups of 12 for the feet. The inches left over tell you how far the measurement extends beyond the last full foot.",
+    "example_title": "Measure a 78-inch alcove",
+    "example": "Six feet accounts for 72 inches, leaving 6 inches. The opening measures 6 ft 6 in, or 6.5 ft. A shelf 6 ft 4 in wide would leave an inch on each side if centered.",
+    "question": "How do I read 5.25 feet?",
+    "answer": "The quarter foot is 0.25 × 12 = 3 inches. A reading of 5.25 feet means 5 ft 3 in, or 63 inches altogether.",
+    "related": [
+      "/feet-to-inches",
+      "/how-to-read-a-tape-measure",
+      "/desk-dimensions-in-cm-and-inches"
+    ],
+    "values": [
+      18,
+      24,
+      30,
+      36,
+      48,
+      60,
+      78
+    ],
+    "table_title": "Shelf widths and openings in feet"
+  },
+  "/feet-to-inches": {
+    "seo": "Feet to Inches for Cut Lists",
+    "description": "Turn whole, decimal or fractional feet into inches. Add extra inches to a cut length and check how much stock remains.",
+    "intro": "Type a length in feet, such as 2.5 or 2 1/2, to find the total inches.",
+    "heading": "Make a cut list in inches",
+    "formula": "Inches = feet × 12",
+    "method": "For a reading entirely in feet, multiply the full value by 12. If the tape gives feet and inches separately, multiply just the feet and then add the inches.",
+    "example_title": "Cut a 5 ft 7 in rail from an 8 ft board",
+    "example": "The rail needs 5 × 12 + 7 = 67 inches. The board starts at 8 × 12 = 96 inches. Subtracting leaves 29 inches before accounting for the material removed by the blade.",
+    "question": "What does 3/4 of a foot measure in inches?",
+    "answer": "Each quarter of a foot spans 3 inches. Three quarters is 9 inches, so a board marked 2 3/4 ft measures 33 inches.",
+    "related": [
+      "/inches-to-feet",
+      "/height-converter",
+      "/how-to-read-a-ruler"
+    ],
+    "values": [
+      0.25,
+      0.5,
+      0.75,
+      2,
+      4,
+      6,
+      8
+    ],
+    "table_title": "Quarter-foot steps and board lengths in inches"
+  },
+  "/mm-to-cm": {
+    "seo": "Millimeters to Centimeters and Paper Sizes",
+    "description": "Convert millimeters to centimeters by moving the decimal one place. Check paper sizes and express a measurement in centimeters plus millimeters.",
+    "intro": "Enter a millimeter reading to see where it falls on a centimeter scale.",
+    "heading": "Read millimeter marks as tenths of a centimeter",
+    "formula": "Centimeters = millimeters ÷ 10",
+    "method": "There are ten millimeter spaces between consecutive centimeter marks. Move the decimal point one place to the left to count those groups of ten.",
+    "example_title": "Set up an A4 page in centimeters",
+    "example": "A4 paper measures 210 × 297 mm. Divide each side by 10 to enter a width of 21 cm and a height of 29.7 cm in a portrait document.",
+    "question": "How do I write 86 mm as centimeters and millimeters?",
+    "answer": "The first 80 mm makes 8 cm. The remaining 6 mm brings the total to 8 cm 6 mm, which is 8.6 cm in decimal form.",
+    "related": [
+      "/cm-to-mm",
+      "/a4-paper-size-in-inches-and-cm",
+      "/how-to-read-a-ruler"
+    ],
+    "values": [
+      5,
+      10,
+      15,
+      20,
+      148,
+      210,
+      297
+    ],
+    "table_title": "Page margins and paper edges in centimeters"
+  },
+  "/cm-to-mm": {
+    "seo": "CM to MM for Plans, Margins and Borders",
+    "description": "Convert centimeters to millimeters for a drawing, frame or print. Learn how to keep tenths of a millimeter and allow for margins on both sides.",
+    "intro": "Enter centimeters as written on your plan, including digits after the decimal point.",
+    "heading": "Move from centimeters to millimeter marks",
+    "formula": "Millimeters = centimeters × 10",
+    "method": "Move the decimal one place to the right. A tenth of a centimeter is one millimeter, so 0.7 cm lines up with the seventh short mark on a metric ruler.",
+    "example_title": "Leave a border around a photo",
+    "example": "A 1.25 cm border is 12.5 mm on each side. Around a 100 mm wide photo, the two borders add 25 mm. The finished width is 125 mm.",
+    "question": "Can a millimeter result include a decimal?",
+    "answer": "Yes. A measurement of 0.08 cm equals 0.8 mm. If your ruler shows only whole millimeters, keep the exact figure on the drawing and mark the nearest division separately.",
+    "related": [
+      "/mm-to-cm",
+      "/frame-opening-vs-photo-size",
+      "/how-to-round-measurements"
+    ],
+    "values": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1,
+      1.25,
+      2.5
+    ],
+    "table_title": "Fine lines and border widths in millimeters"
+  },
+  "/meters-to-cm": {
+    "seo": "Meters to Centimeters for Fabric Lengths",
+    "description": "Convert meters to centimeters, including half and quarter meters. Work out how many pieces fit along a fabric length and how much remains.",
+    "intro": "Type the length in meters to find the number of centimeters available.",
+    "heading": "Break a meter into usable lengths",
+    "formula": "Centimeters = meters × 100",
+    "method": "Each whole meter contributes 100 cm. The first two digits after the decimal point give the extra whole centimeters, so 2.05 m includes 5 cm beyond 2 m.",
+    "example_title": "Plan three cuts from 2.4 m of fabric",
+    "example": "A length of 2.4 m gives you 240 cm. Three panels at 75 cm each use 225 cm, leaving 15 cm. If each panel needs another 4 cm for hems, the remaining fabric drops to 3 cm.",
+    "question": "How do I enter 1 meter and 8 centimeters?",
+    "answer": "Enter 1.08 m for 108 cm. The zero matters because 1.8 m gives 180 cm.",
+    "related": [
+      "/cm-to-meters",
+      "/length-conversion-chart",
+      "/how-to-read-a-tape-measure"
+    ],
+    "values": [
+      0.25,
+      0.5,
+      0.75,
+      1,
+      1.5,
+      2,
+      2.4
+    ],
+    "table_title": "Fabric lengths from a quarter meter to 2.4 meters"
+  },
+  "/cm-to-meters": {
+    "seo": "CM to Meters for Rooms and Furniture",
+    "description": "Change centimeters to meters for a floor plan. Compare a desk with an available wall and see how linear centimeters differ from square centimeters.",
+    "intro": "Enter a width, depth or height in centimeters to express it in meters.",
+    "heading": "Put furniture and room measurements on the same scale",
+    "formula": "Meters = centimeters ÷ 100",
+    "method": "Move the decimal point two places to the left. For a length under 100 cm, the result is less than one meter.",
+    "example_title": "Center a desk on a 2.1 m wall",
+    "example": "A desk 145 cm wide occupies 1.45 m. Subtract that from 2.1 m to get 0.65 m of spare width. Centering the desk leaves 0.325 m, or 32.5 cm, at each end.",
+    "question": "Do I also divide by 100 for square centimeters?",
+    "answer": "For area, divide by 10,000. A square measuring 100 cm along each side covers 10,000 cm², exactly 1 m².",
+    "related": [
+      "/meters-to-cm",
+      "/desk-dimensions-in-cm-and-inches",
+      "/how-to-measure-product-dimensions"
+    ],
+    "values": [
+      45,
+      60,
+      75,
+      90,
+      120,
+      145,
+      180
+    ],
+    "table_title": "Desk depths, heights and widths in meters"
+  }
+}

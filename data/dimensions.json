@@ -1,0 +1,200 @@
+{
+ "/dimensions/8x10-inches-to-cm": {
+  "values": [
+   8,
+   10
+  ],
+  "type": "Prints & frames",
+  "tip": "Use the paper edges for an 8 × 10 portrait print or nominal frame insert."
+ },
+ "/dimensions/12x18-inches-to-cm": {
+  "values": [
+   12,
+   18
+  ],
+  "type": "Paper & posters",
+  "tip": "Compare a 12 × 18 print with an available poster frame."
+ },
+ "/dimensions/13x18-cm-to-inches": {
+  "values": [
+   13,
+   18
+  ],
+  "type": "Prints & frames",
+  "tip": "Check whether a metric photo fits the measured frame recess."
+ },
+ "/dimensions/20x30-cm-to-inches": {
+  "values": [
+   20,
+   30
+  ],
+  "type": "Prints & frames",
+  "tip": "Compare an actual 20 × 30 cm print with inch-size frames."
+ },
+ "/dimensions/30x40-cm-to-inches": {
+  "values": [
+   30,
+   40
+  ],
+  "type": "Prints & frames",
+  "tip": "Compare both sides of a 30 × 40 cm frame insert before trimming a print."
+ },
+ "/dimensions/40x60-cm-to-inches": {
+  "values": [
+   40,
+   60
+  ],
+  "type": "Paper & posters",
+  "tip": "Plan the opening for a 40 × 60 cm poster before adding a border."
+ },
+ "/dimensions/50x70-cm-to-inches": {
+  "values": [
+   50,
+   70
+  ],
+  "type": "Paper & posters",
+  "tip": "Measure the 50 × 70 cm paper edges separately from the outside frame."
+ },
+ "/dimensions/70x100-cm-to-inches": {
+  "values": [
+   70,
+   100
+  ],
+  "type": "Paper & posters",
+  "tip": "Check a 70 × 100 cm print against a wall opening or frame."
+ },
+ "/dimensions/80x120-cm-to-inches": {
+  "values": [
+   80,
+   120
+  ],
+  "type": "Panels & furniture",
+  "tip": "Convert both edges of a large flat panel before comparing shelf or wall space."
+ },
+ "/dimensions/18x14x8-inches-to-cm": {
+  "values": [
+   18,
+   14,
+   8
+  ],
+  "type": "Boxes & packaging",
+  "tip": "Compare an 18 × 14 × 8 inch carton with available shipping space."
+ },
+ "/dimensions/22x14x9-inches-to-cm": {
+  "values": [
+   22,
+   14,
+   9
+  ],
+  "type": "Luggage",
+  "tip": "Compare a nominal carry-on case with a measured storage opening or a carrier's published dimensions."
+ },
+ "/dimensions/22x18x10-inches-to-cm": {
+  "values": [
+   22,
+   18,
+   10
+  ],
+  "type": "Luggage",
+  "tip": "Check all three outside dimensions before deciding whether the case fits."
+ },
+ "/dimensions/24x16x10-inches-to-cm": {
+  "values": [
+   24,
+   16,
+   10
+  ],
+  "type": "Boxes & packaging",
+  "tip": "Compare the carton exterior with its smaller internal packing space."
+ },
+ "/dimensions/28x22x14-inches-to-cm": {
+  "values": [
+   28,
+   22,
+   14
+  ],
+  "type": "Luggage",
+  "tip": "Use the measured outside case size when planning storage or transport."
+ },
+ "/dimensions/16x12x8-inches-to-cm": {
+  "values": [
+   16,
+   12,
+   8
+  ],
+  "type": "Boxes & packaging",
+  "tip": "Compare the outside dimensions of a medium carton against its destination shelf."
+ },
+ "/dimensions/40x30x15-cm-to-inches": {
+  "values": [
+   40,
+   30,
+   15
+  ],
+  "type": "Boxes & packaging",
+  "tip": "Compare an 18 L rectangular envelope with a deeper carton."
+ },
+ "/dimensions/40x30x20-cm-to-inches": {
+  "values": [
+   40,
+   30,
+   20
+  ],
+  "type": "Boxes & packaging",
+  "tip": "Compare external box dimensions and the 24 L rectangular envelope."
+ },
+ "/dimensions/45x36x20-cm-to-inches": {
+  "values": [
+   45,
+   36,
+   20
+  ],
+  "type": "Luggage",
+  "tip": "Check a small travel bag by measuring the body, handles, and wheels."
+ },
+ "/dimensions/55x35x25-cm-to-inches": {
+  "values": [
+   55,
+   35,
+   25
+  ],
+  "type": "Luggage",
+  "tip": "Use all three sides when comparing case depth with a measured opening."
+ },
+ "/dimensions/55x40x20-cm-to-inches": {
+  "values": [
+   55,
+   40,
+   20
+  ],
+  "type": "Luggage",
+  "tip": "Compare the outside depth of a shallow travel case with a storage compartment."
+ },
+ "/dimensions/55x40x23-cm-to-inches": {
+  "values": [
+   55,
+   40,
+   23
+  ],
+  "type": "Luggage",
+  "tip": "Compare this 23 cm depth with the shallower 20 cm version."
+ },
+ "/dimensions/56x36x23-cm-to-inches": {
+  "values": [
+   56,
+   36,
+   23
+  ],
+  "type": "Luggage",
+  "tip": "Check the height, width, and depth against a specific baggage allowance."
+ },
+ "/dimensions/56x45x25-cm-to-inches": {
+  "values": [
+   56,
+   45,
+   25
+  ],
+  "type": "Luggage",
+  "tip": "Measure the widest outside points of the case before checking fit."
+ }
+}

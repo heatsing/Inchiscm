@@ -1,0 +1,60 @@
+{% set n=p.note %}
+{% macro special_table() -%}
+<div class="table-wrap">
+<table aria-label="{{ n.table_title }}">
+<thead><tr>{% for col in n.columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in n.rows %}{% set target=n.targets[loop.index0] %}
+<tr>{% for value in row %}{% set cell='th' if loop.first else 'td' %}<{{ cell }}{% if loop.first %} scope="row"{% endif %}>{% if target and ((p.path=='/' and loop.last) or (p.path!='/' and loop.first)) %}<a href="{{ target }}">{{ value }}</a>{% else %}{{ value }}{% endif %}</{{ cell }}>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{%- endmacro %}
+<section class="notes" aria-label="Measurement reference">
+{% for unit in guide.profiles if guide %}
+<section class="unit-profile" id="unit-{{ loop.index }}">
+<h2>{{ unit.name }}</h2>
+<p><strong>Definition</strong> <span>{{ unit.definition }}</span></p>
+<p><strong>History and origin</strong> <span>{{ unit.history }}</span></p>
+<p><strong>Current use</strong> <span>{{ unit.use }}</span></p>
+</section>
+{% endfor %}
+{% if p.pair %}
+<section class="lookup">
+<h2 id="ref-heading">{{ guide.heading }}</h2>
+<div class="table-wrap"><table aria-labelledby="ref-heading"><thead><tr><th scope="col" id="ref-src">{{ guide.headings[0] }}</th><th scope="col" id="ref-dst">{{ guide.headings[1] }}</th></tr></thead>
+<tbody id="refbody" data-pair="{{ u }}-{{ v }}">{% for x,y in guide['values'] %}
+<tr data-pick="{{ x }}"><th scope="row"><button type="button" aria-label="Use {{ x }} {{ u }}">{{ x }} {{ u }}</button></th><td>{{ y }} {{ v }}</td></tr>
+{% endfor %}</tbody></table></div>
+<a id="chartLink" href="{{ charturl }}">View full chart {{ icon('ChevronRight',15) }}</a>
+<details data-original><summary>{{ n.table_title }}</summary>{{ special_table() }}</details>
+</section>
+{% elif n.columns %}
+<section class="lookup"><h2>{{ n.table_title }}</h2>{{ special_table() }}</section>
+{% else %}
+<section class="lookup"><h2>{{ n.table_title }}</h2>{{ p.dimension_table|safe }}</section>
+{% endif %}
+<section class="explain">
+{% if p.pair %}
+<h2 id="how-heading">{{ guide.how }}</h2>
+<div class="unit-factors"><span id="ref-forward">1 {{ u }} {{ '' if guide.forward.startswith('≈') else '= ' }}{{ guide.forward }} {{ v }}</span>
+<span id="ref-reverse">1 {{ v }} {{ '' if guide.reverse.startswith('≈') else '= ' }}{{ guide.reverse }} {{ u }}</span></div>
+<div id="alt-example" hidden><h3>Example</h3><p class="rule"></p></div>
+{% else %}<h2>{{ n.heading }}</h2>{% endif %}
+<div data-original>
+<p class="rule">{{ n.formula }}</p>
+{% if p.pair and n.heading|lower!=guide.how|lower %}<h3>{{ n.heading }}</h3>{% endif %}
+<p>{{ n.method }}</p>
+<h3>{{ n.example_title }}</h3>
+<p>{{ n.example }}</p>
+<h3>{{ n.question }}</h3><p>{{ n.answer }}</p>
+{% if not n.columns %}<h3>{{ n.extra_heading }}</h3><p>{{ n.extra_text }}</p>{% endif %}
+{% if p.path=='/inches-to-cm' %}<p class="method-link"><a href="/height-converter">Enter feet and inches separately</a> {{ icon('ChevronRight',15) }}</p>{% endif %}
+{% if p.path=='/cm-to-inches' %}<p class="method-link"><a href="/decimal-inches-to-fractions">Choose a different ruler division</a> {{ icon('ChevronRight',15) }}</p>{% endif %}
+{% if n.source %}<div class="reference"><a href="{{ n.source[0] }}">{{ n.source[1] }}</a></div>{% endif %}
+</div>
+</section>
+{% if p.kind=='home' %}
+<section class="context-links"><h2>Common measurements</h2>
+<div class="inline-links"><a href="/170-cm-in-inches">170 cm to inches</a> <a href="/5-7-in-cm">5′7″ in cm</a> <a href="/cm-to-inches#value=16.94&amp;marks=1">16.94 cm on a ruler</a> <a href="/length-converter#from=in&amp;to=km&amp;value=15">15 inches to kilometers</a></div></section>
+{% endif %}
+{% if p.body %}<section class="context-links" data-original>{{ p.body|safe }}</section>{% endif %}
+{% include 'length-directory.html' %}
+</section>

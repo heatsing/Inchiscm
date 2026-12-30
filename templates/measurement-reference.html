@@ -1,0 +1,10 @@
+{% if guide.samples %}
+<p class="unit-jump">Unit definitions and history · <a href="{{ guide.origin }}#unit-1">{{ guide.labels[0] }}</a> &nbsp; <a href="{{ guide.origin }}#unit-2">{{ guide.labels[1] }}</a></p>
+<h2>{{ p.calc.value }} {{ guide.start }} conversion table</h2>
+<div class="table-wrap conversion-sample"><table aria-label="Half, full and double length">
+<thead><tr><th scope="col">{{ guide.labels[0] }} [{{ guide.start }}]</th><th scope="col">{{ guide.labels[1] }} [{{ guide.end }}]</th></tr></thead>
+<tbody>{% for x,y in guide.samples %}<tr{% if loop.index==2 %} class="current"{% endif %}><th scope="row">{{ x }} {{ guide.start }}</th><td>{{ y }} {{ guide.end }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<p class="unit-jump">Unit definitions and history · <a href="/height-converter#unit-1">Feet and inches</a> &nbsp; <a href="/height-converter#unit-2">Centimeter</a></p>
+{% endif %}

@@ -1,0 +1,151 @@
+"""Build a local-first, non-indexable preview by default. No upload or deployment."""
+import argparse, base64, csv, json, shutil, re, hashlib
+from collections import defaultdict
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from catalog import (ROOT, make, read, number, legacy, preserve, names, factors, nav, hubs, listlinks,
+                     chart_for, homegroups, cats, nav_paths, pending, D)
+from art import art,icon,logo
+from tools import tool_markup
+from unit_reference import reference,live_reference
+from measurement_routes import sitemap_bucket
+from length_directory import directory_links
+ORIGIN='https://inchiscm.com'
+OUT=ROOT/'out'
+STATIC=ROOT/'static'
+env=Environment(loader=FileSystemLoader(ROOT/'templates'),autoescape=select_autoescape(['html']))
+env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,homegroups=homegroups)
+def put(path,txt):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(txt,encoding='utf-8')
+def dump(value):
+    return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+def xml(body,kind):
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<{kind} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+body+f'</{kind}>\n'
+def output(p):
+    return OUT/('index.html' if p=='/' else p[1:]+'.html')
+def schema(p,crumbs):
+    kind=p['kind'];url=ORIGIN+p['path']
+    node={'@type':{'home':'WebSite','hub':'CollectionPage','tool':'WebApplication','guide':'Article','index':'CollectionPage'}.get(kind,'WebPage'),
+          'name':p['title'],'url':url,'description':p.get('description') or p['summary'],'inLanguage':'en'}
+    if kind=='tool':node.update(applicationCategory='UtilitiesApplication',operatingSystem='Any')
+    graph=[node]
+    if p['path']!='/':
+        items=[('/','Home')]+crumbs+[(p['path'],p.get('short') or p['title'])]
+        graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':ORIGIN+path} for i,(path,name) in enumerate(items,1)]})
+    return {'@context':'https://schema.org','@graph':graph}
+
+def context(p,amp):
+    key=p['section'];selected={'guide':'guides','chart':'charts'}.get(p['kind'],key)
+    crumbs=[]
+    if selected in hubs and hubs[selected][0]!=p['path']:
+        hub,label=hubs[selected]
+        crumbs.append((hub, 'Fraction tools' if selected=='fractions' else label+' tools' if nav_paths[selected]!=hub else label))
+    if p['kind']=='detail':
+        if key=='height':crumbs.append(('/height-converter','Height converter'))
+        elif p.get('origin'):
+            route=p['origin']
+            crumbs.append((route, 'Feet to cm' if route=='/feet-to-cm' else route[1:].replace('-',' ').replace('inches to','Inches to').replace('meters to','Meters to')))
+        elif p['path'].endswith('cm-in-inches'):crumbs.append(('/cm-to-inches','CM to inches'))
+        else:crumbs.append(('/inches-to-cm','Inches to cm'))
+    data=dict(p=p,guide=reference(p),amp=amp,selected=selected,crumbs=crumbs,related=p['related'])
+    if 'extra' in p:data['extra']=tool_markup(p['extra'],p['path'])
+    if 'pair' in p:
+        u,v=p['pair'];f=factors[u]/factors[v]
+        n={'/inches-to-cm':'12.375','/cm-to-inches':'40','/length-converter':'2.5','/mm-to-inches':'35','/inches-to-mm':'0.375','/meters-to-feet':'3.6','/feet-to-meters':'16','/inches-to-feet':'78','/feet-to-inches':'8','/mm-to-cm':'210','/cm-to-mm':'1.25','/meters-to-cm':'2.4','/cm-to-meters':'145'}.get(p['path'],'10')
+        data.update(converter=env.get_template('converter.html').render(n=n,u=u,v=v,live=p['path'] in ('/','/cm-to-inches','/inches-to-cm'),res=number(D(n)*f),equal='=' if D(number(D(n)*f))==D(n)*f else '≈'),u=u,v=v,charturl='/'+chart_for.get(u+'-'+v,'length-conversion')+'-chart')
+    return data
+def offline_body(body):
+    return re.sub(r'href="(/[^"]*)"',r'href="#\1"',body)
+def build(production=False):
+    analytics = 'G-M2SG4928RK' if production else ''
+    if production and not (STATIC / 'analytics.js').is_file():
+        raise RuntimeError('Missing analytics script')
+    pages,merged=make()
+    if OUT.exists():shutil.rmtree(OUT)
+    shutil.copytree(STATIC,OUT/'assets',ignore=shutil.ignore_patterns('alpine.min.js','converters.css','directory.css','directory.js'))
+    put(OUT/'assets/mark.svg',logo)
+    if production:
+        shutil.copytree(ROOT/'public',OUT,dirs_exist_ok=True)
+    else:
+        (OUT/'assets/analytics.js').unlink(missing_ok=True)
+    aliases=read('legacy_aliases')
+    redirects=[dict(**r,to2=merged.get(r['to'],r['to'])) for r in aliases]
+    # Pending numeric results (and spelling aliases) retain temporary destinations only.
+    redirects=[{'from':r['from'],'to':r['to2'],'status':302 if r['to'] in pending else 301} for r in redirects]+[{'from':a,'to':b,'status':302 if a in pending else 301} for a,b in sorted(merged.items())]
+    put(ROOT/'cloudflare/.generated/redirects.json',dump(redirects))
+    path=ROOT/'review';path.mkdir(exist_ok=True)
+    with (path/'url-map.csv').open('w',encoding='utf-8-sig',newline='') as stream:
+        writer=csv.writer(stream);writer.writerow(['Original URL','Preview status','Destination','Existing search entry'])
+        for p in legacy:writer.writerow([p,200 if p in pages else 302 if p in pending else 301,merged.get(p,p),'yes' if p in preserve else ''])
+    with (path/'measurement-map.csv').open('w',encoding='utf-8-sig',newline='') as stream:
+        writer=csv.writer(stream)
+        writer.writerow(['Path','Source','Input','Featured','Protected','Sitemap','SEO title'])
+        for url,p in pages.items():
+            if p['kind']!='detail':continue
+            c=p['calc']
+            writer.writerow([url,c['src'],c['value'],bool(p.get('featured')),url in preserve,sitemap_bucket(p) or '',p['seo']])
+    # AMP results use just the shared styles. The interactive build still needs one stylesheet.
+    css=(STATIC/'site.css').read_text()
+    interactive=css+(STATIC/'converters.css').read_text()+(STATIC/'directory.css').read_text()
+    put(OUT/'assets/app.js',(STATIC/'app.js').read_text()+'\n;'+(STATIC/'directory.js').read_text())
+    put(OUT/'assets/site.css',interactive)
+    template=env.get_template('base.html');content=env.get_template('body.html')
+    site_index=[[k,t['title']] for k,t in sorted(pages.items(),key=lambda pair:['home','tool','hub','chart','size','guide','detail','index','policy'].index(pair[1]['kind']))]
+    put(OUT/'assets/search.json',dump(site_index))
+    feeds=defaultdict(list);portable_pages={};amp_urls=[]
+    missing={'path':'/404','title':'Page not found','section':'site','summary':'This measurement does not have a separate page.','kind':'error','body':'<p><a href="/">Open the converter</a> or <a href="/site-map">browse all measurements</a>.</p>','related':[]}
+    for url,p in [*pages.items(),('/404',missing)]:
+        amp=p['kind'] in ('detail','chart','guide','hub','size','index','policy')
+        if amp:amp_urls.append(url)
+        original=p
+        if production and url in ('/privacy-policy','/terms-of-service'):
+            summary=('Read how Inch is CM handles converter inputs, technical logs, cookies, and external links.'
+                     if url=='/privacy-policy' else 'These terms apply when you use Inch is CM and its measurement conversion tools.')
+            p={**p, 'summary':summary, 'body':(ROOT/'templates'/(url[1:]+'.html')).read_text()}
+        ctx=context(p,amp)
+        localbody=content.render(**ctx)
+        args=dict(content=localbody,preview=not production,portable=False,css=css,analytics=analytics if url!='/404' else '',schema=schema(p,ctx['crumbs']),**ctx)
+        html=template.render(**args)
+        put(output(url),html)
+        bucket=sitemap_bucket(p)
+        if bucket:
+            feeds[bucket].append(url)
+        if url=='/':home_args=args
+        if p is not original:
+            p=original
+            ctx=context(p,amp)
+            args['schema']=schema(p,ctx['crumbs'])
+        selected=nav_paths.get(ctx['selected'],'/')
+        portable_pages[url]=[p.get('seo') or p['title'],offline_body(content.render(**{**ctx,'amp':False})),selected,p.get('description') or p['summary'],args['schema']]
+    for group,urls in feeds.items():
+        put(OUT/f'sitemap-{group}.xml',xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in sorted(urls)),'urlset'))
+    put(OUT/'sitemap.xml',xml(''.join(f'  <sitemap><loc>{ORIGIN}/sitemap-{k}.xml</loc></sitemap>\n' for k in sorted(feeds)),'sitemapindex'))
+    if production:
+        put(OUT/'robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {ORIGIN}/sitemap.xml\n')
+    else:
+        put(OUT/'robots.txt','User-agent: *\nDisallow: /\n')
+        put(OUT/'_headers','/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n')
+    put(OUT/'manifest.webmanifest',dump({'name':'Inch is CM','short_name':'Inch is CM','start_url':'/','display':'standalone','theme_color':'#086949','background_color':'#f8faf8','icons':[{'src':'/assets/mark.svg','sizes':'any','type':'image/svg+xml'}]}))
+    core=['/','/assets/site.css','/assets/dmsans.woff2','/assets/app.js','/assets/ruler.js','/assets/mark.svg','/manifest.webmanifest']
+    more=['/assets/tools.css','/assets/tools.js','/assets/search.json']+[p for p,r in pages.items() if r['kind']=='tool']
+    version=hashlib.sha256(b''.join(x.read_bytes() for x in sorted(OUT.rglob('*')) if x.is_file())).hexdigest()[:12]
+    put(OUT/'sw.js',"const files="+dump(core)+",onDemand="+dump(more)+",cacheName='inch-v4-"+version+"';\n"+(ROOT/'service-worker.js').read_text())
+    # Standalone file reuses the same rendered content, with a local router and equivalent JS for AMP state.
+    font=base64.b64encode((STATIC/'dmsans.woff2').read_bytes()).decode('ascii')
+    styles=interactive.replace('/assets/dmsans.woff2','data:font/woff2;base64,'+font)+(STATIC/'tools.css').read_text()
+    bundle=dump({'pages':portable_pages,'index':site_index,'redirects':{r['from']:r['to'] for r in redirects}})
+    scripts='<script>window.INCH_PREVIEW='+bundle+';</script>'
+    attribution='\n'.join(f.name+'\n'+f.read_text() for f in sorted(STATIC.glob('*-LICENSE.txt')))
+    scripts+='<!--\n'+attribution.replace('--','- -')+'\n-->\n'
+    for script in ['ruler.js','tools.js','app.js','directory.js']:
+        scripts+='<script>'+ (STATIC/script).read_text().replace('</script','<\\/script')+'</script>\n'
+    skeleton=template.render(**{**home_args,'preview':True,'analytics':'','portable':True,'css':styles,'scripts':'<!--scripts-->'})
+    skeleton=offline_body(skeleton)
+    portable=skeleton.replace('<!--scripts-->',scripts)
+    put(path/'Inchiscm-V4-Preview.html',portable)
+    put(path/'amp-pages.json',dump(amp_urls))
+    print(f'Built {len(pages)} pages, {len(amp_urls)} canonical AMP, {len(merged)} consolidated, {len(redirects)} total redirects. Mode: {"production" if production else "preview"}.')
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--production',action='store_true')
+    build(parser.parse_args().production)

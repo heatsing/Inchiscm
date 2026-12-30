@@ -1,0 +1,182 @@
+{
+  "/": {
+    "in": {
+      "definition": "An inch (in) is a unit of length in the US customary and British imperial systems. Twelve inches make a foot, and each inch measures exactly 2.54 centimeters.",
+      "history": "The word “inch” comes from the Latin uncia, meaning a twelfth. You can still see that division on a foot-long ruler.",
+      "use": "US stores list everything from photo prints to TV screens in inches. For a print, measure the two sides separately. For a screen, measure the diagonal."
+    },
+    "cm": {
+      "definition": "A centimeter (cm) is one hundredth of a meter. On a metric ruler, the distance between consecutive centimeter numbers covers ten millimeter intervals.",
+      "history": "Early designers of the metric system used powers of ten to divide the meter. The prefix centi- comes from centum, the Latin word for a hundred.",
+      "use": "Centimeters are handy for comparing body measurements, furniture sizes and package dimensions. A label reading 30 × 20 cm gives two lengths, each measured in centimeters."
+    }
+  },
+  "/length-converter": {
+    "yd": {
+      "definition": "A yard (yd) is a US customary and imperial unit equal to 3 feet or 36 inches. It measures exactly 0.9144 meters.",
+      "history": "British and American standards once gave the yard slightly different lengths. In 1959, six national standards laboratories agreed on a common yard tied to the meter.",
+      "use": "US fabric stores often sell cloth by the yard. The yardage tells you how far the fabric unrolls, while a separate measurement gives the width of the bolt."
+    },
+    "m": {
+      "definition": "The meter (m) is the base unit of length in the International System of Units (SI). One meter extends 8.56 centimeters beyond a yard.",
+      "history": "In 1889, countries agreed to measure the meter by the distance between two marks on a platinum-iridium bar. Today the definition relies on the speed of light.",
+      "use": "Metric sewing patterns give fabric requirements in meters. Check the fabric width specified in the pattern before converting the required length to yards."
+    }
+  },
+  "/inches-to-cm": {
+    "in": {
+      "definition": "One inch (in or ″) spans exactly 2.54 centimeters. A half inch spans 1.27 cm, and a quarter inch spans 0.635 cm.",
+      "history": "The 1959 international yard agreement set a yard at exactly 91.44 centimeters. Dividing that length into 36 equal parts gives the modern inch.",
+      "use": "Cabinet openings and shelf widths often include a fraction of an inch. Keep that fraction when checking whether a tray or drawer insert will fit."
+    },
+    "cm": {
+      "definition": "A centimeter (cm) is a metric length equal to 0.01 meters or 10 millimeters. The first digit after the decimal point counts millimeters.",
+      "history": "The centimeter once served as the base length for an entire system of measurement. The centimeter, gram and second gave the CGS system its name.",
+      "use": "Product listings often give widths and depths in centimeters. Compare the widest part of the item with the narrowest part of the opening, allowing room to slide it through."
+    }
+  },
+  "/cm-to-inches": {
+    "cm": {
+      "definition": "A centimeter (cm) is one of 100 equal divisions of a meter. Each division measures about 0.3937 inches.",
+      "history": "When the International System of Units took its name in 1960, it retained the metric prefix centi- and the symbol c for one hundredth.",
+      "use": "Clothing charts often list waist and chest measurements in centimeters. Check whether the chart gives a full circumference or the width of a garment laid flat."
+    },
+    "in": {
+      "definition": "The inch (in) is one twelfth of a foot. An inch tape may divide each inch into halves, quarters, eighths or sixteenths.",
+      "history": "The US Metric Law of 1866 used 39.37 inches per meter. Since 1959 the international inch has been exactly 2.54 cm, making 39.37 a rounded value today.",
+      "use": "A decimal result often falls between marks on an inch tape. Use the nearest mark for a rough layout and check the rounding error before cutting."
+    }
+  },
+  "/inches-to-mm": {
+    "in": {
+      "definition": "The international inch (in) equals exactly 25.4 millimeters. Even a small fraction of an inch can span several millimeters.",
+      "history": "Small differences between national inch standards once made it difficult to manufacture interchangeable parts. The 1959 agreement gave manufacturers a single conversion factor.",
+      "use": "Drill bits and sockets in US tool sets often carry fractional inch labels. A 1/4-inch bit measures 6.35 mm across, so a 6 mm bit cuts a smaller hole."
+    },
+    "mm": {
+      "definition": "A millimeter (mm) is one thousandth of a meter. Ten millimeters fit into one centimeter, and one millimeter is about 0.03937 inches.",
+      "history": "The name combines meter with milli-, a prefix drawn from the Latin mille, meaning a thousand. In metric measurements it indicates a thousandth of the base unit.",
+      "use": "Mechanical drawings often specify both the part size and its tolerance in millimeters. Compare the converted dimension with the full allowed range before choosing a replacement."
+    }
+  },
+  "/mm-to-inches": {
+    "mm": {
+      "definition": "A millimeter (mm) is a metric unit equal to 0.001 meters. One step between the smallest marks on a typical metric ruler measures 1 mm.",
+      "history": "The early metric system named smaller lengths by dividing the meter into tenths, hundredths and thousandths. The last of those divisions became the millimeter.",
+      "use": "Printers and designers use millimeters for paper dimensions, margins and trim allowances. An A4 sheet measures 210 mm across its short side."
+    },
+    "in": {
+      "definition": "An inch (in) contains exactly 25.4 mm. On a ruler with 16 equal spaces per inch, each space represents 1.5875 mm.",
+      "history": "In July 1959 the US National Bureau of Standards began reporting precision gauge block lengths using the international inch. This gave calibration labs a common inch standard.",
+      "use": "A page layout program may accept decimal inches even if your ruler shows fractions. Enter the decimal in the software and use the nearest fraction to check the printed page."
+    }
+  },
+  "/meters-to-feet": {
+    "m": {
+      "definition": "The meter (m) is the SI unit of length. It covers 100 centimeters, or about 3.28084 feet.",
+      "history": "In 1791, French scientists proposed a meter based on the distance from the equator to the North Pole along a meridian. They chose one ten-millionth of that distance.",
+      "use": "Floor plans often show room dimensions in meters. A decimal such as 3.6 m means 3 meters and 60 centimeters."
+    },
+    "ft": {
+      "definition": "A foot (ft) is a customary unit of length equal to 12 inches. Each international foot is exactly 0.3048 meters.",
+      "history": "The 1959 yard agreement fixed the length of the international foot at one third of a 0.9144-meter yard. Older US survey records may use a slightly longer foot.",
+      "use": "US floor plans often combine feet and inches. When a calculator gives 8.5 feet, the half foot accounts for 6 inches on a tape measure."
+    }
+  },
+  "/feet-to-meters": {
+    "ft": {
+      "definition": "One foot (ft or ′) measures exactly 30.48 centimeters. A three-foot length equals one yard.",
+      "history": "For decades the US retained a separate survey foot for some mapping work. Since January 2023, NIST has recommended the international foot for new work.",
+      "use": "Cable runs and lengths of trim are often quoted in feet. Include bends and any extra length needed at the ends before converting the total."
+    },
+    "m": {
+      "definition": "A meter (m) is the metric base unit for length. A three-foot cable falls just short of a meter, while a four-foot cable extends past it.",
+      "history": "In 1983, the international definition of the meter shifted to the distance light travels in a vacuum in 1/299,792,458 of a second.",
+      "use": "Cable suppliers often offer fixed lengths in meters. For a run of 10 feet, a 3 m cable comes up 4.8 cm short even before you allow for slack."
+    }
+  },
+  "/inches-to-feet": {
+    "in": {
+      "definition": "An inch (in) is one of the twelve equal divisions of a foot. A yardstick carries 36 of these divisions.",
+      "history": "The English name passed through the Old English word ynce from Latin uncia. That Latin term described one part of a whole divided into twelve.",
+      "use": "Appliance specifications often give the overall height in inches. Compare that height, including hinges or feet, with the space under a cabinet."
+    },
+    "ft": {
+      "definition": "The foot (ft) groups 12 inches into a single unit. A length of 30 inches therefore contains two whole feet and six inches.",
+      "history": "In 1893 the US began deriving its yard from the meter. The yard’s metric value changed slightly in 1959, but each foot still contained 12 inches.",
+      "use": "A tape measure may show both the total inches and a foot count. At the 60-inch mark, the foot count reaches 5 and the next inch starts a new foot."
+    }
+  },
+  "/feet-to-inches": {
+    "ft": {
+      "definition": "A foot (ft) is one third of a yard, or exactly 12 inches. The symbol ′ also stands for feet in measurements such as 5′ 7″.",
+      "history": "Before 1959, US standards defined the foot as exactly 1,200/3,937 of a meter. The international standard simplified the metric equivalent to 0.3048 m.",
+      "use": "Lumber suppliers often give board lengths in whole feet. Convert the stock length and your cut list to inches so you can include the width of each saw cut."
+    },
+    "in": {
+      "definition": "The inch (in or ″) is the smaller unit in a feet-and-inches measurement. It takes 12 inches to make one foot and 36 to make one yard.",
+      "history": "Britain once used a physical yard bar as its reference for the inch. The modern standard derives the inch from an exact metric length.",
+      "use": "A single total in inches makes it easier to mark a cut on a tape. For example, the 67-inch line and the 5 ft 7 in mark represent the same point."
+    }
+  },
+  "/mm-to-cm": {
+    "mm": {
+      "definition": "One millimeter (mm) measures a tenth of a centimeter. The symbol combines the prefix m for milli- with the unit symbol m for meter.",
+      "history": "The 1960 resolution that named the SI listed milli- as the prefix for a factor of 0.001. That is why a measurement in millimeters moves three decimal places to the left when you write it in meters.",
+      "use": "Paper specifications commonly give both sides in whole millimeters. Keep the short and long sides in the same order when entering the size in a printer dialog."
+    },
+    "cm": {
+      "definition": "The centimeter (cm) groups ten millimeters into a single unit. A measurement ending in 5 mm falls halfway between two whole centimeters.",
+      "history": "The metric prefixes centi- and milli- grew out of the same decimal system. Each step from hundredths to thousandths made the unit ten times smaller.",
+      "use": "Some document editors use centimeters for page sizes. A sheet 297 mm long fits a page length setting of 29.7 cm."
+    }
+  },
+  "/cm-to-mm": {
+    "cm": {
+      "definition": "One centimeter (cm) equals ten millimeters. A half centimeter covers five millimeter intervals on a ruler.",
+      "history": "The name centimeter reflects an early metric convention of using Latin roots for smaller units. Centi- identifies the hundredth part of a meter.",
+      "use": "Photo frames often list the print size in centimeters. Measure the visible opening separately if a mat or frame lip covers the edges."
+    },
+    "mm": {
+      "definition": "The millimeter (mm) divides a meter into 1,000 equal parts. It takes just one of those parts to add 0.1 cm to a measurement.",
+      "history": "The prefix milli- was in use before the SI received its name in 1960. The SI kept it as the symbol m before a unit, so mm means a thousandth of a meter.",
+      "use": "Millimeters are convenient for narrow borders and gaps. A 3 mm border around a photo adds 6 mm to the total width and another 6 mm to the height."
+    }
+  },
+  "/meters-to-cm": {
+    "m": {
+      "definition": "A meter (m) is the base measure of length in the SI. A meter stick spans 100 centimeters from its zero line to its final mark.",
+      "history": "In 1960 a wavelength of light from krypton-86 replaced the metal prototype as the reference for the meter. This let laboratories reproduce the unit with greater precision.",
+      "use": "Fabric, ribbon and cord often come in lengths marked in meters. Convert the full roll to centimeters before adding up shorter cuts and seam allowances."
+    },
+    "cm": {
+      "definition": "A centimeter (cm) represents 1/100 of a meter. A quarter meter contains 25 cm and half a meter contains 50 cm.",
+      "history": "The centimeter has followed the meter through several changes in its physical definition. The ratio of 100 centimeters to a meter has stayed the same.",
+      "use": "Sewing patterns use centimeters for individual pieces and hems. Mark each cut from the same zero point to keep small placement errors from accumulating."
+    }
+  },
+  "/cm-to-meters": {
+    "cm": {
+      "definition": "A centimeter (cm) measures 0.01 meters. The last two digits of a whole-centimeter measurement tell you how many centimeters remain after counting full meters.",
+      "history": "The centimeter gave the 19th-century CGS system its first initial. The modern SI takes the meter as its base for length and uses centi- to express a hundredth.",
+      "use": "Furniture listings often give the width, depth and height in centimeters. Use the width for a wall layout and the depth to work out how much walking space remains."
+    },
+    "m": {
+      "definition": "The meter (m) expresses length in units of 100 cm. In a value such as 1.45 m, the decimal part represents another 45 cm beyond the first meter.",
+      "history": "A bar of platinum and iridium served as the international standard for the meter from 1889 to 1960. Modern laboratories use light to establish the same unit of length.",
+      "use": "Room measurements in meters make it easy to compare several layouts on a floor plan. Subtract the furniture width from the wall length before dividing the remaining space between the two ends."
+    }
+  },
+  "/inches-to-kilometers": {
+    "in": {
+      "definition": "An inch (in) is a US customary and imperial measure of length equal to exactly 0.0254 meters. Expressed in kilometers, one inch is 0.0000254 km.",
+      "history": "In 1959, standards laboratories in six countries agreed to use the same yard. The inch, at one thirty-sixth of that yard, gained its exact metric value.",
+      "use": "You can measure a route on a paper map in inches. To find the distance on the ground, account for the map scale as well as the change of units."
+    },
+    "km": {
+      "definition": "A kilometer (km) is a metric distance of 1,000 meters, or about 0.621371 miles. One kilometer contains roughly 39,370.08 inches.",
+      "history": "The prefix kilo- comes from the Greek word for a thousand. The early metric system used this prefix to name long distances in multiples of the meter.",
+      "use": "Road signs, hiking maps and race courses often give distances in kilometers. At a map scale of 1 to 100,000, an inch on the page represents 2.54 km on the ground."
+    }
+  }
+}

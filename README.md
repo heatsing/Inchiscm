@@ -1,83 +1,18 @@
-# Inch is CM
+# Inch is CM V4
 
-A fast, static-first inch and centimeter conversion platform built with Next.js App Router.
+The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the 25 interactive entries and 605 pages use canonical AMP. The converters show results on the left from 851px. Small screens show inputs first. Article content remains in one column.
 
-## Local development
+## Build and release
 
-```bash
-npm install
-npm run dev
-```
+Use Node 24, Python 3.13 and npm. Run `npm ci` once. The build uses the Python environment when dependencies are available and otherwise installs requirements inside a local virtual environment.
 
-Open `http://localhost:3000`.
+- `npm run build:preview` creates a noindex preview. Open `review/Inchiscm-V4-Preview.html` offline or run `npm run preview` for Wrangler local development.
+- `npm run verify` generates production assets, validates routes and markup, and runs the tool and Worker tests. Run `npm run test:amp` to check AMP markup. The validator can use a local copy via AMP_VALIDATOR_JS.
+- Workers Builds watches main in heatsing/Inchiscm. It uses `npm run verify` and `npm run deploy`. The deploy command checks for preview directives before running Wrangler. Only out/ is served. The generated redirect map is bundled into the Worker.
+- Keep the inchiscm Worker, CRAWL_DB binding, existing custom domains and daily trigger. See cloudflare/CRAWL-MONITOR.md for inventory and monitoring. The last framework-based revision is [a696ea3](https://github.com/heatsing/Inchiscm/commit/a696ea380dcf3a37f812630a6a08277dd329694c). Older reports refer to that implementation.
 
-## Production checks
+## Routing
 
-```bash
-npm run verify
-```
+The 630 canonical pages include all 250 restored URLs. data/protected.json pins retained paths. The XML index links to 13 root-level sitemaps with 612 entries. The other 18 pages are reachable through contextual links. Only the root sitemap needs to be referenced by robots.txt. See review/url-map.csv after building for the 872 legacy URLs and review/measurement-map.csv for the 518 numeric pages. Local exports are excluded from Git.
 
-`verify` runs conversion tests, lint, the production build, SEO and rendered HTML checks, and performance checks.
-
-## SEO architecture
-
-- Core converter, chart, height, and screen routes are statically rendered.
-- Exact inch, decimal-inch, centimeter, and height pages are generated from shared conversion data.
-- `sitemap.xml` includes all indexable static routes.
-- Query-string converter states canonicalize to the core converter route.
-- Conversion factors, height output, fractional inches, and screen geometry have regression tests.
-- JSON-LD covers WebPage and BreadcrumbList on every indexable route, WebSite on the homepage, and WebApplication on tools. Free converters do not emit Offer. Thin numeric templates keep visible FAQs but omit FAQPage schema.
-
-Long-term operating guidance is defined in:
-
-- `SEO-OPERATING-RULES.md`
-- `CONTENT-GEO-RULES.md`
-- `CODEX-DAILY-WORKFLOW.md`
-- `ROADMAP.md`
-
-The global `metadataBase` assumes production is served from `https://inchiscm.com`.
-
-## Monetization status
-
-AdSense is intentionally paused until the site has stable organic traffic. The live site contains no real AdSense integration and renders no visible advertising placeholders. SEO quality, indexing, trust, and converter usability remain the current priorities.
-
-## Cloudflare Workers deployment
-
-The `inchiscm` Worker checks host and path redirects before serving the Next.js static export from `out`. It reads the generated path aliases in `cloudflare/.generated/redirects.json` and serves the exported 404 page for missing URLs. The Static Assets binding applies `public/_headers` and redirects exported HTML paths with a trailing slash using 307. Since requests pass through the Worker first, static requests count toward the Workers plan's request limits. Approved page ranges are governed by `seo-page-policy.json`. [Static Assets routing and billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
-
-Run `npm run verify` and then `npm run preview` to test the built site locally with Wrangler. For production, connect the GitHub repository in **Workers & Pages → Create application → GitHub**, or connect it under the existing Worker's build settings. Use these settings. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
-
-| Setting | Value |
-| --- | --- |
-| Worker name | `inchiscm` |
-| Root directory | Repository root |
-| GitHub repository | `heatsing/Inchiscm` |
-| Production branch | `main` |
-| Node.js | `NODE_VERSION=24` in build variables |
-| Build command | `npm run verify` |
-| Deploy command | `npm run deploy` |
-
-### Production cutover
-
-1. Before pushing the migration to the shared production branch, lock the current version in **Netlify → Deploys → Lock to stop auto publishing**. Record the published deployment and keep the Netlify site and both of its custom domains available during the transition. [Manage Netlify deploys](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/)
-2. Push the migration through GitHub and verify the deployed build at its `workers.dev` URL. Check the homepage, a published converter URL, legacy alias redirects, custom 404, static-cache and security headers, `robots.txt`, `sitemap.xml`, and converter interaction. The exported canonical and sitemap URLs should use `https://inchiscm.com`.
-3. Add `inchiscm.com` to Cloudflare with a full DNS setup. Export the current DNS zone and copy and verify its records in Cloudflare, including any mail and service records. Initially keep the website's apex and `www` records DNS-only and pointed at Netlify. The current delegation uses `dns23.hichina.com` and `dns24.hichina.com`. Replace those nameservers with the pair assigned by Cloudflare at the domain registrar, then wait for the Cloudflare zone to become **Active**. If DNSSEC is enabled, follow Cloudflare's DS record transition before changing nameservers. [Full DNS setup](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
-4. In **Workers & Pages → inchiscm → Settings → Domains & Routes → Add → Custom Domain**, bind `inchiscm.com` and `www.inchiscm.com`. Replace the old website DNS records for those two hostnames at cutover. In particular, remove the old `www` CNAME as you add its binding because Cloudflare cannot create a Custom Domain on a hostname with an existing CNAME. Cloudflare creates the DNS records and provisions the certificates for these bindings. Verify TLS and the checks below on both hostnames. [Workers Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
-5. Keep the locked Netlify deployment available until DNS has propagated and production checks pass. If the initial cutover fails, remove the two Worker Custom Domain bindings and restore the saved Netlify website records in Cloudflare DNS, including their original DNS-only behavior. If authoritative DNS itself must be rolled back, restore the former nameservers and corresponding DNSSEC state with the registrar. For later application-only regressions, roll back the Worker to a previous successful deployment. [Workers rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
-
-### Canonical host redirect
-
-The site Worker sends `www` and HTTP apex requests to `https://inchiscm.com` in one 301, preserving the path and query string. Let the Worker handle HTTP upgrades for these hostnames. HSTS can upgrade browser requests before they reach Cloudflare, so use `curl` to check the edge behavior.
-
-After cutover, verify these responses using the production host and confirm that the HTTPS apex preserves the intended security and cache headers.
-
-| Request | Expected response |
-| --- | --- |
-| `https://inchiscm.com/5-7-in-cm` | 200 with self-referencing canonical |
-| `https://inchiscm.com/5-7-in-cm/` | 307 to `/5-7-in-cm` |
-| `https://inchiscm.com/5-feet-7-inches-in-cm?ref=check` | 301 to `/5-7-in-cm?ref=check` |
-| `https://inchiscm.com/6%2C11-in-cm` | 301 to `/6-11-in-cm` |
-| `https://inchiscm.com/888888-inches-to-cm` | 404 with the custom error page |
-| `http://inchiscm.com/5-7-in-cm?ref=check` | 301 to `https://inchiscm.com/5-7-in-cm?ref=check` |
-| `http://www.inchiscm.com/5-7-in-cm?ref=check` | 301 to `https://inchiscm.com/5-7-in-cm?ref=check` |
-| `https://www.inchiscm.com/5-7-in-cm?ref=check` | 301 to `https://inchiscm.com/5-7-in-cm?ref=check` |
+Production uses the existing Google Analytics property, the original social assets and the site privacy and terms documents. Offline previews do not include analytics. Advertising remains disabled.

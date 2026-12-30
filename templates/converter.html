@@ -1,0 +1,25 @@
+<div class="convert" data-src="{{ u }}" data-dst="{{ v }}" data-n="{{ n }}">
+<div class="length-entry">
+<div class="fields">
+{% for k,unit,val in [('from',u,n),('to',v,res)] %}
+<div class="inputbox {{ k }}">
+<div class="unitrow"><label for="{{ k }}Val">{{ k|capitalize }}</label><div class="unit-select">
+<select id="{{ k }}Unit" aria-label="{{ k|capitalize }} unit">
+{% for id,name in names.items() %}<option value="{{ id }}"{% if id==unit %} selected{% endif %}>{{ name }} ({{ id }})</option>{% endfor %}
+</select>{{ icon('ChevronDown',16) }}</div></div>
+<input id="{{ k }}Val" type="text" inputmode="text" value="{{ val }}" aria-label="{{ k|capitalize }} value" autocomplete="off" maxlength="32" spellcheck="false">
+</div>
+{% if loop.first %}<button type="button" class="swap" aria-label="Swap units" title="Swap units">{{ icon('ArrowLeftRight',21) }}</button>{% endif %}
+{% endfor %}
+</div>
+<div class="presets"><span>Try</span>{% for val in (['1','2.54','10','16.94','40','170'] if live and u=='cm' else ['1/2','1','5','10','12','24']) %}<button type="button" data-value="{{ val }}"{% if val==n %} class="chosen"{% endif %}>{{ val }}</button>{% endfor %}<button class="reset" title="Reset values" type="button">{{ icon('RotateCcw',15) }} Reset</button></div>
+<button type="button" class="copy">{{ icon('Copy',17) }}<span>Copy result</span></button>
+</div>
+<div class="length-result">
+<div class="resultrow"><div><span class="minor">Result</span><output aria-live="polite" id="answer">{{ n }} {{ u }} {{ equal }} {{ res }} {{ v }}</output></div></div>
+<div class="measure-fig"><div class="chart-head"><span>Visual ruler</span><small>Scaled to fit</small></div><div id="ruler"></div></div>
+<div class="subresult" aria-live="off"><span id="secondary"></span><span id="fraction"></span></div>
+</div>
+{% if live %}{% include 'live-ruler.html' %}{% endif %}
+<noscript>Enter a custom value with JavaScript enabled, or use the <a href="/conversion-charts">conversion charts</a>.</noscript>
+</div>

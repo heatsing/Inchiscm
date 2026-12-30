@@ -1,0 +1,193 @@
+{
+  "/": {
+    "seo": "Inch & CM Tools for Length, Height and Size",
+    "description": "Convert a length in either direction, read the nearest fraction on a ruler, or work out a screen’s width, a person’s height and a box’s dimensions.",
+    "intro": "Enter a decimal, fraction or mixed number. Both fields update as you type.",
+    "heading": "How to read the two scales",
+    "formula": "1 inch = 2.54 centimeters = 25.4 millimeters",
+    "method": "The green line marks the same length on both scales. Enter a number on either side to move it. The ruler zooms to fit your entry, so you can compare markings even when the object is wider than your screen.",
+    "example_title": "Where does 2 3/4 inches land?",
+    "example": "Type 2 3/4 in the inches field. The line lands at 6.985 cm, just 0.15 mm short of 7 cm. If your tape only shows millimeters, the nearest mark is 70 mm.",
+    "question": "What if a label has several numbers?",
+    "answer": "A 5′ 7″ height combines two units into one length. An 8 × 10 print has two separate sides. Open “Try a measurement” under the table to find a tool for each label.",
+    "table_title": "Try a measurement",
+    "targets": [
+      "/height-converter#height=5ft7in",
+      "/screen-size-converter#screen=55,16:9",
+      "/inches-to-cm-dimensions#size=8x10-in",
+      "/inches-to-cm-dimensions#size=22x14x9-in",
+      "/fractions-to-decimal-inches#in=1%203/8"
+    ],
+    "related": [],
+    "table": {
+      "columns": [
+        "Label",
+        "Measurement",
+        "Try it"
+      ],
+      "rows": [
+        [
+          "5′ 7″",
+          "Height",
+          "170.18 cm"
+        ],
+        [
+          "55″ TV",
+          "16:9 panel",
+          "121.76 cm wide"
+        ],
+        [
+          "8 × 10 in",
+          "Print size",
+          "20.32 × 25.4 cm"
+        ],
+        [
+          "22 × 14 × 9 in",
+          "Bag dimensions",
+          "55.88 cm long"
+        ],
+        [
+          "1 3/8″",
+          "Ruler mark",
+          "1.375 in"
+        ]
+      ]
+    }
+  },
+  "/inches-to-cm": {
+    "seo": "Inches to CM Converter for Decimals & Fractions",
+    "description": "Convert inches to centimeters with the exact 2.54 factor. Type a fraction like 3/8 or 12 3/8, see the calculation and check whether a part will fit.",
+    "intro": "Enter inches as a decimal or a fraction, such as 12 3/8.",
+    "heading": "How to convert inches to centimeters",
+    "formula": "Centimeters = inches × 2.54",
+    "method": "Convert the fractional part to a decimal and add it to the whole inches. Multiply the full measurement by 2.54 before rounding.",
+    "example_title": "Will a 12 3/8-inch tray fit a 31.4 cm opening?",
+    "example": "The fraction 3/8 adds 0.375 inch. That makes the tray 12.375 × 2.54 = 31.4325 cm wide. It is 0.325 mm too wide, even though both widths read 31.4 cm when rounded to one decimal place.",
+    "question": "How do I enter a measurement in feet and inches?",
+    "answer": "Multiply the feet by 12 and add the inches first. A 2 ft 3 in shelf measures 27 inches, which converts to 68.58 cm.",
+    "values": [
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1.25
+    ],
+    "table_title": "Fractional inches to centimeters",
+    "related": [
+      "/cm-to-inches",
+      "/inches-to-cm-dimensions",
+      "/how-to-convert-inches-to-cm",
+      "/why-is-one-inch-2-54-cm",
+      "/fraction-inch-to-cm-chart"
+    ],
+    "source": [
+      "https://www.nist.gov/pml/owm/si-units-length",
+      "NIST · Definition of the international inch"
+    ]
+  },
+  "/cm-to-inches": {
+    "seo": "CM to Inches Converter with Ruler Fractions",
+    "description": "Find decimal inches and the nearest 1/16-inch mark for a length in centimeters. Check a 40 cm measurement against a tape and see how far the mark is off.",
+    "intro": "Enter centimeters to see decimal inches and the nearest sixteenth on a tape.",
+    "heading": "How many inches are in a centimeter?",
+    "formula": "Inches = centimeters ÷ 2.54",
+    "method": "One centimeter equals 10 millimeters, or about 0.3937 inch. Dividing by 2.54 keeps the exact conversion factor. The decimal result and the nearest ruler mark can differ slightly.",
+    "example_title": "Marking 40 cm on an inch tape",
+    "example": "Divide 40 by 2.54 to get about 15.748 inches. Multiply the part after 15 by 16 to get about 11.97 divisions. Count 12 marks past 15 on a sixteenths scale to reach 15 3/4 inches.",
+    "question": "Is the closest mark an exact match?",
+    "answer": "That 15 3/4-inch mark is at 40.005 cm, only 0.05 mm beyond the target. For a repeated cut, mark the total length first so that small rounding differences do not add up.",
+    "values": [
+      10,
+      13,
+      18,
+      20,
+      25,
+      30,
+      40,
+      50
+    ],
+    "table_title": "Metric print widths on an inch tape",
+    "related": [
+      "/inches-to-cm",
+      "/how-to-convert-cm-to-inches",
+      "/how-to-read-a-tape-measure",
+      "/cm-to-inches-dimensions",
+      "/how-to-round-measurements"
+    ],
+    "source": [
+      "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "NIST · Length conversion factors"
+    ]
+  },
+  "/length-converter": {
+    "seo": "Length Converter for Metric and US Units",
+    "description": "Convert between eight length units, from millimeters to miles. Compare exact factors for yards, feet and metric distances and check a calculation by hand.",
+    "intro": "Select two units and enter a length in either field.",
+    "heading": "Converting between any two length units",
+    "formula": "Result = input × source factor ÷ target factor",
+    "method": "Each factor in the table gives the length of one unit in millimeters. Multiplying by the first factor puts the measurement on a common scale. Dividing by the second tells you how many target units fit.",
+    "example_title": "How much fabric is 2 1/2 yards in meters?",
+    "example": "A yard is 914.4 mm. For 2.5 yards, multiply 2.5 by 914.4 to get 2,286 mm, then divide by 1,000. The fabric measures 2.286 m. A 2.3 m cut would give you 14 mm to spare.",
+    "question": "Why does the number change so much?",
+    "answer": "It takes more short units to cover the same distance. A 1 km path measures 1,000 m or 1,000,000 mm. If the number shrinks when you switch to a shorter target unit, check the order of the selectors.",
+    "table_title": "Length units in millimeters",
+    "related": [
+      "/length-conversion-chart",
+      "/common-length-conversion-formulas",
+      "/metric-vs-imperial-length",
+      "/inches-to-cm",
+      "/feet-to-meters",
+      "/mm-to-inches"
+    ],
+    "source": [
+      "https://www.nist.gov/pml/owm/si-units-length",
+      "NIST · Units of length"
+    ]
+  },
+  "/game": {
+    "seo": "Inch and Centimeter Conversion Quiz",
+    "description": "Practice ruler marks, mixed fractions and photo sizes in a 10-question measurement quiz. Pick a level, see each calculation and review missed answers.",
+    "intro": "Choose a level and try ten quick measurement questions.",
+    "heading": "How the measurement quiz works",
+    "formula": "10 correct answers × 100 points = 1,000 points",
+    "method": "Pick one answer to see the calculation. The timer records how long you take, but your score depends only on correct answers. After the last question, open the review to revisit any mistakes.",
+    "example_title": "Practice round with a 6-inch photo",
+    "example": "Start with a quick estimate. Six times 2.5 gives 15 cm. Add the remaining 6 × 0.04 cm to reach 15.24 cm. This is a useful way to spot an answer that is off by a factor of ten.",
+    "question": "How can I practice ruler questions?",
+    "answer": "Look at one whole inch and count the gaps between its ends. If there are 16 gaps, the tenth mark is 10/16 inch. Divide both numbers by two to get 5/8 inch.",
+    "table_title": "Choose a practice level",
+    "related": [
+      "/how-to-read-a-ruler",
+      "/inches-to-cm",
+      "/fractions-to-decimal-inches",
+      "/height-chart"
+    ],
+    "table": {
+      "columns": [
+        "Level",
+        "Practice",
+        "Try this"
+      ],
+      "rows": [
+        [
+          "Easy",
+          "Whole numbers",
+          "8 in to cm"
+        ],
+        [
+          "Medium",
+          "Fractions",
+          "3/4 in to cm"
+        ],
+        [
+          "Hard",
+          "Two sides",
+          "4 × 6 in to cm"
+        ]
+      ]
+    }
+  }
+}

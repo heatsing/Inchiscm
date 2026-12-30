@@ -7,32 +7,43 @@ function aliasKey(pathname) {
   return pathname.replace(/\/+$/, "").replace(/%[0-9a-f]{2}/gi, (escape) => escape.toUpperCase());
 }
 
-const redirectsByPath = new Map(redirects.map((rule) => [
-  aliasKey(new URL(rule.from, canonicalOrigin).pathname),
-  rule,
-]));
+// Encoded punctuation and Unicode aliases can normalize to one browser URL.
+// Reject conflicting targets instead of silently dropping an older rule.
+const redirectsByPath = new Map();
+for (const { from, to, status } of redirects) {
+  const key = aliasKey(new URL(from, canonicalOrigin).pathname);
+  const existing = redirectsByPath.get(key);
+  if (!/^\/(?!\/)/.test(to) || ![301, 302].includes(status) || existing && (existing.to !== to || existing.status !== status)) {
+    throw new Error(`Invalid or conflicting redirect: ${from}`);
+  }
+  redirectsByPath.set(key, { to, status });
+}
 
 async function serve(request, env) {
   const url = new URL(request.url);
-  if (url.hostname === "www.inchiscm.com" || (url.hostname === "inchiscm.com" && url.protocol === "http:")) {
+  const canonicalize = url.hostname === "www.inchiscm.com" ||
+    (url.hostname === "inchiscm.com" && url.protocol === "http:");
+  const destination = redirectsByPath.get(aliasKey(url.pathname));
+  if (destination || canonicalize) {
     const target = new URL(canonicalOrigin);
-    target.pathname = url.pathname;
+    if (destination) {
+      const route = new URL(destination.to, canonicalOrigin);
+      target.pathname = route.pathname;
+      target.hash = route.hash;
+    } else {
+      target.pathname = url.pathname;
+    }
     target.search = url.search;
-    return Response.redirect(target, 301);
-  }
-
-  const rule = redirectsByPath.get(aliasKey(url.pathname));
-  if (rule) {
-    const target = new URL(rule.to, url);
-    target.search = url.search;
-    return new Response(null, {
-      status: rule.status,
-      headers: { Location: `${target.pathname}${target.search}${target.hash}` },
-    });
+    const location = canonicalize ? target.href : target.pathname + target.search + target.hash;
+    return new Response(null, { status: destination?.status ?? 301, headers: { Location: location } });
   }
 
   const asset = await env.ASSETS.fetch(request);
-  if (asset.status !== 404 || (request.method !== "GET" && request.method !== "HEAD")) return asset;
+  if (request.method !== "GET" && request.method !== "HEAD") return asset;
+  if (url.pathname === "/404" && asset.ok) {
+    return new Response(asset.body, { status: 404, headers: asset.headers });
+  }
+  if (asset.status !== 404) return asset;
 
   // Fetch the exported error page directly so missing URLs keep their original path.
   const errorPage = await env.ASSETS.fetch(new Request(new URL("/404", url), { method: request.method }));
@@ -56,7 +67,7 @@ const worker = {
     }
   },
   async scheduled(_event, env) {
-    await refresh(env);
+    if (env.CRAWL_DB) await refresh(env);
   },
 };
 

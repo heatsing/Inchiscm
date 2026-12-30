@@ -1,0 +1,142 @@
+{
+  "/height-converter": [
+    {
+      "name": "Feet and inches",
+      "definition": "A height of 5′ 8″ means five whole feet plus eight inches. Each foot contains 12 inches.",
+      "history": "In 1959, the U.S. adopted an international standard that set the foot at exactly 0.3048 meter. That makes each inch exactly 2.54 centimeters.",
+      "use": "On a U.S. height form with two boxes, put the number before the single mark in the feet box and the number before the double mark in the inches box."
+    },
+    {
+      "name": "Centimeter",
+      "definition": "A centimeter (cm) spans ten millimeters on a metric tape. A height of 172.5 cm includes five millimeters beyond the 172 cm mark.",
+      "history": "The prefix centi- means one hundredth. The centimeter takes its name from the hundred equal parts of a meter.",
+      "use": "If your height is printed as 1.72 m, enter 172 in a field labeled cm. Both measurements describe the same height."
+    }
+  ],
+  "/cm-to-feet-and-inches": [
+    {
+      "name": "Height in centimeters",
+      "definition": "A height in centimeters gives the distance from the floor to the top of the head as a single number. Every 100 cm makes one meter.",
+      "history": "When the International System of Units adopted the meter as its base unit of length in 1960, it included centi- among its original prefixes.",
+      "use": "Keep any decimal on a height record until you reach the last step. A few millimeters can change which whole inch is closer."
+    },
+    {
+      "name": "Whole feet and remaining inches",
+      "definition": "The feet count tells you how many full 12-inch lengths fit into your height. The inches give the distance left over.",
+      "history": "The scale comes from the yard. Dividing its 36 inches into three equal feet gives the 12-inch groups used in height notation.",
+      "use": "A height of 152.4 cm fills exactly five feet. Enter 5 in the first field and 0 in the second if both fields are required."
+    }
+  ],
+  "/feet-to-cm": [
+    {
+      "name": "Decimal feet",
+      "definition": "Decimal feet express a length in feet alone. In 6.25 ft, the last quarter of a foot adds three inches.",
+      "history": "The decimal places divide a foot into tenths and hundredths. On the international foot scale adopted in 1959, each hundredth measures exactly 3.048 mm.",
+      "use": "When a drawing gives a single value such as 8.75 ft, keep all the digits together when entering the measurement."
+    },
+    {
+      "name": "Centimeter",
+      "definition": "One centimeter is 0.01 meter. A foot covers 30 full centimeters and another 4.8 millimeters.",
+      "history": "The symbol cm joins the prefix c for one hundredth to the meter symbol m. This decimal scale lets you convert meters to centimeters by moving the decimal point two places.",
+      "use": "When comparing furniture with an opening, use the same unit for both widths. Subtract the furniture width from the opening width to find the total clearance."
+    }
+  ],
+  "/inches-to-cm-dimensions": [
+    {
+      "name": "Dimensions in inches",
+      "definition": "In a size such as 4 × 6 in, each number measures a separate edge. A third number gives the depth or height of a box.",
+      "history": "The inch is one of 36 equal parts of the international yard. The yard standard adopted in 1959 fixes the length of each part at 25.4 mm.",
+      "use": "For a photo print, record the paper edges in the order shown on the frame diagram. Keep the image dimensions separate if the print has a white border."
+    },
+    {
+      "name": "Dimensions in centimeters",
+      "definition": "Metric dimensions give each edge in centimeters. A 10 × 15 cm photo has a 100 mm edge and a 150 mm edge.",
+      "history": "Centimeters and millimeters divide the same meter into 100 and 1,000 parts. That is why a single millimeter changes a centimeter reading by 0.1.",
+      "use": "A 4 × 6 inch print measures 10.16 × 15.24 cm. The extra 1.6 mm of width and 2.4 mm of length can matter in a snug frame."
+    }
+  ],
+  "/cm-to-inches-dimensions": [
+    {
+      "name": "Metric box dimensions",
+      "definition": "A three-part measurement in cm gives the lengths of three edges that meet at one corner of a rectangular box.",
+      "history": "The unit for volume comes from multiplying three lengths. A cube measuring 10 cm on each edge encloses 1,000 cubic centimeters, or one liter.",
+      "use": "Measure between the inside walls to estimate capacity. For shelf fit, measure across the widest outside points, including any overhanging rim."
+    },
+    {
+      "name": "Dimensions in inches",
+      "definition": "Each inch on a tape spans exactly 2.54 cm. A measurement such as 7.5 in lies halfway between the 7-inch and 8-inch marks.",
+      "history": "The factor 2.54 comes from dividing the international yard’s 91.44 centimeters by its 36 inches.",
+      "use": "Compare each converted side with the matching opening. A box can be narrow enough for a shelf yet too deep for the door to close."
+    }
+  ],
+  "/screen-size-converter": [
+    {
+      "name": "Screen diagonal",
+      "definition": "The diagonal runs from one corner of the visible screen to the opposite corner. A 27-inch display measures 27 inches along this line.",
+      "history": "The diagonal measurement comes from the geometry of a rectangle. A line between opposite corners forms the longest side of a right triangle.",
+      "use": "Measure across the picture with the bezel outside your measurement. Use the monitor’s overall width and stand dimensions when checking desk space."
+    },
+    {
+      "name": "Aspect ratio",
+      "definition": "An aspect ratio gives the width of a picture relative to its height. A 16∶9 display is 16 units wide for every 9 units of height.",
+      "history": "The two numbers come from reducing the width and height by the same factor. A screen 48 cm wide and 27 cm high gives 16∶9 after division by three.",
+      "use": "At the same diagonal, a 16∶10 panel gives you more height than a 16∶9 panel. Compare the vertical measurements if you read full pages on screen."
+    }
+  ],
+  "/ppi-calculator": [
+    {
+      "name": "Pixel",
+      "definition": "A pixel is one point in the display’s image grid. A native resolution of 1,920 × 1,080 gives 1,920 columns and 1,080 rows.",
+      "history": "Pixel is short for picture element. Image processing researchers at the Jet Propulsion Laboratory helped spread the term in the 1960s.",
+      "use": "Use the panel’s native pixel counts from its specifications. A lower resolution selected in a game may describe only the image sent to the panel."
+    },
+    {
+      "name": "Pixels per inch",
+      "definition": "Pixels per inch (PPI) measures how many screen pixels fit along one inch of a row or column.",
+      "history": "The unit comes from dividing a pixel count by a physical length. With square pixels, measuring both distances along the diagonal gives the same density as measuring across the width.",
+      "use": "Compare a 24-inch and a 32-inch display with equal resolution. The smaller panel packs the same pixels into less space, so a one-pixel line is physically thinner."
+    }
+  ],
+  "/screen-aspect-ratio-calculator": [
+    {
+      "name": "Pixel dimensions",
+      "definition": "The first number in a resolution gives the width in pixels and the second gives the height. A portrait photo might measure 1,200 × 1,800 pixels.",
+      "history": "This way of describing an image comes from its rectangular grid. Count the pixels in one row to get the width, then count the rows to get the height.",
+      "use": "Use the image’s current orientation. Turning a 1,200 × 1,800 photo sideways swaps the dimensions to 1,800 × 1,200."
+    },
+    {
+      "name": "Display aspect ratio",
+      "definition": "The display aspect ratio describes the shape of the visible picture. For square pixels, the ratio of pixel width to pixel height gives that shape directly.",
+      "history": "The familiar 16∶9 label is a reduced fraction. Both 1,280 × 720 and 3,840 × 2,160 reduce to those same two numbers.",
+      "use": "Match an image’s ratio to its destination before cropping. For older video with rectangular pixels, check the video’s display aspect ratio as well."
+    }
+  ],
+  "/decimal-inches-to-fractions": [
+    {
+      "name": "Decimal inches",
+      "definition": "A decimal inch measurement uses digits after the point to show parts of an inch. For example, 0.125 in means 125 thousandths of an inch.",
+      "history": "Decimal notation uses powers of ten. Each place to the right represents a step ten times smaller than the place before it.",
+      "use": "Keep the original digits from a drawing or caliper until you choose a ruler. Early rounding can put your pencil mark on the wrong side of a division."
+    },
+    {
+      "name": "Fractional ruler marks",
+      "definition": "The smallest interval on a fractional ruler tells you the distance between adjacent marks. On a sixteenth-inch scale, that distance is 1/16 in.",
+      "history": "Halving each interval in turn gives halves, quarters, eighths and sixteenths. The longer ticks often show where several divisions coincide.",
+      "use": "Choose the finest division you can read on your ruler. A 3/8-inch result lands on the sixth small interval of a sixteenths scale."
+    }
+  ],
+  "/fractions-to-decimal-inches": [
+    {
+      "name": "Whole and fractional inches",
+      "definition": "A mixed number combines whole inches with a fraction of the next inch. The reading 1 3/8 in sits three eighth-inch intervals past the 1-inch mark.",
+      "history": "In a fraction such as 3/8, the bottom number tells you how many equal parts make an inch. The top number counts the parts you measured.",
+      "use": "Count spaces from the last whole inch. On a tape marked in sixteenths, the fifth space after 2 inches ends at 2 5/16 in."
+    },
+    {
+      "name": "Decimal equivalent",
+      "definition": "The decimal equivalent expresses the same distance as one number in inches. A quarter inch and 0.25 in land on the same tick.",
+      "history": "Each time you halve a ruler interval, its decimal value halves too. Half of 0.25 in is 0.125 in, which is how an eighth of an inch gets its decimal value.",
+      "use": "If a design program accepts decimal inches, enter 1.4375 for 1 7/16 in. Keep all four decimal places to preserve the exact spacing."
+    }
+  ]
+}

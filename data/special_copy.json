@@ -1,0 +1,490 @@
+{
+  "/height-converter": {
+    "seo": "Height Converter for Feet, Inches and CM",
+    "description": "Convert your height from feet and inches to centimeters or back. Include half inches, check the total in inches and see the result in meters.",
+    "intro": "Enter your height in feet and inches or switch to centimeters to convert it back.",
+    "heading": "How to convert feet and inches to cm",
+    "formula": "Height in cm = (feet × 12 + inches) × 2.54",
+    "method": "Enter the whole feet first. If the tape ends halfway between two inch marks, include the half inch in the second box as a decimal or mixed number.",
+    "example_title": "Recording a height of 5 feet 6½ inches",
+    "example": "Enter 5 in Feet and 6 1/2 in Inches. Five feet gives you 60 inches, and the extra 6½ brings the total to 66.5 inches. Multiply 66.5 by 2.54 to get 168.91 cm.",
+    "question": "What if my form only has space for whole centimeters?",
+    "answer": "If the form asks for the nearest centimeter, round the final result to 169 cm. Rounding your height to a whole inch first can change the answer by more than a centimeter.",
+    "related": [
+      "/height-chart",
+      "/height-conversion-guide",
+      "/cm-to-feet-and-inches"
+    ],
+    "table": {
+      "columns": [
+        "Height",
+        "Total inches",
+        "Centimeters"
+      ],
+      "rows": [
+        [
+          "5 ft 6 in",
+          "66",
+          "167.64"
+        ],
+        [
+          "5 ft 6½ in",
+          "66.5",
+          "168.91"
+        ],
+        [
+          "5 ft 7 in",
+          "67",
+          "170.18"
+        ],
+        [
+          "5 ft 7½ in",
+          "67.5",
+          "171.45"
+        ],
+        [
+          "5 ft 8 in",
+          "68",
+          "172.72"
+        ]
+      ]
+    },
+    "table_title": "Half-inch steps in body height",
+    "more": [
+      "/5-3-in-cm",
+      "/5-7-in-cm",
+      "/5-8-in-cm",
+      "/6-feet-in-cm"
+    ]
+  },
+  "/cm-to-feet-and-inches": {
+    "seo": "CM to Feet and Inches Converter for Height",
+    "description": "Split a height in centimeters into whole feet and remaining inches. See how to round the inches and when to carry an extra foot.",
+    "intro": "Type a height in centimeters to see the whole feet and the inches left over.",
+    "heading": "Split a metric height into two fields",
+    "formula": "Total inches = cm ÷ 2.54. Each group of 12 inches makes 1 foot.",
+    "method": "Take out as many whole feet as you can, then put the remaining inches in the second field. Round only if the form requires it.",
+    "example_title": "Entering 175 cm on a registration form",
+    "example": "175 ÷ 2.54 gives about 68.89764 inches. Five feet account for 60 inches, leaving about 8.89764 inches. If the form accepts only whole inches, enter 5 feet and 9 inches.",
+    "question": "What if the remaining inches round up to 12?",
+    "answer": "Add one to the feet and enter zero inches. For example, 182 cm is about 5 ft 11.65 in, which rounds to 6 ft 0 in.",
+    "related": [
+      "/cm-to-feet-and-inches-chart",
+      "/height-converter",
+      "/how-to-convert-cm-to-feet-and-inches"
+    ],
+    "table": {
+      "columns": [
+        "Height",
+        "Feet and inches (approx.)",
+        "Nearest inch"
+      ],
+      "rows": [
+        [
+          "150 cm",
+          "4 ft 11.06 in",
+          "4 ft 11 in"
+        ],
+        [
+          "160 cm",
+          "5 ft 2.99 in",
+          "5 ft 3 in"
+        ],
+        [
+          "170 cm",
+          "5 ft 6.93 in",
+          "5 ft 7 in"
+        ],
+        [
+          "175 cm",
+          "5 ft 8.90 in",
+          "5 ft 9 in"
+        ],
+        [
+          "180 cm",
+          "5 ft 10.87 in",
+          "5 ft 11 in"
+        ],
+        [
+          "182 cm",
+          "5 ft 11.65 in",
+          "6 ft 0 in"
+        ]
+      ]
+    },
+    "table_title": "Heights rounded for forms"
+  },
+  "/feet-to-cm": {
+    "seo": "Feet to CM Converter for Decimal and Whole Feet",
+    "description": "Convert feet to centimeters with 30.48 cm per foot. Check decimal measurements such as 5.7 ft against feet-and-inches notation.",
+    "intro": "Enter decimal feet and leave the inches field at zero, or fill in both parts.",
+    "heading": "Read the decimal on a floor plan",
+    "formula": "Length in cm = decimal feet × 30.48",
+    "method": "If a plan shows one decimal measurement in feet, put the full number in Feet and set Inches to zero. A tenth of a foot is 1.2 inches.",
+    "example_title": "A shelving bay marked 5.7 ft",
+    "example": "The 0.7 ft portion equals 0.7 × 12 = 8.4 inches. Multiply the full 5.7 ft by 30.48 to get 173.736 cm. A shelf marked 5 ft 7 in measures 170.18 cm, a difference of 3.556 cm.",
+    "question": "How do I enter a measurement written as 6′ 3″?",
+    "answer": "The single mark means feet and the double mark means inches. Enter 6 and 3 separately, or enter 6.25 feet with zero extra inches.",
+    "related": [
+      "/feet-to-inches",
+      "/feet-to-meters",
+      "/height-converter"
+    ],
+    "table": {
+      "columns": [
+        "Decimal feet",
+        "Feet and inches",
+        "Centimeters"
+      ],
+      "rows": [
+        [
+          "5.25 ft",
+          "5 ft 3 in",
+          "160.02"
+        ],
+        [
+          "5.5 ft",
+          "5 ft 6 in",
+          "167.64"
+        ],
+        [
+          "5.7 ft",
+          "5 ft 8.4 in",
+          "173.736"
+        ],
+        [
+          "5.75 ft",
+          "5 ft 9 in",
+          "175.26"
+        ],
+        [
+          "6.25 ft",
+          "6 ft 3 in",
+          "190.5"
+        ]
+      ]
+    },
+    "table_title": "Reading decimal feet",
+    "source": [
+      "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "NIST · Length conversion factors"
+    ]
+  },
+  "/inches-to-cm-dimensions": {
+    "seo": "Inches to CM for 2D and 3D Dimensions",
+    "description": "Convert a print, frame or box from inches to centimeters. Paste two or three sides at once and check the area or rectangular volume.",
+    "intro": "Paste a size in inches to convert each side to centimeters in the same order.",
+    "heading": "Match each side to the product drawing",
+    "formula": "Centimeters per side = inches × 2.54",
+    "method": "Choose 2D for a flat item or 3D for a box. When you paste the full measurement, the calculator counts the sides and selects the matching mode.",
+    "example_title": "Fitting an 8 × 10 inch print into a metric frame",
+    "example": "The short side measures 8 × 2.54 = 20.32 cm and the long side measures 10 × 2.54 = 25.4 cm. A 20 × 25 cm insert space falls short by 3.2 mm on one side and 4 mm on the other. Check the space behind the frame lip before trimming the print.",
+    "question": "Why is the visible opening smaller than the listed frame size?",
+    "answer": "A frame lip or mat can overlap the edges of the print to hold it in place. Compare the paper with the insert space, then compare the image itself with the visible opening.",
+    "related": [
+      "/frame-opening-vs-photo-size",
+      "/dimensions/8x10-inches-to-cm",
+      "/cm-to-inches-dimensions"
+    ],
+    "table_title": "Prints, frames and luggage",
+    "more": [
+      "/4x6-photo-size-in-cm",
+      "/11x14-frame-size-in-cm",
+      "/24x36-poster-size-in-cm",
+      "/18x14x12-box-size-in-cm",
+      "/21x14x9-luggage-size-in-cm"
+    ],
+    "extra_heading": "When to use area",
+    "extra_text": "Use the two side lengths to select a frame. Multiply the sides only when you need the amount of material. The same 8 × 10 print covers 516.128 cm²."
+  },
+  "/cm-to-inches-dimensions": {
+    "seo": "CM to Inches for Box and Print Dimensions",
+    "description": "Convert width and height or all three sides from centimeters to inches. Check a box against a shelf opening and compare its volume in liters.",
+    "intro": "Enter two or three metric measurements to see the matching dimensions in inches.",
+    "heading": "Check a storage box against a shelf opening",
+    "formula": "Inches per side = cm ÷ 2.54",
+    "method": "Match each outside dimension, including the lid and handles, to the space along the same direction. Multiply the three sides in centimeters and divide by 1,000 for the volume in liters.",
+    "example_title": "Will a 40 × 30 × 25 cm box fit under a 10-inch shelf?",
+    "example": "Dividing each side by 2.54 gives about 15.75 × 11.81 × 9.84 inches. The 10-inch opening measures 25.4 cm, so the 25 cm side leaves just 4 mm of clearance. A raised lid could use up that gap.",
+    "question": "Can I use the volume in liters as the storage capacity?",
+    "answer": "Only if you measured a rectangular interior. The outside dimensions in this example enclose 30 liters, but thick walls and rounded corners leave less room inside.",
+    "related": [
+      "/box-interior-vs-exterior-dimensions",
+      "/length-width-height-order",
+      "/inches-to-cm-dimensions"
+    ],
+    "table_title": "Metric sizes in inches",
+    "extra_heading": "Check the order on the label",
+    "extra_text": "A shelf listing may give width, depth and height. A box supplier may start with the longest side. Write down which side is upright before you compare the numbers."
+  },
+  "/screen-size-converter": {
+    "seo": "Screen Size Calculator for Width and Height",
+    "description": "Find screen width and height from the diagonal and aspect ratio. Compare two displays by area or work backward from measured sides.",
+    "intro": "Choose a diagonal and aspect ratio to see the actual width and height of the picture.",
+    "heading": "Finding the width of a 16:9 screen",
+    "formula": "Width in cm = diagonal in inches × 2.54 × 16 ÷ √337",
+    "method": "The diagonal, width and height form a right triangle. For a 16:9 panel, 16² + 9² = 337. To find the height, replace 16 in the numerator with 9.",
+    "example_title": "Moving from a 27-inch to a 32-inch monitor",
+    "example": "At 16:9, the visible width grows from about 59.77 cm to 70.84 cm. That takes roughly 11.07 cm more desk width before allowing for the frame. The picture area grows by (32 ÷ 27)² − 1, or about 40.47%.",
+    "question": "Can I find the diagonal if I lost the model number?",
+    "answer": "Choose Diagonal and enter the width and height of the lit area in the same unit. A panel 40 cm wide and 30 cm high measures 50 cm from corner to corner, or about 19.69 inches.",
+    "related": [
+      "/monitor-size-comparison-chart",
+      "/how-to-measure-screen-size",
+      "/screen-aspect-ratio-calculator"
+    ],
+    "table": {
+      "columns": [
+        "16:9 diagonal",
+        "Width (approx.)",
+        "Height (approx.)"
+      ],
+      "rows": [
+        [
+          "24 in",
+          "53.13 cm",
+          "29.89 cm"
+        ],
+        [
+          "27 in",
+          "59.77 cm",
+          "33.62 cm"
+        ],
+        [
+          "32 in",
+          "70.84 cm",
+          "39.85 cm"
+        ],
+        [
+          "55 in",
+          "121.76 cm",
+          "68.49 cm"
+        ],
+        [
+          "65 in",
+          "143.90 cm",
+          "80.94 cm"
+        ]
+      ]
+    },
+    "table_title": "Visible size of a 16:9 screen",
+    "more": [
+      "/55-inch-tv-dimensions",
+      "/27-inch-monitor-dimensions",
+      "/32-inch-monitor-dimensions",
+      "/65-inch-tv-dimensions"
+    ]
+  },
+  "/ppi-calculator": {
+    "seo": "PPI Calculator for Pixel Density and Pitch",
+    "description": "Enter the resolution and display diagonal to calculate pixels per inch and pixel pitch in millimeters. Compare monitors at the same resolution.",
+    "intro": "Use your screen’s native pixel dimensions and diagonal in inches to find its pixel density.",
+    "heading": "Work out how closely the pixels are spaced",
+    "formula": "PPI = √(pixel width² + pixel height²) ÷ diagonal in inches",
+    "method": "Read the native resolution from the display specifications. For a panel with square pixels, divide 25.4 by the PPI to find the distance in millimeters between neighboring pixel centers.",
+    "example_title": "A 27-inch monitor with 2560 × 1440 pixels",
+    "example": "The pixel diagonal is √(2560² + 1440²), about 2,937.21 pixels. Dividing by 27 gives 108.79 PPI. The pixel centers are about 0.2335 mm apart.",
+    "question": "Does changing the text scale to 125% change the PPI?",
+    "answer": "No. Scaling makes the interface use more pixels for the same text. The panel still has the same number of physical pixels across the same width.",
+    "related": [
+      "/27-inch-monitor-dimensions",
+      "/screen-resolution-aspect-ratio-chart",
+      "/screen-size-converter"
+    ],
+    "table": {
+      "columns": [
+        "Diagonal",
+        "Native pixels",
+        "Approx. PPI"
+      ],
+      "rows": [
+        [
+          "24 in",
+          "1920 × 1080",
+          "91.79"
+        ],
+        [
+          "27 in",
+          "1920 × 1080",
+          "81.59"
+        ],
+        [
+          "27 in",
+          "2560 × 1440",
+          "108.79"
+        ],
+        [
+          "27 in",
+          "3840 × 2160",
+          "163.18"
+        ],
+        [
+          "32 in",
+          "3840 × 2160",
+          "137.68"
+        ]
+      ]
+    },
+    "table_title": "Pixel density by monitor size"
+  },
+  "/screen-aspect-ratio-calculator": {
+    "seo": "Aspect Ratio Calculator for Screen Resolution",
+    "description": "Reduce a pixel width and height to an exact aspect ratio. Check whether a photo or video matches your screen before cropping it.",
+    "intro": "Enter the horizontal and vertical pixel counts to reduce a resolution to its simplest ratio.",
+    "heading": "Check whether an image will fill the display",
+    "formula": "Ratio = (width ÷ greatest common divisor) ∶ (height ÷ greatest common divisor)",
+    "method": "Use the largest whole number that divides both counts evenly. Compare the reduced ratios of the image and screen, keeping width first in both cases.",
+    "example_title": "Showing a 3:2 photograph on a 1920 × 1080 screen",
+    "example": "Divide 1920 and 1080 by 120 to get 16:9. A 3:2 photo scaled to 1080 pixels high is 1620 pixels wide. Centering the full photo leaves 150 pixels on each side.",
+    "question": "Why does my 3440 × 1440 monitor show 43:18?",
+    "answer": "Both numbers divide evenly by 80, giving exactly 43:18. A listing may call it 21:9 as a general shape category. Use the native pixel dimensions when creating a wallpaper.",
+    "related": [
+      "/screen-resolution-aspect-ratio-chart",
+      "/screen-size-converter",
+      "/ppi-calculator"
+    ],
+    "table": {
+      "columns": [
+        "Pixel dimensions",
+        "Exact ratio"
+      ],
+      "rows": [
+        [
+          "1080 × 1920",
+          "9:16"
+        ],
+        [
+          "1920 × 1080",
+          "16:9"
+        ],
+        [
+          "1920 × 1200",
+          "8:5"
+        ],
+        [
+          "2160 × 1440",
+          "3:2"
+        ],
+        [
+          "3440 × 1440",
+          "43:18"
+        ]
+      ]
+    },
+    "table_title": "Screen shapes by resolution"
+  },
+  "/decimal-inches-to-fractions": {
+    "seo": "Decimal Inches to Fractions on a Ruler",
+    "description": "Find the nearest ruler mark for decimal inches, from halves to sixty-fourths. Check how far rounding moves the measurement in millimeters.",
+    "intro": "Enter decimal inches and choose the smallest division on your ruler to locate the nearest mark.",
+    "heading": "Choose the right mark for your ruler",
+    "formula": "Mark number = decimal inches × divisions per inch",
+    "method": "Count the equal spaces in one inch and select that division. Round the mark number to a whole number, then divide by the divisions per inch. The tool simplifies the result and shows the rounding difference.",
+    "example_title": "Marking 0.60 inch on a ruler with sixteenths",
+    "example": "Multiply 0.60 by 16 to get 9.6 intervals. The nearest mark is 10/16, which reduces to 5/8 inch. That mark is 0.025 inch, or 0.635 mm, above the requested length.",
+    "question": "Would a ruler with 32 divisions get me closer?",
+    "answer": "Yes, for this measurement. The nearest mark is 19/32 inch, or 0.59375 inch. It falls short by only 0.15875 mm.",
+    "related": [
+      "/how-to-read-a-ruler",
+      "/fraction-inch-to-mm-chart",
+      "/fractions-to-decimal-inches"
+    ],
+    "table": {
+      "columns": [
+        "Ruler division",
+        "Closest mark to 0.60 in",
+        "Difference"
+      ],
+      "rows": [
+        [
+          "1/2 in",
+          "1/2 in",
+          "2.54 mm short"
+        ],
+        [
+          "1/4 in",
+          "1/2 in",
+          "2.54 mm short"
+        ],
+        [
+          "1/8 in",
+          "5/8 in",
+          "0.635 mm over"
+        ],
+        [
+          "1/16 in",
+          "5/8 in",
+          "0.635 mm over"
+        ],
+        [
+          "1/32 in",
+          "19/32 in",
+          "0.15875 mm short"
+        ],
+        [
+          "1/64 in",
+          "19/32 in",
+          "0.15875 mm short"
+        ]
+      ]
+    },
+    "table_title": "How close can you get to 0.60 in?"
+  },
+  "/fractions-to-decimal-inches": {
+    "seo": "Fractional Inches to Decimal Inches, MM and CM",
+    "description": "Turn a tape reading such as 2 11/16 inches into decimal inches, millimeters and centimeters. See how to enter a mixed number accurately.",
+    "intro": "Type the fraction exactly as you read it on a tape measure, including any whole inches.",
+    "heading": "Turn a tape reading into a decimal entry",
+    "formula": "Decimal inches = whole inches + numerator ÷ denominator",
+    "method": "Count the small intervals after the last full inch. Enter the whole number, a space and the fraction, then copy the decimal value into your project.",
+    "example_title": "Entering a 2 11/16-inch drawer pull spacing",
+    "example": "Divide 11 by 16 to get 0.6875. Add the 2 whole inches for a spacing of 2.6875 inches. Multiply by 25.4 to get 68.2625 mm between the hole centers.",
+    "question": "Will changing the ruler divisions change my exact decimal?",
+    "answer": "The decimal and metric results always use the fraction you typed. Choosing eighths can move the illustrated mark to the nearest eighth, but the original decimal stays the same.",
+    "related": [
+      "/fraction-inch-to-cm-chart",
+      "/how-to-read-a-tape-measure",
+      "/decimal-inches-to-fractions"
+    ],
+    "table": {
+      "columns": [
+        "Tape reading",
+        "Decimal inches",
+        "Millimeters"
+      ],
+      "rows": [
+        [
+          "3/8 in",
+          "0.375",
+          "9.525"
+        ],
+        [
+          "7/16 in",
+          "0.4375",
+          "11.1125"
+        ],
+        [
+          "9/16 in",
+          "0.5625",
+          "14.2875"
+        ],
+        [
+          "13/16 in",
+          "0.8125",
+          "20.6375"
+        ],
+        [
+          "1 3/8 in",
+          "1.375",
+          "34.925"
+        ],
+        [
+          "2 11/16 in",
+          "2.6875",
+          "68.2625"
+        ]
+      ]
+    },
+    "table_title": "Tape marks in decimal form"
+  }
+}

@@ -1,0 +1,29 @@
+// Fail closed if a developer tries to deploy local preview output.
+const fs=require('node:fs'), assert=require('node:assert/strict');
+const read=file=>fs.readFileSync('out/'+file,'utf8');
+assert.match(read('robots.txt'),/^Allow: \/$/m);
+assert.doesNotMatch(read('robots.txt'),/^Disallow: \/\s*$/m);
+assert.match(read('robots.txt'),/^Sitemap: https:\/\/inchiscm\.com\/sitemap\.xml$/m);
+assert.doesNotMatch(read('_headers'),/noindex|nofollow/i);
+assert.match(read('_headers'),/cdn\.ampproject\.org/);
+assert.match(read('404.html'),/content="noindex,nofollow"/);
+const names=fs.readdirSync('out',{recursive:true}).filter(n=>n.endsWith('.html')&&n!=='404.html');
+assert.equal(names.length,630);
+let amp=0;
+for(const n of names){
+ const html=read(n);
+ assert.doesNotMatch(html,/noindex|nofollow|The preview calculates|Analytics are off in this preview|\/_next\//i,n);
+ assert.ok(html.includes('G-M2SG4928RK'),n);
+ if(html.includes('lang="en" amp')){
+   ++amp;
+   assert.ok(html.includes('<amp-analytics type="gtag"'),n);
+ }else{
+   assert.ok(html.includes('/assets/analytics.js'),n);
+ }
+}
+assert.equal(amp,605);
+assert.match(read('assets/analytics.js'),/G-M2SG4928RK/);
+assert.match(read('index.html'),/class="length-result"/);
+assert.match(read('height-converter.html'),/class="tb-panel"/);
+assert.equal(JSON.parse(fs.readFileSync('cloudflare/.generated/redirects.json','utf8')).length,4221);
+console.log('Release checks passed: 630 pages, 605 AMP, 4221 redirects');

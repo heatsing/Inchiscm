@@ -44,3 +44,10 @@ next-env.d.ts
 /.netlify/
 /.wrangler/
 /cloudflare/.generated/
+
+# Static generator and private local reviews
+__pycache__/
+*.pyc
+.venv/
+/review/
+.dev.vars*

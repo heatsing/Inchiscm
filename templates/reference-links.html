@@ -1,0 +1,11 @@
+{% macro directions(links) -%}
+{% for href, label in links %}<a href="{{ href }}">{{ label }}</a>{% if not loop.last %} {% endif %}{% endfor %}
+{%- endmacro %}
+{% if guide %}
+<div class="conversion-index">
+<section><h2>Popular Length Unit Conversions</h2>
+<div class="inline-links" data-popular>{{ directions(guide.popular) }}</div></section>
+<section><h2 data-other-heading>{{ guide.more_title }}</h2>
+<div class="inline-links" data-others>{{ directions(guide.others) }}</div></section>
+</div>
+{% endif %}

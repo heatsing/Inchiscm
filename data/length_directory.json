@@ -1,0 +1,475 @@
+{
+  "popular": [
+    "cm to inches",
+    "inches to cm",
+    "mm to inches",
+    "inches to mm",
+    "meters to feet",
+    "feet to meters",
+    "km to miles",
+    "miles to km",
+    "cm to feet",
+    "feet to cm",
+    "inches to feet",
+    "feet to inches",
+    "meters to yards",
+    "yards to meters",
+    "mm to cm",
+    "cm to mm",
+    "cm to m",
+    "m to cm",
+    "cm to km",
+    "km to cm",
+    "mm to feet",
+    "feet to mm",
+    "meters to miles",
+    "miles to meters",
+    "feet to miles",
+    "miles to feet",
+    "yards to feet",
+    "feet to yards",
+    "inches to meters",
+    "meters to inches",
+    "mm to m",
+    "m to mm",
+    "km to m",
+    "m to km",
+    "inches to yards",
+    "yards to inches",
+    "yards to miles",
+    "miles to yards"
+  ],
+  "inch": {
+    "inches to meters": null,
+    "Inch to Decimeter": {
+      "factor": "0.254",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁻¹ meters. An inch spans exactly 0.0254 meters."
+    },
+    "inches to cm": null,
+    "inches to mm": null,
+    "Inch to Micrometer": {
+      "factor": "2.54E+4",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁻⁶ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Nanometer": {
+      "factor": "2.54E+7",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁻⁹ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Mile": null,
+    "inches to yards": null,
+    "inches to feet": null,
+    "Inch to Light Year": {
+      "factor": "2.6847821184225232778E-18",
+      "source": "https://iauarchive.eso.org/public/themes/measuring/",
+      "note": "One Julian year of light travel in vacuum equals 9,460,730,472,580,800 m."
+    },
+    "Inch to Break": {
+      "factor": "2.54E-33",
+      "source": "https://www.unitconverters.net/length/inch-to-break.htm",
+      "note": "Reference convention. UnitConverters lists this value for “break”. No independent standard is assumed. Use it only to compare the referenced table."
+    },
+    "Inch to Exameter": {
+      "factor": "2.54E-20",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10¹⁸ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Petameter": {
+      "factor": "2.54E-17",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10¹⁵ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Terameter": {
+      "factor": "2.54E-14",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10¹² meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Gigameter": {
+      "factor": "2.54E-11",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁹ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Megameter": {
+      "factor": "2.54E-8",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁶ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Hectometer": {
+      "factor": "0.000254",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10² meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Dekameter": {
+      "factor": "0.00254",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10¹ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Micron": {
+      "factor": "2.54E+4",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "This unit spans 10⁻⁶ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Picometer": {
+      "factor": "2.54E+10",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁻¹² meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Femtometer": {
+      "factor": "2.54E+13",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁻¹⁵ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Attometer": {
+      "factor": "2.54E+16",
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "This unit spans 10⁻¹⁸ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Megaparsec": {
+      "factor": "8.2315793951886871590E-25",
+      "source": "https://www.pas.rochester.edu/~emamajek/IAU/IAUres_B2.pdf#page=4",
+      "note": "IAU definition. One unit is 1,000,000 parsecs, each 648,000/π astronomical units. Rounded."
+    },
+    "Inch to Kiloparsec": {
+      "factor": "8.2315793951886871590E-22",
+      "source": "https://www.pas.rochester.edu/~emamajek/IAU/IAUres_B2.pdf#page=4",
+      "note": "IAU definition. One unit is 1,000 parsecs, each 648,000/π astronomical units. Rounded."
+    },
+    "Inch to Parsec": {
+      "factor": "8.2315793951886871590E-19",
+      "source": "https://www.pas.rochester.edu/~emamajek/IAU/IAUres_B2.pdf#page=4",
+      "note": "The IAU defines the parsec as 648,000/π astronomical units."
+    },
+    "Inch to Astronomical Unit": {
+      "factor": "1.6978851290561851560E-13",
+      "source": "https://iauarchive.eso.org/public/themes/measuring/",
+      "note": "An astronomical unit is exactly 149,597,870,700 m. The quotient is rounded."
+    },
+    "Inch to League": {
+      "factor": "0.0000052609427609427609428",
+      "source": "https://www.unitconverters.net/length/inch-to-league.htm",
+      "note": "Three international miles. Historical leagues differed by region."
+    },
+    "Inch to Nautical League (UK)": {
+      "factor": "0.0000045687134502923976608",
+      "source": "https://www.unitconverters.net/length/inch-to-nautical-league-uk.htm",
+      "note": "Three historical UK nautical miles of 6,080 feet each."
+    },
+    "Inch to Nautical League (international)": {
+      "factor": "0.0000045716342692584593233",
+      "source": "https://www.unitconverters.net/length/inch-to-nautical-league-int.htm",
+      "note": "Three international nautical miles, or 5,556 m."
+    },
+    "Inch to League (statute)": {
+      "factor": "0.0000052609322390572390572",
+      "source": "https://www.unitconverters.net/length/inch-to-league-statute.htm",
+      "note": "Historical US convention of three survey miles."
+    },
+    "Inch to Nautical Mile (UK)": {
+      "factor": "0.000013706140350877192982",
+      "source": "https://www.unitconverters.net/length/inch-to-nautical-mile-uk.htm",
+      "note": "Former British Admiralty convention of 6,080 feet."
+    },
+    "Inch to Nautical Mile (international)": {
+      "factor": "0.000013714902807775377970",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "One international nautical mile is exactly 1,852 m."
+    },
+    "Inch to Mile (statute)": {
+      "factor": "0.000015782796717171717172",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US statute-mile convention, using 5,280 survey feet. For current measurements use the international mile."
+    },
+    "Inch to Mile (US Survey)": {
+      "factor": "0.000015782796717171717172",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 63360 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Mile (Roman)": {
+      "factor": "0.000017164435290078956402",
+      "source": "https://www.unitconverters.net/length/inch-to-mile-roman.htm",
+      "note": "Reference convention. This table uses 58260 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Kiloyard": {
+      "factor": "0.000027777777777777777778",
+      "source": "https://www.unitconverters.net/length/inch-to-kiloyard.htm",
+      "note": "One unit is exactly 36000 international inches. The reciprocal is rounded."
+    },
+    "Inch to Furlong": {
+      "factor": "0.00012626262626262626263",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 7920 international inches. The reciprocal is rounded."
+    },
+    "Inch to Furlong (US Survey)": {
+      "factor": "0.00012626237373737373737",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 7920 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Chain": {
+      "factor": "0.0012626262626262626263",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 792 international inches. The reciprocal is rounded."
+    },
+    "Inch to Chain (US Survey)": {
+      "factor": "0.0012626237373737373737",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 792 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Rope": {
+      "factor": "0.0041666666666666666667",
+      "source": "https://www.unitconverters.net/length/inch-to-rope.htm",
+      "note": "Reference convention. This table uses 240 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Rod": {
+      "factor": "0.0050505050505050505051",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 198 international inches. The reciprocal is rounded."
+    },
+    "Inch to Rod (US Survey)": {
+      "factor": "0.0050504949494949494949",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 198 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Perch": {
+      "factor": "0.0050505050505050505051",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 198 international inches. The reciprocal is rounded."
+    },
+    "Inch to Pole": {
+      "factor": "0.0050505050505050505051",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 198 international inches. The reciprocal is rounded."
+    },
+    "Inch to Fathom": {
+      "factor": "0.013888888888888888889",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 72 international inches. The reciprocal is rounded."
+    },
+    "Inch to Fathom (US Survey)": {
+      "factor": "0.013888861111111111111",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 72 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Ell": {
+      "factor": "0.022222222222222222222",
+      "source": "https://www.unitconverters.net/length/inch-to-ell.htm",
+      "note": "Reference convention. This table uses 45 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Foot (US Survey)": {
+      "factor": "0.083333166666666666667",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 12 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Link": {
+      "factor": "0.12626262626262626263",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "One unit is exactly 7.92 international inches. The reciprocal is rounded."
+    },
+    "Inch to Link (US Survey)": {
+      "factor": "0.12626237373737373737",
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "Historical US survey measure. One unit is 7.92 survey inches. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Cubit (UK)": {
+      "factor": "0.055555555555555555556",
+      "source": "https://www.unitconverters.net/length/inch-to-cubit-uk.htm",
+      "note": "Traditional British convention of 18 inches per cubit."
+    },
+    "Inch to Hand": {
+      "factor": "0.25",
+      "source": "https://www.unitconverters.net/length/inch-to-hand.htm",
+      "note": "Horse height uses four inches per hand. Decimal hands here are ordinary decimals."
+    },
+    "Inch to Span (cloth)": {
+      "factor": "0.11111111111111111111",
+      "source": "https://www.unitconverters.net/length/inch-to-span-cloth.htm",
+      "note": "Historical cloth measure of 9 inches."
+    },
+    "Inch to Finger (cloth)": {
+      "factor": "0.22222222222222222222",
+      "source": "https://www.unitconverters.net/length/inch-to-finger-cloth.htm",
+      "note": "Historical cloth measure of 4.5 inches."
+    },
+    "Inch to Nail (cloth)": {
+      "factor": "0.44444444444444444444",
+      "source": "https://www.unitconverters.net/length/inch-to-nail-cloth.htm",
+      "note": "Historical cloth measure of 2.25 inches."
+    },
+    "Inch to Inch (US Survey)": {
+      "factor": "0.999998",
+      "source": "https://www.unitconverters.net/length/inch-to-inch-us-survey.htm",
+      "note": "Historical US survey measure. This unit is the historical US survey inch. A survey foot is exactly 1200/3937 m."
+    },
+    "Inch to Barleycorn": {
+      "factor": "3",
+      "source": "https://www.unitconverters.net/length/inch-to-barleycorn.htm",
+      "note": "The traditional shoe-sizing convention uses three barleycorns per inch."
+    },
+    "Inch to Mil": {
+      "factor": "1000",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "A length of one thousandth of an inch, exactly."
+    },
+    "Inch to Microinch": {
+      "factor": "1000000",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "A millionth of an inch, exactly."
+    },
+    "Inch to Angstrom": {
+      "factor": "2.54E+8",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "This unit spans 10⁻¹⁰ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Atomic Unit of Length": {
+      "factor": "479990435.98057671990",
+      "source": "https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf#page=45",
+      "note": "Approximate. CODATA 2022 uses 5.29177210544e-11 m for the atomic unit of length (Bohr radius)."
+    },
+    "Inch to X-unit": {
+      "factor": "253472776624.62",
+      "source": "https://www.unitconverters.net/length/inch-to-x-unit.htm",
+      "note": "Reference convention. UnitConverters gives this approximate X-unit factor without specifying the reference line. Different historical X-units exist."
+    },
+    "Inch to Fermi": {
+      "factor": "2.54E+13",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "This unit spans 10⁻¹⁵ meters. An inch spans exactly 0.0254 meters."
+    },
+    "Inch to Arpent": {
+      "factor": "0.00043402777777777777778",
+      "source": "https://www.unitconverters.net/length/inch-to-arpent.htm",
+      "note": "Reference convention. This table uses 2304 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Pica": {
+      "factor": "6",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "Digital typography. One pica is exactly 12 computer points, or 1/6 inch."
+    },
+    "Inch to Point": {
+      "factor": "72",
+      "source": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9",
+      "note": "Digital typography. One computer point is exactly 1/72 inch."
+    },
+    "Inch to Twip": {
+      "factor": "1440",
+      "source": "https://support.microsoft.com/en-us/access/height-property",
+      "note": "Exactly 20 twips per computer point and 1,440 per inch."
+    },
+    "Inch to Aln": {
+      "factor": "0.0427769461",
+      "source": "https://www.unitconverters.net/length/inch-to-aln.htm",
+      "note": "Reference convention. UnitConverters lists approximately 23.3770778653 inches per unit. This historical length varies by region and period."
+    },
+    "Inch to Famn": {
+      "factor": "0.014258982",
+      "source": "https://www.unitconverters.net/length/inch-to-famn.htm",
+      "note": "Reference convention. UnitConverters lists approximately 70.1312335958 inches per unit. This historical length varies by region and period."
+    },
+    "Inch to Caliber": {
+      "factor": "1E+2",
+      "source": "https://www.unitconverters.net/length/inch-to-caliber.htm",
+      "note": "Reference convention. This table uses one hundredth of an inch per caliber in this table. Other uses of the term vary."
+    },
+    "Inch to Centiinch": {
+      "factor": "1E+2",
+      "source": "https://www.unitconverters.net/length/inch-to-centiinch.htm",
+      "note": "One hundredth of an inch, exactly."
+    },
+    "Inch to Ken": {
+      "factor": "0.011990407673860911271",
+      "source": "https://www.unitconverters.net/length/inch-to-ken.htm",
+      "note": "Reference convention. This table uses 83.4 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Russian Archin": {
+      "factor": "0.035714285714285714286",
+      "source": "https://www.unitconverters.net/length/inch-to-russian-archin.htm",
+      "note": "Reference convention. This table uses 28 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Roman Actus": {
+      "factor": "0.00071592210767468499427",
+      "source": "https://www.unitconverters.net/length/inch-to-roman-actus.htm",
+      "note": "Reference convention. This table uses 1396.8 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Vara de Tarea": {
+      "factor": "0.010137875101378751014",
+      "source": "https://www.unitconverters.net/length/inch-to-vara-de-tarea.htm",
+      "note": "Reference convention. This table uses 98.64 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Vara Conuquera": {
+      "factor": "0.010137875101378751014",
+      "source": "https://www.unitconverters.net/length/inch-to-vara-conuquera.htm",
+      "note": "Reference convention. This table uses 98.64 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Vara Castellana": {
+      "factor": "0.030413625304136253041",
+      "source": "https://www.unitconverters.net/length/inch-to-vara-castellana.htm",
+      "note": "Reference convention. This table uses 32.88 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Cubit (Greek)": {
+      "factor": "0.054884742041712403952",
+      "source": "https://www.unitconverters.net/length/inch-to-cubit-greek.htm",
+      "note": "Reference convention. This table uses 18.22 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Long Reed": {
+      "factor": "0.0079365079365079365079",
+      "source": "https://www.unitconverters.net/length/inch-to-long-reed.htm",
+      "note": "Reference convention. This table uses 126 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Reed": {
+      "factor": "0.0092592592592592592593",
+      "source": "https://www.unitconverters.net/length/inch-to-reed.htm",
+      "note": "Reference convention. This table uses 108 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Long Cubit": {
+      "factor": "0.047619047619047619048",
+      "source": "https://www.unitconverters.net/length/inch-to-long-cubit.htm",
+      "note": "Reference convention. This table uses 21 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Handbreadth": {
+      "factor": "0.33333333333333333333",
+      "source": "https://www.unitconverters.net/length/inch-to-handbreadth.htm",
+      "note": "Reference convention. This table uses 3 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Fingerbreadth": {
+      "factor": "1.3333333333333333333",
+      "source": "https://www.unitconverters.net/length/inch-to-fingerbreadth.htm",
+      "note": "Reference convention. This table uses 0.75 inches per unit here. Historical measures vary by region and period."
+    },
+    "Inch to Planck Length": {
+      "factor": "1.5715341947898073014E+33",
+      "source": "https://physics.nist.gov/cgi-bin/cuu/Value?plkl%7Csearch_for=plank",
+      "note": "Approximate. CODATA 2022 uses 1.616255e-35 m."
+    },
+    "Inch to Electron Radius (classical)": {
+      "factor": "9013675632240.9135279",
+      "source": "https://physics.nist.gov/cgi-bin/cuu/Value?re%7Csearch_for=atomnuc",
+      "note": "Approximate. CODATA 2022 uses 2.8179403205e-15 m."
+    },
+    "Inch to Bohr Radius": {
+      "factor": "479990435.98057671990",
+      "source": "https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf#page=45",
+      "note": "Approximate. CODATA 2022 uses 5.29177210544e-11 m for the atomic unit of length (Bohr radius)."
+    },
+    "Inch to Earth's Equatorial Radius": {
+      "factor": "3.9823771969708847462E-9",
+      "source": "https://www.astronomy.ohio-state.edu/pogge.1/Ast2292/Docs/NominalConstants.pdf#page=1",
+      "note": "IAU 2015 nominal radius of 6,378,100 m, used as a fixed reference."
+    },
+    "Inch to Earth's Polar Radius": {
+      "factor": "3.9957211175434180720E-9",
+      "source": "https://www.astronomy.ohio-state.edu/pogge.1/Ast2292/Docs/NominalConstants.pdf#page=1",
+      "note": "IAU 2015 nominal radius of 6,356,800 m, used as a fixed reference."
+    },
+    "Inch to Earth's Distance From Sun": {
+      "factor": "1.6978851290561851560E-13",
+      "source": "https://iauarchive.eso.org/public/themes/measuring/",
+      "note": "One astronomical unit as a reference distance. The actual Earth–Sun distance varies."
+    },
+    "Inch to Sun's Radius": {
+      "factor": "3.6509989938191749317E-11",
+      "source": "https://www.astronomy.ohio-state.edu/pogge.1/Ast2292/Docs/NominalConstants.pdf#page=1",
+      "note": "IAU 2015 nominal radius of 695,700,000 m, used as a fixed reference."
+    }
+  }
+}

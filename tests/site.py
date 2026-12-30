@@ -1,0 +1,116 @@
+"""Scan the built files. Never request the production site."""
+import json
+from collections import Counter
+from pathlib import Path
+from urllib.parse import urlsplit
+from lxml import html, etree
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from build import OUT, ORIGIN, ROOT, output
+from catalog import legacy, preserve, make, link_only, anchors
+from measurement_routes import sitemap_bucket
+
+pages, redirects = make()
+assert len(preserve)==234 and preserve <= pages.keys()
+assert len(legacy)==len(set(legacy))==872
+assert not redirects.keys() & pages.keys()
+assert set(legacy) == (set(pages) - {'/length-converter'}) | set(redirects)
+assert len(set(legacy) & pages.keys())==629 and len(redirects)==243
+assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')}
+amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
+assert len(amp)==605
+production='--production' in sys.argv
+robots=(OUT/'robots.txt').read_text().splitlines()
+assert ('Disallow: /' in robots)==(not production)
+if production:
+    assert 'Allow: /' in robots and 'Sitemap: https://inchiscm.com/sitemap.xml' in robots
+assert ('noindex' in (OUT/'_headers').read_text())==(not production)
+graph={}
+content={}
+ids={}
+check=[]
+titles=set()
+descriptions=set()
+headings=set()
+for path,record in pages.items():
+    text=output(path).read_text(encoding='utf8')
+    doc=html.fromstring(text)
+    assert len(doc.xpath('//main'))==1
+    for menu in ('Main','Mobile'):
+        links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
+        assert links[:5]==['/length-converter','/height-converter','/screen-size-converter',
+                           '/inches-to-cm-dimensions','/decimal-inches-to-fractions'],(path,menu)
+        assert all(pages[u]['kind']=='tool' for u in links[:5])
+    for selector,seen in [('//head/title/text()',titles),('//meta[@name="description"]/@content',descriptions),('//main//h1/text()',headings)]:
+        values=doc.xpath(selector)
+        assert len(values)==1 and values[0].strip() and values[0] not in seen,(path,selector,values)
+        seen.add(values[0])
+    assert doc.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+path],path
+    assert ('noindex' in ' '.join(doc.xpath('//meta[@name="robots"]/@content')))==(not production)
+    assert ('G-M2SG4928RK' in text)==production
+    assert ('amp' in doc.attrib)==(path in amp)
+    assert not any(t in text.lower() for t in ['/_next/', '__next_data__', 'turbopack','react-dom','&lt;ul class=','&lt;svg ']),path
+    if path in amp:
+        assert all(u.startswith('https://cdn.ampproject.org/') for u in doc.xpath('//script/@src'))
+    if path=='/':
+        assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==18
+    if record['related']:
+        assert len(doc.xpath('//section[@class="related"]//a')) == len(record['related']),path
+    pageids=doc.xpath('//@id')
+    assert len(set(pageids))==len(pageids),path
+    ids[path]=set(pageids)
+    schema=json.loads(doc.xpath('//script[@type="application/ld+json"]/text()')[0])['@graph']
+    assert schema[0]['url']==ORIGIN+path
+    if path!='/':
+        assert schema[1]['itemListElement'][-1]['item']==ORIGIN+path
+        assert all(urlsplit(item['item']).path in pages for item in schema[1]['itemListElement'])
+    for src in doc.xpath('//*[@src]/@src|//link/@href'):
+        if src.startswith('/'):assert (OUT/src[1:]).is_file(),src
+    for location,table in [('//a/@href',graph),('//main//a/@href',content)]:
+        table[path]=set()
+        for raw in doc.xpath(location):
+            url=urlsplit(raw)
+            if url.scheme:
+                assert url.scheme=='https' and url.hostname!='inchiscm.com',(path,raw)
+                continue
+            dest=url.path or path
+            assert dest in pages,(path,raw)
+            if url.fragment:
+                if '=' in url.fragment:
+                    assert url.fragment.split('=')[0] in ('size','screen','height','value','from','in','cm','result','inch','ratio','compare')
+                    assert pages[dest]['kind']=='tool'
+                else:check.append((path,dest,url.fragment))
+            table[path].add(dest)
+
+for a,b,section in check:
+    assert section in ids[b],(a,b,section)
+
+def walk(table):
+    # The HTML sitemap must not mask an orphan.
+    stack=['/'];distance={'/':0}
+    for key in stack:
+        if key=='/site-map':continue
+        for dest in table[key]:
+            if dest not in distance:
+                distance[dest]=distance[key]+1
+                stack.append(dest)
+    return distance
+dist=walk(graph)
+assert dist.keys()==pages.keys(),pages.keys()-dist.keys()
+assert max(dist.values())<=3,Counter(dist.values())
+main=walk(content)
+assert pages.keys()-main.keys() <= {'/privacy-policy','/terms-of-service','/site-map'},pages.keys()-main.keys()
+assert max(main.values())<=3
+def locs(path):
+    return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
+shards=locs(OUT/'sitemap.xml')
+urls=[p for shard in shards for p in locs(OUT/shard[1:])]
+assert len(urls)==len(set(urls))==612
+assert set(urls)==pages.keys()-link_only
+assert len(link_only)==18 and not link_only & preserve and preserve<=set(urls)
+for group in anchors.values(): assert set(group.values())<=set(urls)
+for shard in shards:
+    assert all(Path(shard).stem.removeprefix('sitemap-')==sitemap_bucket(pages[p]) for p in locs(OUT/shard[1:]))
+print('Internal pages',len(graph),'distinct links',sum(map(len,graph.values())), 'max clicks excluding sitemap',max(dist.values()))
+print('Depths',sorted(Counter(dist.values()).items()),'sitemaps',len(shards),'protected',len(preserve),'orphans', len(pages.keys()-dist.keys()))

@@ -1,0 +1,141 @@
+.toolbox {
+  --tb-ink:var(--ink,#132c24); --tb-teal:var(--green,#086949); --tb-border:var(--line,#dce5df);
+  --tb-pale:var(--soft,#eff9f3); --tb-sub:var(--dim,#556a60);
+  display:grid; grid-template-columns:minmax(0,1fr);
+  margin:1.25rem 0 2rem; background:#fff; border:1px solid var(--tb-border);
+  border-radius:18px; color:var(--tb-ink); overflow:hidden; line-height:1.5;
+  box-shadow:0 6px 18px rgba(30,61,75,.04);
+}
+.toolbox *, .toolbox *::before, .toolbox *::after {box-sizing:border-box}
+.toolbox [hidden] {display:none!important}
+.toolbox :is(button,select,input) {font:inherit; color:inherit; margin:0; min-width:0}
+.toolbox button,.toolbox select {cursor:pointer}
+.toolbox :is(button,select,input):focus-visible {outline:3px solid #0a6a4c; outline-offset:2px}
+.toolbox button {
+  background:#fff; border:1px solid var(--tb-border); color:var(--tb-ink);
+  font-size:.9375rem; font-weight:650; padding:.58rem 1rem;
+  line-height:1.4; border-radius:10px; min-height:44px
+}
+.toolbox button:hover {border-color:var(--tb-teal); color:var(--tb-teal)}
+.toolbox button[disabled] {cursor:default; color:#587079; opacity:.82}
+.toolbox button.tb-primary {background:var(--tb-teal);color:#fff;border-color:var(--tb-teal)}
+.toolbox button.tb-primary:hover {background:var(--deep,#064c37)}
+.toolbox button.tb-primary:disabled {background:#667d7c; border-color:#667d7c}
+.toolbox .tb-control,.toolbox .tb-panel, .toolbox [data-round] {
+  padding:clamp(18px,2vw,26px) clamp(18px,3vw,36px); min-width:0
+}
+.toolbox .tb-control {display:flex;justify-content:center;flex-direction:column;gap:1rem}
+.toolbox .tb-panel {
+  display:flex; flex-direction:column;justify-content:center; align-items:center;
+  text-align:center; background:linear-gradient(145deg,#f3fbf5,#e6f6ed); border-top:1px solid var(--tb-border)
+}
+.toolbox .tb-switch,.toolbox .tb-actions {display:flex;flex-wrap:wrap;gap:8px}
+.toolbox .tb-switch {
+  padding:4px; gap:3px; background:#edf4f0; border-radius:12px; align-items:stretch;
+  margin-bottom:4px
+}
+.toolbox .tb-switch button {
+  flex:auto; background:transparent; color:var(--tb-sub); padding:7px 9px;
+  min-height:40px; border-color:transparent; font-size:.9rem; border-radius:9px
+}
+.toolbox .tb-switch button:hover {color:var(--tb-teal)}
+.toolbox .tb-switch button[aria-pressed=true] {
+  background:#fff; color:#096244; border-color:#c5dace; box-shadow:0 2px 5px #1234370a
+}
+.toolbox .tb-group {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.toolbox .tb-field {display:flex;flex-direction:column;gap:6px;min-width:0;align-items:stretch}
+.toolbox .tb-field>span:first-child {font-size:.9rem;font-weight:650;color:#324c40}
+.toolbox .tb-field :is(input,select), .toolbox textarea {
+  display:block; background-color:#fff; color:var(--tb-ink); width:100%;
+  font-size:1.0625rem; font-weight:550; height:52px; line-height:1.3;
+  border:1px solid #b8cec2; border-radius:10px; padding:.7rem .82rem;
+  font-variant-numeric:tabular-nums
+}
+.toolbox .tb-field input::placeholder {font-size:.95rem; color:#5a7166; font-weight:400}
+.toolbox .tb-field select {
+  appearance:none; padding-right:35px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8' fill='none'%3E%3Cpath d='M1 1l5.5 5.5L12 1' stroke='%23214355' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-position:right 14px center; background-repeat:no-repeat;
+}
+.toolbox .tb-value {position:relative;display:block;min-width:0}
+.toolbox .tb-value input {padding-right:2rem;font-size:1.23rem}
+.toolbox .tb-value:has(i:empty) input {padding-right:.5rem}
+.toolbox .tb-value i {position:absolute;top:50%;right:11px;transform:translateY(-50%);font:inherit;font-size:.9rem;font-style:normal;color:var(--tb-sub)}
+.toolbox .tb-hint,.toolbox .tb-status {margin:0; font-size:.92rem; color:var(--tb-sub);line-height:1.55}
+.toolbox .tb-status {color:#0c6948}
+.toolbox .tb-status:empty,.toolbox .tb-figure:empty {display:none}
+.toolbox .tb-actions {margin-top:6px}
+.toolbox .tb-output {font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+.toolbox .tb-caption {font-size:.9375rem;font-weight:600;color:#2f5b49}
+.toolbox .tb-output strong {
+  display:block; margin:.45rem 0 .6rem; color:var(--deep,#064c37);
+  font-size:clamp(1.7rem,3.3vw,2.6rem); line-height:1.13; letter-spacing:-.035em;
+  font-weight:750; text-wrap:balance
+}
+.toolbox[data-tool=dimensions] .tb-output strong {font-size:clamp(1.4rem,2.8vw,2.15rem)}
+.toolbox .tb-equation {color:#355744;font-size:.98rem;white-space:pre-line}
+.toolbox .tb-invalid {background:#fff7ee}
+.toolbox .tb-invalid .tb-equation {color:#914219}
+.toolbox .tb-figure {width:100%;margin:1.25rem auto 0}
+.toolbox .tb-figure svg,.toolbox [data-round] svg {display:block;width:100%;max-width:350px;height:auto;margin:0 auto}
+.toolbox .tb-ruler {max-width:360px;margin:auto;position:relative}
+.toolbox .tb-ruler svg {max-width:100%}
+.toolbox .tb-ruler input {
+  position:absolute;left:calc(7.78% - 8px);top:0;width:calc(84.44% + 16px);height:100%;
+  padding:0;border:0;cursor:crosshair;opacity:0
+}
+.toolbox .tb-ruler:focus-within {outline:3px solid var(--tb-teal);outline-offset:3px;border-radius:8px}
+.toolbox.tb-game {display:block}
+.toolbox [data-round] {max-width:810px;margin:auto}
+.toolbox [data-round] h2 {font-size:clamp(1.25rem,2vw,1.6rem);margin:0 0 .6rem;line-height:1.3}
+.toolbox [data-round] p {margin:.5rem 0;line-height:1.6;color:var(--tb-sub)}
+.toolbox [data-round] [role=status]:not(:empty) {padding:.9rem; background:var(--tb-pale); border-radius:10px; margin-bottom:1rem}
+.toolbox .tb-levels,.toolbox .tb-answers {display:grid;grid-template-columns:minmax(0,1fr);gap:10px; margin:1.4rem 0}
+.toolbox .tb-levels label {
+  display:flex; gap:9px; align-items:flex-start; padding:16px;
+  border:1px solid var(--tb-border); border-radius:12px;cursor:pointer
+}
+.toolbox .tb-levels input {accent-color:var(--tb-teal); flex:none; display:block;width:18px;height:18px;margin-top:3px}
+.toolbox .tb-levels label:has(:checked) {border-color:var(--tb-teal);background:var(--tb-pale)}
+.toolbox .tb-levels small {color:var(--tb-sub);display:block;font-size:.9rem;margin-top:.25rem}
+.toolbox .tb-summary {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;font-size:.95rem;color:var(--tb-sub);font-weight:650;margin:0 0 .7rem}
+.toolbox [data-round] progress {display:block;width:100%;height:8px;accent-color:var(--tb-teal);margin:0 0 1.5rem}
+.toolbox .tb-answers button {font-size:1.1rem;padding:16px 10px}
+.toolbox [data-check=yes] {opacity:1!important;background:#ecf9ee;color:#185617!important;border-color:#59a26b}
+.toolbox [data-check=no] {opacity:1!important;background:#fff3f1;color:#922b18!important;border-color:#d67a66}
+.toolbox .tb-final {font-size:clamp(1.5rem,3.5vw,2rem);font-weight:750;color:var(--tb-teal);margin-bottom:1rem}
+.toolbox [data-round] details {margin-top:1.2rem}
+.toolbox [data-round] summary {cursor:pointer;font-weight:650}
+/* Keep controls first for small screens, keyboard navigation and assistive technology. */
+@media(min-width:851px){
+  .toolbox[data-toolpath] {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"result controls"
+  }
+  .toolbox .tb-control {grid-area:controls; background:#fff}
+  .toolbox .tb-panel {grid-area:result; border-top:0; border-right:1px solid var(--tb-border)}
+  .toolbox .tb-figure svg {max-width:390px}
+  .toolbox .tb-ruler svg {max-width:100%}
+}
+@media(min-width:851px) and (max-width:1000px){
+  .toolbox .tb-control,.toolbox .tb-panel {padding:20px}
+  .toolbox .tb-switch button {padding:7px 6px}
+  .toolbox .tb-field input {font-size:1.05rem; padding-left:9px}
+  .toolbox .tb-actions button {padding:.6rem .8rem}
+}
+@media(max-width:850px){
+  .toolbox .tb-figure svg {max-width:265px}
+  .toolbox .tb-ruler svg {max-width:100%}
+  .toolbox .tb-figure {margin-top:.8rem}
+}
+@media(max-width:480px){
+  .toolbox .tb-switch button {padding:6px 7px;min-height:38px}
+  .toolbox .tb-group {gap:7px}
+  .toolbox .tb-field>span:first-child {font-size:.875rem}
+  .toolbox .tb-field input {font-size:1rem;padding-left:8px}
+  .toolbox .tb-switch,.toolbox .tb-actions {gap:5px}
+  .toolbox .tb-actions button {font-size:.875rem;padding:.6rem .7rem}
+  .toolbox .tb-value i {right:7px;font-size:.8rem}
+  .toolbox .tb-field select {font-size:1rem; padding-left:8px; padding-right:25px; background-position:right 8px center}
+  .toolbox .tb-answers button {padding:12px}
+}

@@ -49,6 +49,40 @@ export async function observe(request, env, status, start, end) {
   await db.batch(batch);
 }
 
+// Supported inventory formats are the old /sitemap.xml and V2's grouped
+// index. Only read files emitted by our static builder through ASSETS.
+function localPaths(xml) {
+  const entries = [...xml.matchAll(/<loc>\s*https:\/\/inchiscm\.com(\/[a-zA-Z0-9_./-]*)\s*<\/loc>/g)].map(m => m[1]);
+  if (!entries.length || entries.length !== (xml.match(/<loc>/g) || []).length ||
+      entries.some(p => p.includes("..") || p.includes("//"))) throw new Error("Invalid sitemap URL");
+  return entries;
+}
+
+export async function inventory(xml, assets) {
+  const index = xml.includes("</sitemapindex>");
+  const entries = localPaths(xml);
+  let paths = entries;
+  if (index) {
+    if (entries.length > 32 || entries.some(path => !path.endsWith(".xml"))) {
+      throw new Error("Invalid sitemap index");
+    }
+    const shards = await Promise.all(entries.map(async path => {
+      const response = await assets.fetch(new Request("https://inchiscm.com" + path));
+      if (!response.ok) throw new Error("Missing sitemap file: " + path);
+      const shard = await response.text();
+      if (!shard.includes("</urlset>")) throw new Error("Invalid sitemap file: " + path);
+      return localPaths(shard);
+    }));
+    paths = shards.flat();
+  } else if (!xml.includes("</urlset>")) {
+    throw new Error("Invalid sitemap format");
+  }
+  if (!paths.includes("/") || paths.length !== new Set(paths).size) {
+    throw new Error("Invalid sitemap inventory");
+  }
+  return paths;
+}
+
 // Scheduled at 00:15 China time. An invalid feed cannot replace the last valid snapshot.
 export async function refresh(env, now = Date.now(), fetcher = fetch) {
   const [feed, sitemap] = await Promise.all([
@@ -61,10 +95,7 @@ export async function refresh(env, now = Date.now(), fetcher = fetch) {
   if (!list.creationTime || !list.prefixes.some(p => p.ipv4Prefix) || !list.prefixes.some(p => p.ipv6Prefix)) {
     throw new Error("Incomplete Google IP ranges");
   }
-  const xml = await sitemap.text();
-  const paths = [...xml.matchAll(/<loc>https:\/\/inchiscm\.com(\/[^<]*)<\/loc>/g)].map(m => m[1]);
-  if (!paths.includes("/") || !xml.includes("</urlset>") || paths.length !== new Set(paths).size ||
-      paths.length !== (xml.match(/<loc>/g) || []).length) throw new Error("Invalid sitemap inventory");
+  const paths = await inventory(await sitemap.text(), env.ASSETS);
   const packed = JSON.stringify(paths);
   const db = env.CRAWL_DB;
   await db.batch([
