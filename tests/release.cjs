@@ -5,6 +5,8 @@ assert.match(read('robots.txt'),/^Allow: \/$/m);
 assert.doesNotMatch(read('robots.txt'),/^Disallow: \/\s*$/m);
 assert.match(read('robots.txt'),/^Sitemap: https:\/\/inchiscm\.com\/sitemap\.xml$/m);
 assert.doesNotMatch(read('_headers'),/noindex|nofollow/i);
+// AMP Bind starts its expression evaluator from a Blob in a dedicated worker.
+assert.match(read('_headers'),/worker-src 'self' blob:;/);
 assert.match(read('_headers'),/cdn\.ampproject\.org/);
 assert.match(read('404.html'),/content="noindex,nofollow"/);
 const names=fs.readdirSync('out',{recursive:true}).filter(n=>n.endsWith('.html')&&n!=='404.html');
