@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 {% if amp %}<script async src="https://cdn.ampproject.org/v0.js"></script>
-{% if p.calc %}<script async custom-element="amp-bind" src="https://cdn.ampproject.org/v0/amp-bind-0.1.js"></script>{% endif %}
+<script async custom-element="amp-install-serviceworker" src="https://cdn.ampproject.org/v0/amp-install-serviceworker-0.1.js"></script>
+{% if p.calc or p.kind=='home' %}<script async custom-element="amp-bind" src="https://cdn.ampproject.org/v0/amp-bind-0.1.js"></script>{% endif %}
 {% if analytics %}<script async custom-element="amp-analytics" src="https://cdn.ampproject.org/v0/amp-analytics-0.1.js"></script>{% endif %}{% endif %}
 <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
 <title>{{ p.seo or p.title }} | Inch is CM</title>
@@ -11,6 +12,10 @@
 <meta name="theme-color" content="#0d6848">
 {% if preview or p.kind=='error' %}<meta name="robots" content="noindex,nofollow">{% endif %}
 <link rel="canonical" href="{{ origin }}{{ p.path }}">
+{% if not portable %}<link rel="manifest" href="/manifest.webmanifest">
+{% if not amp and amp_path %}<link rel="amphtml" href="{{ origin }}{{ amp_path }}">{% endif %}
+{% if not preview %}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&amp;display=swap">{% endif %}{% endif %}
 <meta property="og:title" content="{{ p.seo or p.title }} | Inch is CM">
 <meta property="og:type" content="website"><meta property="og:description" content="{{ p.description or p.summary }}">
 <meta property="og:url" content="{{ origin }}{{ p.path }}"><meta property="og:site_name" content="Inch is CM">
@@ -23,17 +28,15 @@
 {% if amp %}
 <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
 <style amp-custom>{{ css|safe }}
-@media(min-width:1200px){.actions{display:none}}
 </style>
 {% elif portable %}<style>{{ css|safe }}</style>
 {% else %}
-<link rel="preload" as="font" href="/assets/dmsans.woff2" type="font/woff2" crossorigin>
-<link rel="manifest" href="/manifest.webmanifest">
+
 <link rel="stylesheet" href="/assets/site.css">
-{% if p.extra %}<link rel="stylesheet" href="/assets/tools.css">{% endif %}
-{% if p.path in ('/','/inches-to-cm','/cm-to-inches') %}<script defer src="/assets/ruler.js"></script>{% endif %}
+{% if extra %}<link rel="stylesheet" href="/assets/tools.css">{% endif %}
+{% if featured and converter or p.path in ('/','/inches-to-cm','/cm-to-inches') %}<script defer src="/assets/ruler.js"></script>{% endif %}
 {# Deferred scripts run in document order. Register the tools before app.js reads the initial URL. #}
-{% if p.extra %}<script defer src="/assets/tools.js"></script>{% endif %}
+{% if extra %}<script defer src="/assets/tools.js"></script>{% endif %}
 <script defer src="/assets/app.js"></script>
 {% if analytics %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ analytics }}"></script><script defer src="/assets/analytics.js"></script>{% endif %}
 {% endif %}</head>
@@ -42,19 +45,16 @@
 <header class="mast"><div class="shell mast-inner">
 <a class="brand" aria-label="Inch is CM home" href="/">{{ logo|safe }}<span>Inch <i>is</i> CM</span></a>
 <nav class="nav" aria-label="Main">{% for k,url,label in nav %}<a href="{{ url }}"{% if selected==k %} class="active"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-<div class="actions">
-{% if not amp %}<button type="button" class="round" id="find" aria-label="Search tools and guides">{{ icon('Search') }}</button>{% endif %}
 <details class="mobile"><summary aria-label="Navigation menu">{{ icon('Menu') }}</summary>
 <nav aria-label="Mobile">{% for k,url,label in nav %}<a href="{{ url }}">{{ label }}</a>{% endfor %}<a href="/site-map">All tools and guides</a></nav>
 </details>
-</div></div></header>
+</div></header>
 <main id="main" tabindex="-1">{{ content|safe }}</main>
 <footer><div class="shell foot"><a class="brand" href="/">{{ logo|safe }}<span>Inch <i>is</i> CM</span></a>
 <nav aria-label="Footer"><a href="/conversion-methodology">Methodology</a><a href="/site-map">Site map</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-service">Terms</a></nav>
 </div></footer>
-{% if not amp %}<dialog id="finder" aria-label="Find a converter, chart or guide">
-<div class="search-head">{{ icon('Search') }}<input type="search" placeholder="Search tools, sizes and guides" aria-label="Search tools, sizes and guides" autocomplete="off"><button type="button" class="round" aria-label="Close search">{{ icon('X') }}</button></div><div id="matches"></div></dialog>{% endif %}
 {% if amp and analytics %}<amp-analytics type="gtag" data-credentials="include"><script type="application/json">{"vars":{"gtag_id":"{{ analytics }}","config":{"{{ analytics }}":{}}}}</script></amp-analytics>{% endif %}
-{% if portable or p.pair %}<script type="application/json" id="unit-data">{{ live_reference()|tojson }}</script>{% endif %}
+{% if amp %}<amp-install-serviceworker src="{{ origin }}/sw.js" layout="nodisplay"></amp-install-serviceworker>{% endif %}
+{% if portable or (p.pair and not amp) %}<script type="application/json" id="unit-data">{{ live_reference()|tojson }}</script>{% endif %}
 {% if portable %}{{ scripts|safe }}{% endif %}
 </body></html>

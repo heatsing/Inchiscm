@@ -358,6 +358,8 @@ def add_hubs():
                 urls=[p for p,r in pages.items() if r['section']==key and r['kind']==group and not r.get('extra')=='game']
                 if urls:body+='<section><h2>'+label+'</h2>'+listlinks(urls)+'</section>'
             if key=='height':body+='<section><h2>Frequently used heights</h2>'+listlinks(['/5-3-in-cm','/5-7-in-cm','/5-8-in-cm','/6-feet-in-cm'])+'</section>'
+        if key=='length':
+            body+='<p>See <a href="/measurement-guides">measurement guides</a> for practical examples or check <a href="/conversion-methodology">how conversions are calculated and rounded</a>.</p>'
         add(hubs[key][0],title,desc,key,'hub',body)
     add('/conversion-methodology','Conversion methodology','One international inch is exactly 2.54 centimeters. We keep the full value until the display step.','site','policy',
         '<h2>Reference units</h2><p>One foot equals 12 inches and one yard equals 3 feet. We use the international foot, not the historical US survey foot.</p>'+table(['Unit','Equivalent'],[('1 inch','25.4 mm'),('1 foot','0.3048 m'),('1 yard','0.9144 m'),('1 mile','1,609.344 m')])+'<p>Source: <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9">NIST Guide to the SI, conversion factors</a>.</p><h2>Precision and diagrams</h2><p>Decimal displays are rounded for readability. Fractional ruler marks use the nearest requested division. Diagrams illustrate proportions and do not measure physical lengths on the display.</p>',related=['/how-to-round-measurements','/measurement-accuracy-vs-precision'])
@@ -410,6 +412,7 @@ def complete_mapping():
             if dest!=p and dest in pages and dest not in clean:clean.append(dest)
         r['related']=clean[:6]
 def make():
+    from length_directory import direction_pages
     pages.clear();merged.clear()
     add_numbers()
     for spec in extra_pages(sorted(extras), factors, number):
@@ -418,6 +421,9 @@ def make():
     add_library()
     add_special_results(pages,merged)
     add_tools()
+    for path,a,b,d in direction_pages():
+        add(path,d['title'],d['summary'],'length','tool',description=d['description'],
+            direction=d,units=(a,b))
     add_hubs()
     complete_mapping()
     return pages,merged

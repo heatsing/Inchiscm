@@ -5,14 +5,23 @@ from catalog import factors, names, number, pairs, read
 SINGULAR = dict(zip(names, ('Inch','Centimeter','Millimeter','Foot','Meter','Yard','Kilometer','Mile')))
 PROFILES = read('unit_profiles')
 CONTEXT = read('context_profiles')
-# Keep this list finite. Directions without a dedicated page use the existing
-# universal tool. The fragment is a calculator preset, never a new page.
+# Reuse the original dedicated routes for pairs in the two curated lists.
+DIRECTORY_PAIRS={
+    ('km','mi'):'/km-to-miles',('mi','km'):'/miles-to-km',
+    ('m','yd'):'/meters-to-yards',('yd','m'):'/yards-to-meters',
+}
+for a,b in [('cm','km'),('mm','ft'),('m','mi'),('ft','mi'),('yd','ft'),
+            ('in','m'),('mm','m'),('km','m'),('in','yd'),('yd','mi')]:
+    for x,y in ((a,b),(b,a)):
+        DIRECTORY_PAIRS[x,y]=f'/{SINGULAR[x].lower()}-to-{SINGULAR[y].lower()}'
+DIRECTORY_PAIRS['in','mi']='/inch-to-mile'
 POPULAR = [('cm','in'),('in','cm'),('mm','in'),('in','mm'),('m','ft'),('ft','m'),
            ('km','mi'),('mi','km'),('cm','ft'),('ft','cm'),('in','ft'),('ft','in'),
            ('m','yd'),('yd','m'),('mm','cm'),('cm','mm'),('m','cm'),('cm','m')]
 VALUES = ['0.01','0.1','1','2','3','5','10','20','24','50','100','1000']
 
 def url(a,b):
+    if (a,b) in DIRECTORY_PAIRS: return DIRECTORY_PAIRS[a,b]
     if (a,b)==('ft','cm'): return '/feet-to-cm'
     if (a,b)==('cm','ft'): return '/cm-to-feet-and-inches'
     if (a,b) in pairs.values(): return next(k for k,pair in pairs.items() if pair==(a,b))

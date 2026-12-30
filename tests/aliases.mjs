@@ -159,7 +159,7 @@ test("The preview sitemap inventory contains every preserved URL, never a redire
     assert.ok(!urls.has(path) && !paths.has(path),path);
     assert.ok(existsSync(new URL('../out'+path+'.html',import.meta.url)));
   }
-  assert.equal(urls.size,612);
+  assert.equal(urls.size,722);
   assert.ok(urls.has('/170-cm-in-inches'));
   assert.equal(paths.get('/170-cm-to-inches'),'/170-cm-in-inches');
   for(const path of data("legacy")) assert.ok(paths.has(path) || urls.has(path) || secondary.has(path), path);

@@ -114,7 +114,6 @@ test('All standalone presets and legacy redirects also work in the offline previ
     beforeParse(win){
       win.scrollTo=()=>{};
       win.HTMLElement.prototype.scrollIntoView=()=>{};
-      win.HTMLDialogElement.prototype.showModal=function(){this.open=true};
     }
   });
   t.after(()=>w.close());
@@ -128,24 +127,6 @@ test('All standalone presets and legacy redirects also work in the offline previ
     await once(w,'hashchange'); // preview redirects via location.replace()
     assert.equal(w.location.hash,'#'+target);
     check(w,target,result);
-  }
-  w.document.querySelector('#find').click();
-  const field=w.document.querySelector('#finder input');
-  for(const [q,dest] of [
-    ['1/8 inch to cm','/fraction-1-8-inch-to-cm'],
-    ['5 / 64 in to mm','/fraction-5-64-inch-to-mm'],
-    ['1.25 inches in mm','/1-25-inches-in-mm'],
-    ['1 mm to inches','/1-mm-in-inches'],
-    ['1 foot to cm','/1-foot-to-cm'],
-    ['2.5 meters to feet','/2-5-meters-in-feet'],
-    ['55 × 40 × 23 cm to inches','/dimensions/55x40x23-cm-to-inches'],
-    ['24 vs 27 inch monitor','/24-vs-27-inch-monitor-dimensions'],
-    ['3440 × 1440 aspect ratio','/3440x1440-aspect-ratio-explained'],
-    ['https://inchiscm.com/screen-size-converter#screen=27,4:3','/screen-size-converter#screen=27,4:3']
-  ]){
-    field.value=q;
-    field.dispatchEvent(new w.Event('input'));
-    assert.equal(w.document.querySelector('#matches a')?.getAttribute('href'),'#'+dest,q);
   }
   assert.deepEqual(errors,[]);
 });

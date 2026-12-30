@@ -7,19 +7,23 @@ from lxml import html, etree
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import OUT, ORIGIN, ROOT, output
-from catalog import legacy, preserve, make, link_only, anchors
+from build import OUT, ORIGIN, ROOT, output, AMP_ALTERNATES
+from catalog import legacy, preserve, make, link_only, anchors, home_measurements
 from measurement_routes import sitemap_bucket
 
 pages, redirects = make()
 assert len(preserve)==234 and preserve <= pages.keys()
 assert len(legacy)==len(set(legacy))==872
 assert not redirects.keys() & pages.keys()
-assert set(legacy) == (set(pages) - {'/length-converter'}) | set(redirects)
-assert len(set(legacy) & pages.keys())==629 and len(redirects)==243
-assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')}
+assert len(pages)==740
+new_paths=set(pages)-set(legacy)-{'/length-converter'}
+assert len(new_paths)==85 and all(pages[p]['units']==('in','ext') for p in new_paths)
+assert set(legacy) == (set(pages) - new_paths - {'/length-converter'}) | set(redirects)
+assert len(set(legacy) & pages.keys())==654 and len(redirects)==218
+assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(amp)==605
+assert len(amp)==606 and len(AMP_ALTERNATES)==16
+assert len(amp & pages.keys())==590 and set(AMP_ALTERNATES.values())==amp-pages.keys()
 production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
 assert ('Disallow: /' in robots)==(not production)
@@ -37,6 +41,7 @@ for path,record in pages.items():
     text=output(path).read_text(encoding='utf8')
     doc=html.fromstring(text)
     assert len(doc.xpath('//main'))==1
+    assert not doc.xpath('//*[@id="find" or @id="finder"]|//input[@type="search"]'),path
     for menu in ('Main','Mobile'):
         links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
         assert '/conversion-charts' not in links,(path,menu)
@@ -52,18 +57,35 @@ for path,record in pages.items():
     assert ('G-M2SG4928RK' in text)==production
     assert ('amp' in doc.attrib)==(path in amp)
     assert not any(t in text.lower() for t in ['/_next/', '__next_data__', 'turbopack','react-dom','&lt;ul class=','&lt;svg ']),path
+    if production:
+        assert doc.xpath('//link[starts-with(@href,"https://fonts.googleapis.com/css2?") and @rel="stylesheet"]'),path
+    assert doc.xpath('//link[@rel="manifest"]/@href')==['/manifest.webmanifest']
+    expected_alt=[ORIGIN+AMP_ALTERNATES[path]] if path in AMP_ALTERNATES else []
+    assert doc.xpath('//link[@rel="amphtml"]/@href')==expected_alt,path
+    if expected_alt:
+        other=html.fromstring(output(AMP_ALTERNATES[path]).read_text())
+        assert 'amp' in other.attrib and other.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+path]
+        assert other.xpath('//h1/text()')==doc.xpath('//h1/text()')
+        assert other.xpath('//amp-install-serviceworker')
+        assert other.xpath('//main//h2/text()')==doc.xpath('//main//h2/text()'),path
     if path in amp:
+        assert doc.xpath('//amp-install-serviceworker')
         assert all(u.startswith('https://cdn.ampproject.org/') for u in doc.xpath('//script/@src'))
     if path=='/':
         assert doc.xpath('//div[contains(@class,"home-links")]//h2/text()')==['More measurement tools']
         assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==6
-    if record['related']:
-        assert len(doc.xpath('//section[@class="related"]//a')) == len(record['related']),path
+    assert not doc.xpath('//section[@class="related"]')
+    assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
+    assert len(doc.xpath('//*[@data-popular]/a'))==38 and len(doc.xpath('//*[@data-others]/a'))==91
+    if path=='/length-converter':
+        assert doc.xpath('//nav[@class="crumb"]/a/text()')==['Home','Length']
     pageids=doc.xpath('//@id')
     assert len(set(pageids))==len(pageids),path
     ids[path]=set(pageids)
     schema=json.loads(doc.xpath('//script[@type="application/ld+json"]/text()')[0])['@graph']
     assert schema[0]['url']==ORIGIN+path
+    if path=='/length-converter':
+        assert [i['name'] for i in schema[1]['itemListElement']]==['Home','Length','Length converter']
     if path!='/':
         assert schema[1]['itemListElement'][-1]['item']==ORIGIN+path
         assert all(urlsplit(item['item']).path in pages for item in schema[1]['itemListElement'])
@@ -108,7 +130,7 @@ def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
 shards=locs(OUT/'sitemap.xml')
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]
-assert len(urls)==len(set(urls))==612
+assert len(urls)==len(set(urls))==722
 assert set(urls)==pages.keys()-link_only
 assert len(link_only)==18 and not link_only & preserve and preserve<=set(urls)
 for group in anchors.values(): assert set(group.values())<=set(urls)

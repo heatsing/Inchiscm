@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
-test('Definitions and examples follow all 56 directions without making new pages',async t=>{
+test('Common measurements open prefilled tools and examples follow all 56 directions',async t=>{
   const errors=[],vc=new VirtualConsole();
   vc.on('jsdomError',e=>errors.push(String(e)));
   const file=readFileSync(new URL('../review/Inchiscm-V4-Preview.html',import.meta.url),'utf8');
@@ -14,14 +14,56 @@ test('Definitions and examples follow all 56 directions without making new pages
   await once(w,'load');
   const $=s=>w.document.querySelector(s),all=s=>Array.from(w.document.querySelectorAll(s));
   const go=async href=>{const done=once(w,'hashchange');w.location.hash=href;await done;};
+  const fill=(selector,value)=>{
+    $(selector).value=value;
+    $(selector).dispatchEvent(new w.Event('input',{bubbles:true}));
+  };
   const common=all('.common-measurements a');
   assert.equal(common.length,15);
   assert.equal(new Set(common.map(a=>a.getAttribute('href'))).size,15);
+  let heightCount=0;
   for(const a of common){
     await go(a.getAttribute('href'));
-    assert.equal($('main h1').textContent.trim(),a.textContent.trim());
-    assert.ok($('.single-calc input'));
+    const label=a.textContent.trim();
+    assert.equal($('main h1').textContent.trim(),label);
+    assert.equal($('.single-calc'),null,label);
+    const height=/^(\d+)′(\d+)″ in cm$/.exec(label);
+    if(height){
+      heightCount++;
+      const [,ft,inch]=height;
+      const cm=String((12*Number(ft)+Number(inch))*254/100);
+      const check=()=>{
+        assert.equal($('[data-mode=ft]').getAttribute('aria-pressed'),'true',label);
+        assert.equal($('[name=feet]').value,ft,label);
+        assert.equal($('[name=inches]').value,inch,label);
+        assert.equal($('[name=cm]').value,cm,label);
+        assert.equal($('.tb-output strong').textContent,cm+' cm',label);
+        assert.ok($('.tb-figure svg'),label);
+      };
+      check();
+      $('[data-mode=cm]').click();
+      assert.equal($('.tb-output strong').textContent,ft+' ft '+inch+' in',label);
+      fill('[name=cm]','152.4');
+      assert.equal($('.tb-output strong').textContent,'5 ft 0 in',label);
+      $('[data-reset]').click();
+      check();
+    }else{
+      const [,raw,unit]=/^(\d+) (inch|inches|cm) to (?:cm|inches)$/.exec(label);
+      const metric=unit==='cm',from=metric?'cm':'in',to=metric?'in':'cm';
+      const converted=String(Number((metric?raw/2.54:raw*2.54).toFixed(6)));
+      const values=()=>['fromUnit','fromVal','toUnit','toVal'].map(key=>$('#'+key).value);
+      const expected=[from,raw,to,converted];
+      assert.deepEqual(values(),expected,label);
+      assert.ok($('#ruler svg')&&$('.convert .copy')&&!$('.live-ruler').hidden,label);
+      $('.convert .swap').click();
+      assert.deepEqual(values(),[to,converted,from,raw],label);
+      fill('#fromVal','2.5');
+      assert.equal($('#toVal').value,metric?'6.35':'0.984252',label);
+      $('.convert .reset').click();
+      assert.deepEqual(values(),expected,label);
+    }
   }
+  assert.equal(heightCount,5);
   await go('#/length-converter#from=in&to=km&value=15');
   assert.equal($('#answer').textContent,'15 in = 0.000381 km');
   assert.equal($('#ref-heading').textContent,'Inch to Kilometer Conversion Table');

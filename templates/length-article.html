@@ -1,0 +1,31 @@
+{% set d=p.direction %}
+{% for unit in d.profiles %}
+<section class="unit-profile">
+<h2>{{ unit.name }}</h2>
+<p><strong>{{ unit.basis or 'Definition' }}</strong> <span>{{ unit.definition }}</span></p>
+{% if unit.history %}<p><strong>History and origin</strong> <span>{{ unit.history }}</span></p>{% endif %}
+{% if unit.use %}<p><strong>Current use</strong> <span>{{ unit.use }}</span></p>{% endif %}
+</section>
+{% endfor %}
+<section class="lookup">
+<h2 id="direction-table">{{ d.heading }} Conversion Table</h2>
+<div class="table-wrap">
+<table aria-labelledby="direction-table">
+<thead><tr><th scope="col">{{ d.source_name }} [{{ d.a }}]</th><th scope="col">{{ d.target }}{% if d.symbol %} [{{ d.symbol }}]{% endif %}</th></tr></thead>
+<tbody>
+{% for x,sign,y in d.rows %}<tr><th scope="row">{{ x }}</th><td>{% if sign=='≈' %}≈ {% endif %}{{ y }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+<section class="explain">
+<h2>How to Convert {{ d.heading }}</h2>
+<div class="unit-factors"><span>{{ d.forward }}</span><span>{{ d.reverse }}</span></div>
+<p>{% if d.divide %}Divide the value in {{ d.source_name|lower }} by {{ d.operand }}.{% else %}Multiply the value in {{ d.source_name|lower }} by {{ d.operand }}.{% endif %} Reverse the calculation by {% if d.divide %}multiplying{% else %}dividing{% endif %} by the same factor.</p>
+<h3>Example with {{ d.sample }} {{ d.a }}</h3>
+<p class="rule">{{ d.sample }} {{ d.a }} {{ d.operator }} {{ d.operand }} {{ d.answer_sign }} {{ d.answer }} {{ d.unit }}</p>
+<p>{{ d.tip }}</p>
+{% if d.rounded %}<p class="reference">The ≈ sign marks a rounded or approximate value. The table uses the full conversion factor before rounding.</p>{% endif %}
+<div class="reference"><a href="{{ d.source }}">{{ d.source_label }}</a></div>
+</section>

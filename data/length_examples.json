@@ -1,0 +1,498 @@
+{
+  "cm to inches": {
+    "amount": "170",
+    "tip": "A height form may ask for total inches or separate feet and inches. For separate boxes, take out groups of 12 inches and put the remainder in the second box."
+  },
+  "inches to cm": {
+    "amount": "24",
+    "tip": "Measure the shelf from one outer edge to the other. If the listing gives the usable space between the uprights, add both upright widths before comparing it with a wall opening."
+  },
+  "mm to inches": {
+    "amount": "12.7",
+    "tip": "For a drill bit, compare the converted diameter with the fractions on the bit case. A decimal ending in .5 falls exactly on a half-inch mark."
+  },
+  "inches to mm": {
+    "amount": "0.375",
+    "tip": "A drawing marked 3/8 inch can be entered as 0.375. Keep the decimal millimeters when comparing the hole diameter with a caliper reading."
+  },
+  "meters to feet": {
+    "amount": "2.7",
+    "tip": "For a ceiling height, measure from the finished floor to the lowest obstruction. Multiply the fractional part of the result by 12 to find the remaining inches."
+  },
+  "feet to meters": {
+    "amount": "13.5",
+    "tip": "A room measuring 13 feet 6 inches is 13.5 feet in decimal form. Divide the inch portion by 12 before adding it to the feet."
+  },
+  "km to miles": {
+    "amount": "5",
+    "tip": "Use the full course distance for a race. To work out your time per mile, divide the finish time by the unrounded distance in miles."
+  },
+  "miles to km": {
+    "amount": "26.2",
+    "tip": "When tracing a driving route, subtract the starting odometer reading from the ending reading first. Converting the difference avoids rounding twice."
+  },
+  "cm to feet": {
+    "amount": "183",
+    "tip": "Decimal feet can look like a height written in feet and inches. For example, the .25 in 5.25 feet represents 3 inches."
+  },
+  "feet to cm": {
+    "amount": "5.75",
+    "tip": "For a height of 5 feet 9 inches, the extra 9 inches make three quarters of a foot. Enter 5.75 to include the full height."
+  },
+  "inches to feet": {
+    "amount": "84",
+    "tip": "If a curtain label gives the length in inches, measure from the intended hanging point to the hem. Match that distance to the drop in feet."
+  },
+  "feet to inches": {
+    "amount": "6.25",
+    "tip": "Use total inches to mark equal shelf positions on a tall panel. Divide the converted length by the number of spaces, including any gaps at the ends."
+  },
+  "meters to yards": {
+    "amount": "2.5",
+    "tip": "For a sewing pattern sold in meters, check that the fabric bolt has the specified width. Round up to the shop’s cutting increment after converting the total yardage."
+  },
+  "yards to meters": {
+    "amount": "100",
+    "tip": "To compare pool workouts, count each one-way length separately. Four lengths in a 25-yard pool add up to 100 yards."
+  },
+  "mm to cm": {
+    "amount": "297",
+    "tip": "When matching a print to a frame, convert both paper edges separately. The frame’s visible opening may be smaller than the paper it holds."
+  },
+  "cm to mm": {
+    "amount": "4.8",
+    "tip": "To check whether new drawer pulls fit, measure from the center of one screw hole to the center of the other. Hardware drawings usually call this the center spacing."
+  },
+  "cm to m": {
+    "amount": "240",
+    "tip": "For a rug, convert the length and width separately before multiplying to get square meters. Dividing a square-centimeter area by 100 would leave the result too large."
+  },
+  "m to cm": {
+    "amount": "1.85",
+    "tip": "On a metric tape, the digits after the decimal point in a reading such as 1.85 m account for the 85 centimeters beyond the first meter."
+  },
+  "cm to km": {
+    "amount": "250000",
+    "tip": "For a paper map, multiply the ruler reading by the scale factor first. A 5 cm line at a scale of 1 to 50,000 represents 250,000 centimeters on the ground."
+  },
+  "km to cm": {
+    "amount": "2.4",
+    "tip": "To draw a route on a scale plan, convert the real distance to centimeters first. Divide that figure by the number of ground centimeters represented by one centimeter on paper."
+  },
+  "mm to feet": {
+    "amount": "2440",
+    "tip": "A panel specified in millimeters may come close to a whole number of feet. Keep the surplus or shortfall visible when checking whether an uncut sheet fits."
+  },
+  "feet to mm": {
+    "amount": "8",
+    "tip": "For a cut list, convert the full stock length first. Subtract the material lost to each saw cut in millimeters before dividing the remainder among the pieces."
+  },
+  "meters to miles": {
+    "amount": "1600",
+    "tip": "Four laps of a 400-meter track give 1,600 meters. The difference between that result and one mile explains why a mile finish is slightly farther along the track."
+  },
+  "miles to meters": {
+    "amount": "3.1",
+    "tip": "For interval training, divide the converted route length by the length of one lap in meters. Keep the fractional lap if you need to place a finish marker."
+  },
+  "feet to miles": {
+    "amount": "2640",
+    "tip": "When adding trail sections, use the distances along the path. Elevation gain is also often listed in feet, but it describes a different measurement."
+  },
+  "miles to feet": {
+    "amount": "0.35",
+    "tip": "For a fractional mile between two signs, use the distance along the road. A straight line drawn between them can cut across bends."
+  },
+  "yards to feet": {
+    "amount": "12",
+    "tip": "To estimate edging sold by the foot, include all sides of the garden bed and subtract any openings. Convert the combined perimeter once."
+  },
+  "feet to yards": {
+    "amount": "45",
+    "tip": "For a strip of carpet runner, measure the length along the path it will cover. If the price is per square yard, you also need the runner’s width."
+  },
+  "inches to meters": {
+    "amount": "96",
+    "tip": "For a roll of cable, include slack at both ends in the inch total. Convert that total before comparing it with the length printed on the reel."
+  },
+  "meters to inches": {
+    "amount": "1.2",
+    "tip": "When laying out a metric spacing with an inch tape, mark each position from the same starting edge. Repeatedly adding a rounded spacing can shift the last mark."
+  },
+  "mm to m": {
+    "amount": "1250",
+    "tip": "To combine pipe sections listed in millimeters, subtract the overlap at each joint. The remaining distance is the installed length to convert."
+  },
+  "m to mm": {
+    "amount": "0.825",
+    "tip": "A dimension written as 0.825 m keeps all three decimal places when expressed in whole millimeters. Check the unit label before entering it in a drawing program."
+  },
+  "km to m": {
+    "amount": "3.75",
+    "tip": "For course markers, subtract successive kilometer readings before converting each gap. The result gives the distance between those markers in meters."
+  },
+  "m to km": {
+    "amount": "750",
+    "tip": "A short walk can be entered as a fraction of a kilometer in a route planner. Keep the leading zero for distances below one kilometer."
+  },
+  "inches to yards": {
+    "amount": "54",
+    "tip": "A bolt marked 54 inches wide describes the distance across the fabric. To order yardage, measure how far the pattern pieces extend along the roll."
+  },
+  "yards to inches": {
+    "amount": "2.25",
+    "tip": "For ribbon sold by the yard, add the two tails and the material needed for the knot to each cut length. Divide the total inches by that figure to count complete pieces."
+  },
+  "yards to miles": {
+    "amount": "880",
+    "tip": "When a course is measured in yards, add all laps before converting. A half-mile checkpoint falls at 880 yards."
+  },
+  "miles to yards": {
+    "amount": "1.5",
+    "tip": "To lay out a shuttle route in yards, divide the converted mileage by the length of one leg. A trip out and back covers two legs."
+  },
+  "Inch to Decimeter": {
+    "amount": "15",
+    "tip": "A decimeter covers ten centimeter divisions on a ruler. Use full groups of ten and the remaining centimeters to check the decimal part."
+  },
+  "Inch to Micrometer": {
+    "amount": "0.0025",
+    "tip": "When a feeler gauge is marked in thousandths of an inch, enter the blade thickness in inches. A reading of 2.5 thousandths goes in as 0.0025."
+  },
+  "Inch to Nanometer": {
+    "amount": "0.000001",
+    "tip": "For a thin layer reported in microinches, move the decimal point six places left to get the inch input. One microinch corresponds to 25.4 nanometers."
+  },
+  "Inch to Mile": {
+    "amount": "31680",
+    "tip": "For a bicycle wheel, multiply the measured distance of one complete revolution in inches by the revolution count. Use the full product to get the distance traveled in miles."
+  },
+  "Inch to Light Year": {
+    "amount": "120",
+    "tip": "A light-year measures distance. If a chart lists both light travel time and distance, use the distance column when comparing the result."
+  },
+  "Inch to Break": {
+    "amount": "48",
+    "tip": "Use this result only to reproduce the cited conversion table. Check the original source for a length definition before comparing measurements given in breaks."
+  },
+  "Inch to Exameter": {
+    "amount": "100000000",
+    "tip": "When checking a scientific data file, keep the capital E in Em. The exa prefix scales meters by a factor of ten to the eighteenth power."
+  },
+  "Inch to Petameter": {
+    "amount": "25000000",
+    "tip": "Capitalization matters when copying the result into a spreadsheet. Pm stands for petameters, while pm stands for picometers."
+  },
+  "Inch to Terameter": {
+    "amount": "5000000",
+    "tip": "For a spreadsheet that mixes terameters and kilometers, enter the kilometer value divided by one billion in the Tm column. This puts both lengths on the same scale."
+  },
+  "Inch to Gigameter": {
+    "amount": "40000000",
+    "tip": "On a diagram with a scale of one gigameter per printed inch, even a thousandth of an inch represents a thousand kilometers. Apply the diagram’s scale before converting a drawn line to its real length."
+  },
+  "Inch to Megameter": {
+    "amount": "1000000",
+    "tip": "A megameter equals 1,000 kilometers, so even a million inches give less than one megameter. Write Mm with an uppercase M to distinguish it from mm."
+  },
+  "Inch to Hectometer": {
+    "amount": "12000",
+    "tip": "For field markers set 100 meters apart, the whole part of the result counts complete intervals. Multiply the fraction by 100 for the remaining meters."
+  },
+  "Inch to Dekameter": {
+    "amount": "600",
+    "tip": "Use dam for a ten-meter length and dm for a tenth of a meter. Confusing the two changes the distance by a factor of 100."
+  },
+  "Inch to Micron": {
+    "amount": "0.004",
+    "tip": "For film thickness, check whether the specification describes one layer or a folded pair. A micron is the same length as a micrometer, written µm."
+  },
+  "Inch to Picometer": {
+    "amount": "0.000002",
+    "tip": "If a measurement report gives a spacing in nanometers, multiply that number by 1,000 to compare it with the picometer result."
+  },
+  "Inch to Femtometer": {
+    "amount": "0.00001",
+    "tip": "A value in femtometers has 1,000 times as many units as the same distance in picometers. Use this relation to check the exponent on a very small spacing."
+  },
+  "Inch to Attometer": {
+    "amount": "0.000003",
+    "tip": "For a table of very small length increments, keep the exponent when transferring a result. An attometer is one thousandth of a femtometer."
+  },
+  "Inch to Megaparsec": {
+    "amount": "12000000",
+    "tip": "When a distance column is labeled Mpc, divide a comparison value in parsecs by one million before comparing the two entries."
+  },
+  "Inch to Kiloparsec": {
+    "amount": "3600000",
+    "tip": "Check the unit on both axes of a distance plot. A scale bar marked 2 kpc spans 2,000 parsecs, even if the plotted coordinates are given in parsecs."
+  },
+  "Inch to Parsec": {
+    "amount": "720000",
+    "tip": "A distance reported in parsecs can be compared with one in astronomical units by multiplying the parsec count by 648,000 and dividing by π. Keep the extra digits until the last step."
+  },
+  "Inch to Astronomical Unit": {
+    "amount": "500000000",
+    "tip": "For an orbital diagram, choose the same starting point for both distances. The distance from a planet’s center to a point directly above its surface includes the planet’s radius."
+  },
+  "Inch to League": {
+    "amount": "95040",
+    "tip": "This calculation takes a league as three international miles. For a journey described in an older travel account, check the author’s definition before comparing distances."
+  },
+  "Inch to Nautical League (UK)": {
+    "amount": "109440",
+    "tip": "An older chart may define each nautical mile as 6,080 feet. Use the UK league here only when the chart follows that convention for all three miles."
+  },
+  "Inch to Nautical League (international)": {
+    "amount": "218740",
+    "tip": "To compare the result with a route in international nautical miles, multiply the number of leagues by three. The reference length for one league is 5,556 meters."
+  },
+  "Inch to League (statute)": {
+    "amount": "190080",
+    "tip": "The statute league here uses three historical US survey miles. A distance of exactly three international miles will therefore come out slightly below one statute league."
+  },
+  "Inch to Nautical Mile (UK)": {
+    "amount": "36480",
+    "tip": "Use the chart legend to identify the former 6,080-foot nautical mile. A chart specifying 1,852 meters per nautical mile calls for the international option."
+  },
+  "Inch to Nautical Mile (international)": {
+    "amount": "100000",
+    "tip": "For a marine chart, apply the printed scale to the ruler distance first. Divide the equivalent ground distance in meters by 1,852 to check the answer."
+  },
+  "Inch to Mile (statute)": {
+    "amount": "126720",
+    "tip": "For a US land description using the historical survey foot, retain extra decimal places in the mileage. A result rounded to whole miles can hide the difference from a modern road distance."
+  },
+  "Inch to Mile (US Survey)": {
+    "amount": "633600",
+    "tip": "Enter modern international inches here. If the source already gives US survey inches, divide that count by 63,360 to stay within the same survey system."
+  },
+  "Inch to Mile (Roman)": {
+    "amount": "87390",
+    "tip": "For distances between milestones, treat the result as an estimate under the table’s 58,260-inch convention. Check whether the text you are studying gives its own mile length."
+  },
+  "Inch to Kiloyard": {
+    "amount": "90000",
+    "tip": "A distance in kiloyards can be checked by counting groups of 1,000 yards. Leave any remaining yards as a decimal fraction of a group."
+  },
+  "Inch to Furlong": {
+    "amount": "47520",
+    "tip": "For a race distance, add the full length along the course before converting. Each eighth of an international mile contributes one furlong."
+  },
+  "Inch to Furlong (US Survey)": {
+    "amount": "15840",
+    "tip": "When comparing an older survey with a modern measurement, keep all digits until you have added the boundary segments. The survey furlong is slightly longer than the international one."
+  },
+  "Inch to Chain": {
+    "amount": "1980",
+    "tip": "A chain contains 100 links. To read a decimal chain result as chains and links, multiply just its fractional part by 100."
+  },
+  "Inch to Chain (US Survey)": {
+    "amount": "7920",
+    "tip": "For a boundary listed in survey chains, compare against lengths based on the US survey foot. Mixing the two foot definitions can shift a long boundary by a measurable amount."
+  },
+  "Inch to Rope": {
+    "amount": "360",
+    "tip": "For a record using a rope as a unit of length, first check what length the writer assigns it. This example assumes a 240-inch rope."
+  },
+  "Inch to Rod": {
+    "amount": "594",
+    "tip": "For fence frontage, compare the length along the boundary with the rod count. A rod here is 16 feet 6 inches, so four rods span one chain."
+  },
+  "Inch to Rod (US Survey)": {
+    "amount": "3960",
+    "tip": "Survey rods use the historical US survey foot. If a plat also gives the line in survey chains, check for four survey rods per chain."
+  },
+  "Inch to Perch": {
+    "amount": "495",
+    "tip": "Check whether the deed describes a boundary line or a parcel area. This result applies to a linear perch, while square perches require an area calculation."
+  },
+  "Inch to Pole": {
+    "amount": "990",
+    "tip": "When retracing a boundary in poles, convert each straight segment separately if the direction changes. Adding their lengths gives the path along the boundary."
+  },
+  "Inch to Fathom": {
+    "amount": "180",
+    "tip": "For a depth recorded in fathoms and feet, multiply the fractional fathom by six to recover the extra feet. Keep the same reference water level when comparing depths."
+  },
+  "Inch to Fathom (US Survey)": {
+    "amount": "7200",
+    "tip": "If a depth log specifies US survey feet, each survey fathom groups six of those feet. Confirm the foot definition before comparing the result with a modern depth reading."
+  },
+  "Inch to Ell": {
+    "amount": "112.5",
+    "tip": "To reconstruct a cloth order, check the ell length recorded by the seller. This example uses 45 inches for each ell, and other regional measures can give a different yardage."
+  },
+  "Inch to Foot (US Survey)": {
+    "amount": "120000",
+    "tip": "A modern tape marked in inches and a survey record in feet may use different standards. For a legacy map, check its unit metadata before applying the survey-foot conversion."
+  },
+  "Inch to Link": {
+    "amount": "39.6",
+    "tip": "A tape reading that falls between chain marks can be recorded in links. Divide the link count by 100 to express the same short offset in chains."
+  },
+  "Inch to Link (US Survey)": {
+    "amount": "792",
+    "tip": "A survey link is one hundredth of a survey chain. Keep the fractional link when comparing the end of a modern tape with a historical station mark."
+  },
+  "Inch to Cubit (UK)": {
+    "amount": "54",
+    "tip": "For a reconstruction using the 18-inch British cubit, lay out the full span on a tape. Measuring from your elbow to your fingertips can give a different length."
+  },
+  "Inch to Hand": {
+    "amount": "62",
+    "tip": "A horse measuring 62 inches at the withers stands 15 hands and 2 inches. The decimal result is 15.5 hands, while horse-height notation writes those same measurements as 15.2 hands."
+  },
+  "Inch to Span (cloth)": {
+    "amount": "27",
+    "tip": "To reproduce a fabric width described in cloth spans, mark every 9 inches along a ruler. The distance between outstretched fingers varies from person to person."
+  },
+  "Inch to Finger (cloth)": {
+    "amount": "13.5",
+    "tip": "For a strip of trim, compare the measured length with the 4.5-inch cloth finger. The smaller fingerbreadth uses a separate definition."
+  },
+  "Inch to Nail (cloth)": {
+    "amount": "6.75",
+    "tip": "An old cutting list may give a length in yards and nails. With a 2.25-inch cloth nail, 16 nails make up a yard."
+  },
+  "Inch to Inch (US Survey)": {
+    "amount": "500000",
+    "tip": "Both units use the word inch, so label each column of a comparison sheet explicitly. Over 500,000 modern inches, the survey-inch count is lower by one."
+  },
+  "Inch to Barleycorn": {
+    "amount": "0.5",
+    "tip": "Use barleycorns to compare the difference between two shoe lengths. A shoe-size number also depends on where the particular sizing scale begins."
+  },
+  "Inch to Mil": {
+    "amount": "0.006",
+    "tip": "A sheet listed as 6 mil thick measures 0.006 inch. A metric label marked mm gives the thickness in millimeters, so check the unit before comparing two rolls."
+  },
+  "Inch to Microinch": {
+    "amount": "0.000032",
+    "tip": "For a surface finish specified in microinches, keep the roughness parameter with the converted value. A conversion changes the length unit while preserving the original measurement method."
+  },
+  "Inch to Angstrom": {
+    "amount": "0.00002",
+    "tip": "When comparing two wavelength tables, check the column heading for Å or nm. Ten angstroms cover the same distance as one nanometer."
+  },
+  "Inch to Atomic Unit of Length": {
+    "amount": "0.000005",
+    "tip": "For a coordinate file marked “a.u.,” confirm that the column describes a length. The conversion here uses the Bohr radius as its length scale."
+  },
+  "Inch to X-unit": {
+    "amount": "0.000008",
+    "tip": "Use this estimate only for comparison with the referenced X-unit table. For a wavelength record that identifies a particular reference line, use the corresponding definition."
+  },
+  "Inch to Fermi": {
+    "amount": "0.000004",
+    "tip": "A length listed in fermis has the same numerical value in femtometers. Keep that number unchanged if a comparison table uses the symbol fm."
+  },
+  "Inch to Arpent": {
+    "amount": "3456",
+    "tip": "This example uses 2,304 inches for a linear arpent. For a land record, check both the local unit length and whether the entry describes frontage or area."
+  },
+  "Inch to Pica": {
+    "amount": "3.5",
+    "tip": "For a page column, subtract the margins and gutter before converting the available width to picas. A half pica contributes six points to a layout measurement."
+  },
+  "Inch to Point": {
+    "amount": "0.25",
+    "tip": "To set a paragraph gap in a layout editor, convert the desired space in inches to digital points. The visible height of a letter can differ from the font’s point size."
+  },
+  "Inch to Twip": {
+    "amount": "0.75",
+    "tip": "A document margin stored in twips can be checked against a ruler in inches. If the editor displays points, divide the twip count by 20."
+  },
+  "Inch to Aln": {
+    "amount": "48",
+    "tip": "When checking a textile ledger, look for a local definition of the aln. Treat the result as an approximation based on the cited table until that definition is known."
+  },
+  "Inch to Famn": {
+    "amount": "144",
+    "tip": "For a length given in famn, compare the original reference scale with the table’s approximate 70.13 inches per unit. A differently defined famn changes the result."
+  },
+  "Inch to Caliber": {
+    "amount": "0.32",
+    "tip": "Here the scale counts hundredths of an inch. Confirm the meaning of “caliber” in the source before treating a label as a measured diameter."
+  },
+  "Inch to Centiinch": {
+    "amount": "0.875",
+    "tip": "An instrument marked in hundredths of an inch has one centiinch per division. A half division corresponds to 0.005 inch."
+  },
+  "Inch to Ken": {
+    "amount": "166.8",
+    "tip": "To interpret the bay spacing on a plan, check the distance between adjacent centerlines. The example uses the table’s 83.4-inch ken, which may differ from the plan’s module."
+  },
+  "Inch to Russian Archin": {
+    "amount": "84",
+    "tip": "For a length of cloth stated in archins, use the record’s own scale if supplied. The 28-inch convention here gives three archins for seven feet."
+  },
+  "Inch to Roman Actus": {
+    "amount": "2793.6",
+    "tip": "For a reconstructed field boundary, use this table’s 1,396.8-inch actus for the length of a side. An area expressed in square actus requires both dimensions."
+  },
+  "Inch to Vara de Tarea": {
+    "amount": "147.96",
+    "tip": "Check the full unit name on a property description before choosing a vara. This table takes one vara de tarea as three of its 32.88-inch varas castellanas."
+  },
+  "Inch to Vara Conuquera": {
+    "amount": "197.28",
+    "tip": "For a plot width, match the conversion to the local survey legend. The vara conuquera and the vara de tarea share a value in this table, though the original document may specify another scale."
+  },
+  "Inch to Vara Castellana": {
+    "amount": "82.2",
+    "tip": "With the 32.88-inch reference used here, a half vara castellana adds 16.44 inches to a whole-unit measurement. Look for a regional definition before applying that split to an older record."
+  },
+  "Inch to Cubit (Greek)": {
+    "amount": "36.44",
+    "tip": "When comparing a scaled artifact drawing with a description in Greek cubits, restore the object’s full size first. The example adopts the table’s 18.22-inch cubit."
+  },
+  "Inch to Long Reed": {
+    "amount": "252",
+    "tip": "For a measurement described as a long reed, this table groups six 21-inch long cubits. Using the ordinary reed entry would change the length assigned to each group."
+  },
+  "Inch to Reed": {
+    "amount": "324",
+    "tip": "A passage giving a distance in reeds may also give an equivalent number of cubits. The 108-inch convention here matches six cubits of 18 inches each."
+  },
+  "Inch to Long Cubit": {
+    "amount": "73.5",
+    "tip": "On a reconstruction scale using 21 inches per long cubit, half a unit is 10.5 inches. Check the source for the word “long” before choosing this scale."
+  },
+  "Inch to Handbreadth": {
+    "amount": "15",
+    "tip": "If a pattern gives a width in handbreadths, mark 3-inch intervals for the convention used here. Measuring with your own palm can change the finished width."
+  },
+  "Inch to Fingerbreadth": {
+    "amount": "3.75",
+    "tip": "Using the table’s 0.75-inch fingerbreadth, four fingerbreadths make a 3-inch handbreadth. This provides a cross-check when a description uses both units."
+  },
+  "Inch to Planck Length": {
+    "amount": "0.125",
+    "tip": "The result compares a physical length with the approximate Planck length. Keep the power of ten attached to the coefficient when copying such a large ratio."
+  },
+  "Inch to Electron Radius (classical)": {
+    "amount": "0.001",
+    "tip": "Use the classical electron radius as a reference length for this ratio. Keep the word “classical” in the column label so the result stays distinct from a measurement of particle size."
+  },
+  "Inch to Bohr Radius": {
+    "amount": "0.00001",
+    "tip": "For a diagram labeled in Bohr radii, check whether the marked line runs from the center to an edge or across the full diameter. Dividing the diameter by two gives the radius to enter."
+  },
+  "Inch to Earth's Equatorial Radius": {
+    "amount": "250000000",
+    "tip": "Use the equatorial reference for a line from Earth’s center to the equator. For a globe model, apply its scale to the measured radius before comparing it with the nominal Earth radius."
+  },
+  "Inch to Earth's Polar Radius": {
+    "amount": "125000000",
+    "tip": "A pole-to-pole measurement is a diameter. Halve that distance before comparing a center-to-pole span with the nominal polar radius."
+  },
+  "Inch to Earth's Distance From Sun": {
+    "amount": "800000000",
+    "tip": "This scale uses one astronomical unit as a fixed reference. A comparison with Earth’s actual distance from the Sun on a particular date requires the distance for that date."
+  },
+  "Inch to Sun's Radius": {
+    "amount": "900000000",
+    "tip": "For a scaled solar diagram, measure from the center to the rim and account for the drawing scale. The result expresses the distance as a fraction of the nominal solar radius."
+  }
+}

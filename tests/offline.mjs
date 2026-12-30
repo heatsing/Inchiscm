@@ -21,7 +21,21 @@ test('Only core files install, and visited tools work offline without caching qu
   runInNewContext(readFileSync(new URL('../out/sw.js',import.meta.url),'utf8'),context);
   let install;
   handlers.install({waitUntil(p){install=p}});await install;
-  assert.equal(items.size,7);
+  const read=path=>readFileSync(new URL('../out'+path,import.meta.url));
+  const manifest=JSON.parse(read('/manifest.webmanifest'));
+  assert.equal(manifest.id,'/');
+  assert.equal(manifest.start_url,'/');
+  assert.equal(manifest.scope,'/');
+  assert.equal(manifest.display,'standalone');
+  const png=manifest.icons.filter(icon=>icon.type==='image/png');
+  const production=/^Allow: \/$/m.test(read('/robots.txt').toString());
+  assert.deepEqual(png.map(icon=>icon.sizes).sort(),production?['192x192','512x512']:[]);
+  for(const icon of png){
+    const data=read(icon.src);
+    assert.equal(data.toString('hex',0,8),'89504e470d0a1a0a');
+    assert.equal(data.readUInt32BE(16)+'x'+data.readUInt32BE(20),icon.sizes);
+  }
+  assert.equal(items.size,6+manifest.icons.length);
   assert.ok(!items.has('/cm-to-inches'));
   async function hit(path){
     let result,storage;
@@ -29,9 +43,15 @@ test('Only core files install, and visited tools work offline without caching qu
     await storage;return result;
   }
   await hit('/height-converter?x=1');assert.ok(!items.has('/height-converter'));
-  assert.equal(await hit('/170-cm-in-inches'),undefined);
+  assert.equal(await hit('/171-cm-in-inches'),undefined);
+  await hit('/170-cm-in-inches');
   assert.equal(await (await hit('/cm-to-inches')).text(),'/cm-to-inches');
   online=false;
+  assert.equal(await (await hit('/170-cm-in-inches')).text(),'/170-cm-in-inches');
+  for(const path of ['/manifest.webmanifest',...manifest.icons.map(icon=>icon.src)]){
+    assert.ok(read(path).length);
+    assert.equal(await (await hit(path)).text(),path);
+  }
   assert.equal(await (await hit('/cm-to-inches')).text(),'/cm-to-inches');
   assert.equal(await (await hit('/')).text(),'/');
   assert.equal((await hit('/height-converter')).type,'error');

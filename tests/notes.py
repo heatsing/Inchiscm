@@ -19,8 +19,36 @@ def shingles(text):
     return {tuple(words[i:i+5]) for i in range(len(words)-4)}
 
 pages,_=make()
-paths=[path for path,r in pages.items() if r['kind'] in ('home','tool')]
+tools={path:r for path,r in pages.items() if r['kind'] in ('home','tool')}
+paths=[path for path,r in tools.items() if not r.get('direction')]
 assert len(paths)==25 and set(paths)==set(NOTES)
+directions={path:r['direction'] for path,r in tools.items() if r.get('direction')}
+assert len(directions)==110 and len({d['tip'] for d in directions.values()})==110
+direction_rows=0
+for path,d in directions.items():
+    doc=html.fromstring(output(path).read_text(encoding='utf-8'))
+    ref,=doc.xpath('//main//section[@class="notes"]')
+    assert ref.xpath('preceding::div[@class="convert"]'),path
+    assert ref.xpath('./section/@class')[:4]==['unit-profile','unit-profile','lookup','explain'],path
+    assert ref.xpath('./section[@class="unit-profile"]/h2/text()')==[u['name'] for u in d['profiles']],path
+    explanation,=ref.xpath('./section[@class="explain"]')
+    assert d['tip'] in explanation.text_content() and d['source'] in explanation.xpath('.//a/@href'),path
+    assert explanation.xpath('.//div[@class="unit-factors"]/span/text()')==[d['forward'],d['reverse']],path
+    ratio=Decimal(d['factor'])
+    rows=ref.xpath('.//table[@aria-labelledby="direction-table"]/tbody/tr')
+    expected_inputs={Decimal(x) for x in ('0.01','0.1','1','2','3','5','10','20','50','100','1000',d['sample'])}
+    assert [Decimal(row.findtext('th')) for row in rows]==sorted(expected_inputs),path
+    for row in rows:
+        x=Decimal(row.findtext('th'))
+        expected=x*ratio
+        actual=Decimal(row.findtext('td').removeprefix('≈ '))
+        # Direction tables use twelve significant digits, including very small astronomical values.
+        assert abs(actual-expected)<=abs(expected)*Decimal('5.01e-12'),(path,x,actual,expected)
+        if x==Decimal(d['sample']):
+            rule,=explanation.xpath('./p[@class="rule"]/text()')
+            assert d['sample'] in rule and d['answer'] in rule and Decimal(d['answer'])==actual,path
+        direction_rows+=1
+print(f'{len(directions)} standalone directions, {direction_rows} rows and all worked examples verified.')
 paragraphs=defaultdict(list)
 parts={}
 rows=[]
@@ -44,13 +72,14 @@ for path in paths:
     ref=only('//main//section[@class="notes"]')
     assert ref.xpath('preceding::*[@class="convert" or @data-tool]'),path
     assert len(ref.xpath('.//h3'))>=2
+    assert len(ref.xpath('.//div[@class="common-measurements"]/a'))==15,path
+    assert len(ref.xpath('.//*[@data-popular]/a'))==38,path
+    assert len(ref.xpath('.//*[@data-others]/a'))==91,path
+    assert len(set(ref.xpath('.//*[@data-popular or @data-others]/a/@href')))==124,path
     if path!='/game':
         sections=ref.xpath('./section/@class')
         assert sections[:4]==['unit-profile','unit-profile','lookup','explain'],path
         assert len(ref.xpath('./section[@class="unit-profile"]/p/span[text()]'))==6
-        assert len(ref.xpath('.//*[@data-popular]/a'))==38
-        assert len(ref.xpath('.//*[@data-others]/a'))==91
-        assert len(set(ref.xpath('.//*[@data-popular or @data-others]/a/@href')))==124
     if 'pair' in pages[path]:
         a,b=pages[path]['pair']
         refrows=ref.xpath('.//tbody[@id="refbody"]/tr')

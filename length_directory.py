@@ -31,8 +31,23 @@ def directory_links():
         factor = Decimal(spec['factor'])
         if not key or not factor.is_finite() or factor <= 0 or not spec['source'].startswith('https://'):
             raise ValueError('Invalid length conversion: ' + label)
-        other.append(('/length-converter#inch=' + key, label, dict(key=key, **spec)))
+        other.append(('/inch-to-' + key, label, dict(key=key, **spec)))
     targets = set(popular.values()) | {href for href, _, _ in other}
-    if (len(popular), len(other), len(targets)) != (38, 91, 124):
+    if (len(popular), len(other), len(targets)) != (38, 91, 124) or any('#' in u for u in targets):
         raise ValueError('Unexpected length directory size or duplicate preset')
     return [(href, label) for label, href in popular.items()], other
+
+
+def direction_pages():
+    from length_article import article
+    from unit_reference import DIRECTORY_PAIRS
+    examples=read('length_examples')
+    popular,other=directory_links()
+    labels=dict(popular)
+    labels.update({path:label for path,label,_ in other})
+    for (a,b),path in DIRECTORY_PAIRS.items():
+        label=labels[path]
+        yield path,a,b,article(label,a,b,None,examples[label])
+    for path,label,spec in other:
+        if spec:
+            yield path,'in','ext',article(label,'in','ext',spec,examples[label])

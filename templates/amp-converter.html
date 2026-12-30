@@ -1,0 +1,41 @@
+{# Keep the value that was typed, even after swapping units, to avoid rounding twice. #}
+<amp-state id="measure"><script type="application/json">{"raw":"10","metric":false,"reversed":false}</script></amp-state>
+<amp-bind-macro id="digitsOnly" arguments="s" expression="s.length &gt; 0 &amp;&amp; s.split('').filter(c =&gt; '0123456789'.indexOf(c) &lt; 0).length == 0"></amp-bind-macro>
+<amp-bind-macro id="asFraction" arguments="parts" expression="parts.length == 2 &amp;&amp; digitsOnly(parts[0]) &amp;&amp; digitsOnly(parts[1]) &amp;&amp; parts[1] &gt; 0 ? parts[0] / parts[1] : -1"></amp-bind-macro>
+<amp-bind-macro id="mixedNumber" arguments="parts" expression="parts.length == 1 ? asFraction(parts[0].split('/')) : parts.length == 2 &amp;&amp; digitsOnly(parts[0]) &amp;&amp; asFraction(parts[1].split('/')) &gt;= 0 ? parts[0] * 1 + asFraction(parts[1].split('/')) : -1"></amp-bind-macro>
+<amp-bind-macro id="asLength" arguments="s" expression="s.indexOf('/') &gt;= 0 ? mixedNumber(s.replace('-', ' ').split(' ')) : s.split('.').length &lt;= 2 &amp;&amp; digitsOnly(s.replace('.', '')) ? s * 1 : -1"></amp-bind-macro>
+<amp-bind-macro id="validLength" arguments="n" expression="n &gt;= 0 &amp;&amp; n &lt;= 1000000000000"></amp-bind-macro>
+<amp-bind-macro id="shown" arguments="n" expression="n &gt; 0 &amp;&amp; n &lt; 0.001 ? n.toPrecision(9) : '' + round(n * 1000000) / 1000000"></amp-bind-macro>
+<amp-bind-macro id="converted" arguments="n,metric" expression="validLength(n) ? shown(metric ? n / 2.54 : n * 2.54) : ''"></amp-bind-macro>
+<amp-bind-macro id="fieldText" arguments="metric" expression="measure.metric == metric ? measure.raw : converted(asLength(measure.raw),measure.metric)"></amp-bind-macro>
+<amp-bind-macro id="equation" arguments="n,metric,rev" expression="!validLength(n) ? 'Enter a decimal or fraction' : fieldText(rev) + (rev ? ' cm' : ' in') + (abs(converted(n,metric) - (metric ? n / 2.54 : n * 2.54)) &lt; 0.0000000001 ? ' = ' : ' ≈ ') + fieldText(!rev) + (rev ? ' in' : ' cm')"></amp-bind-macro>
+<div class="convert">
+  <div class="length-entry">
+    <div class="fields">
+    {% for key,unit,value,metric in [('from','Inches (in)','10','measure.reversed'),('to','Centimeters (cm)','25.4','!measure.reversed')] %}
+      <div class="inputbox {{ key }}">
+        <div class="unitrow"><span class="minor">{{ key|capitalize }}</span>
+          <label for="{{ key }}Val" [text]="{{ metric }} ? 'Centimeters (cm)' : 'Inches (in)'">{{ unit }}</label>
+        </div>
+        <input id="{{ key }}Val" type="text" value="{{ value }}" autocomplete="off" maxlength="32" spellcheck="false"
+          [value]="fieldText({{ metric }})" [class]="fieldText({{ metric }}).length &gt; 12 ? 'longer' : fieldText({{ metric }}).length &gt; 8 ? 'long' : ''"
+          on="input-throttled:AMP.setState({measure:{raw:event.value,metric:{{ metric }}}})">
+      </div>
+      {% if loop.first %}<button type="button" class="swap" aria-label="Swap units" on="tap:AMP.setState({measure:{reversed:!measure.reversed}})">{{ icon('ArrowLeftRight',21) }}</button>{% endif %}
+    {% endfor %}
+    </div>
+    <div class="presets"><span>Try</span>
+      {% for value in ['1/2','1','5','10','12','24'] %}
+      <button type="button" on="tap:AMP.setState({measure:{raw:'{{ value }}',metric:measure.reversed}})">{{ value }}</button>
+      {% endfor %}
+      <button type="button" class="reset" on="tap:AMP.setState({measure:{raw:'10',metric:false,reversed:false}})">{{ icon('RotateCcw',15) }} Reset</button>
+    </div>
+    <a class="copy" href="/#value=10" [href]="validLength(asLength(measure.raw)) ? '/#' + (measure.metric ? 'result=' : 'value=') + encodeURIComponent(measure.raw) : '/'">View on a ruler</a>
+  </div>
+  <div class="length-result">
+    <div class="resultrow"><div><span class="minor">Result</span>
+      <output aria-live="polite" id="answer" [text]="equation(asLength(measure.raw),measure.metric,measure.reversed)">10 in = 25.4 cm</output>
+    </div></div>
+    <div class="subresult"><span [text]="measure.reversed ? 'Divide centimeters by 2.54' : 'Multiply inches by 2.54'">Multiply inches by 2.54</span></div>
+  </div>
+</div>

@@ -1,4 +1,3 @@
-{% if p.path != '/game' %}
 {% set popular, other = directory_links() %}
 <div class="conversion-index length-directory">
 <section id="popular-length"><h2 tabindex="-1">Popular Length Unit Conversions</h2>
@@ -7,21 +6,6 @@
 {% endfor %}</div></section>
 <section id="inch-units"><h2 tabindex="-1">Convert Inch to Other Length Units</h2>
 <div data-others>
-{% for href, label, spec in other %}<a href="{{ href }}"{% if spec %} aria-haspopup="dialog" data-inch="{{ spec.key }}" data-factor="{{ spec.factor }}" data-note="{{ spec.note }}" data-source="{{ spec.source }}"{% endif %}>{{ label }}</a>
+{% for href, label, spec in other %}<a href="{{ href }}"{% if spec %} data-inch="{{ spec.key }}"{% endif %}>{{ label }}</a>
 {% endfor %}</div></section>
 </div>
-<dialog id="inch-unit" aria-labelledby="inch-title">
-<div class="inch-panel">
-<div class="inch-head"><h2 id="inch-title"></h2>
-<button type="button" class="round" data-close aria-label="Close converter">{{ icon('X') }}</button></div>
-<div class="inch-fields">
-<label><span></span><input type="text" inputmode="decimal" autocomplete="off" maxlength="48" autofocus placeholder="Enter a length"></label>
-<button type="button" class="round" data-swap aria-label="Swap units" title="Swap units">{{ icon('ArrowUpDown') }}</button>
-<label><span></span><input type="text" inputmode="decimal" autocomplete="off" maxlength="48" placeholder="Converted length"></label>
-</div>
-<div role="status" hidden></div>
-<div class="inch-note"></div>
-<div class="inch-end"><a target="_blank" rel="noopener noreferrer">Source ↗</a><button type="button" data-reset>Reset</button></div>
-</div>
-</dialog>
-{% endif %}

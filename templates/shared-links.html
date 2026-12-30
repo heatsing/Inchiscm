@@ -1,0 +1,8 @@
+{% if p.kind!='home' %}
+<section class="context-links"><h2>More measurement tools</h2>{{ listlinks(home_tools)|safe }}</section>
+{% endif %}
+<section class="context-links"><h2>Common measurements</h2>
+<div class="common-measurements">
+{% for url,label in common_links %}<a href="{{ url }}">{{ label }}</a>
+{% endfor %}</div></section>
+{% include 'length-directory.html' %}

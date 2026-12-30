@@ -1,4 +1,5 @@
 """Server-rendered controls. Every calculator has a readable default value."""
+from decimal import Decimal
 from html import escape
 from math import hypot
 
@@ -28,10 +29,13 @@ def _group(fields, modes="", active=""):
     return f'<div class="tb-group"{attr}{hidden}>{fields}</div>'
 
 
-def _height(slug):
+def _height(slug, preset=None):
     mode = 'cm' if slug.startswith('/cm-') else 'ft'
     decimal = slug == '/feet-to-cm'
-    feet, inches, cm = ('5.7','0','173.736') if decimal else ('5','8','172.72')
+    if preset is not None:
+        feet, inches, cm = int(preset['feet']), Decimal(str(preset['inches'])), Decimal(str(preset['out']))
+    else:
+        feet, inches, cm = ('5.7','0','173.736') if decimal else ('5','8','172.72')
     inputs = _modes([('ft','Feet & inches'),('cm','Centimeters')], mode)
     inputs += _group(_field('feet','Feet',feet,'ft') + _field('inches','Inches',inches,'in','text'), 'ft', mode)
     inputs += _group(_field('cm','Centimeters',cm,'cm'), 'cm', mode)
@@ -39,6 +43,10 @@ def _height(slug):
             else 'For 1.75 meters, enter 175 in the centimeters field.' if mode == 'cm'
             else 'Half inches work too. Type 6 1/2 or 6.5 in the inches field.')
     inputs += f'<p class="tb-hint">{hint}</p>'
+    if preset is not None:
+        imperial, metric = f'{feet} ft {inches} in', f'{cm} cm'
+        answer, alternate = (metric, imperial) if mode == 'ft' else (imperial, metric)
+        return inputs, answer, f'{alternate}  ·  {cm / 100} m  ·  {feet * 12 + inches} in'
     if decimal:
         return inputs, '173.736 cm', '5 ft 8.4 in  ·  1.73736 m  ·  68.4 in'
     return inputs, ('5 ft 8 in' if mode == 'cm' else '172.72 cm'), '68 in  ·  1.7272 m'
@@ -124,10 +132,13 @@ def _game():
             '</div></section>')
 
 
-def tool_markup(kind, slug):
+def tool_markup(kind, slug, preset=None):
     if kind == 'game':
         return _game()
-    inputs, value, units = {'height': _height, 'dimensions': _dimensions, 'screen': _screen, 'fraction': _fraction}[kind](slug)
+    if kind == 'height':
+        inputs, value, units = _height(slug, preset)
+    else:
+        inputs, value, units = {'dimensions': _dimensions, 'screen': _screen, 'fraction': _fraction}[kind](slug)
     return f"""<section class="toolbox" data-tool="{kind}" data-toolpath="{escape(slug,quote=True)}" aria-label="Interactive converter">
   <div class="tb-control" role="group" aria-label="Measurement controls">
     {inputs}

@@ -1,4 +1,5 @@
 import { observe, refresh } from "./crawl-monitor.mjs";
+import { assessHomepage, enableHomepageAssessment, configured } from "./recaptcha.mjs";
 import redirects from "./.generated/redirects.json" with { type: "json" };
 
 const canonicalOrigin = "https://inchiscm.com";
@@ -38,7 +39,13 @@ async function serve(request, env) {
     return new Response(null, { status: destination?.status ?? 301, headers: { Location: location } });
   }
 
+  const assess = url.origin === canonicalOrigin && configured(env);
+  if (assess && url.pathname === "/api/recaptcha") return assessHomepage(request, env, url);
   const asset = await env.ASSETS.fetch(request);
+  if (assess && url.pathname === "/" && request.method === "GET" && asset.status === 200 &&
+      /^text\/html\b/i.test(asset.headers.get("Content-Type"))) {
+    return enableHomepageAssessment(asset, env.RECAPTCHA_SITE_KEY);
+  }
   if (request.method !== "GET" && request.method !== "HEAD") return asset;
   if (url.pathname === "/404" && asset.ok) {
     return new Response(asset.body, { status: 404, headers: asset.headers });

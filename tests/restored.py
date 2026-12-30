@@ -5,7 +5,7 @@ from lxml import html
 from pathlib import Path
 import sys, csv, json, re
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import output,ROOT
+from build import AMP_ALTERNATES,output,ROOT
 from catalog import make, restored, pending, equivalents
 
 pages,redirects=make()
@@ -13,9 +13,10 @@ counts=Counter()
 mm={'mm':F(1),'inch':F('25.4'),'inches':F('25.4'),'cm':F(10),'foot':F('304.8'),
     'feet':F('304.8'),'meter':F(1000),'meters':F(1000)}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(restored)==250 and restored<=amp
+assert len(restored)==250
+assert {AMP_ALTERNATES.get(p,p) for p in restored}<=amp
 states={p:(s,t) for p,s,t,_ in list(csv.reader((ROOT/'review/url-map.csv').open(encoding='utf-8-sig')))[1:]}
-assert (len(states),Counter(s for s,t in states.values()))==(872,{'200':629,'301':232,'302':11})
+assert (len(states),Counter(s for s,t in states.values()))==(872,{'200':654,'301':207,'302':11})
 assert pending=={p for p,(s,_) in states.items() if s=='302'}
 for p in restored:
     assert states[p]==('200',p) and p not in redirects
@@ -35,8 +36,14 @@ for p in restored:
         counts['scalar']+=1
         n=F('.'.join(slug[:-3]))
     expect=n*mm[slug[-3]]/mm[slug[-1]]
-    actual,unit=doc.get_element_by_id('amp-answer').text_content().split()
-    assert F(doc.get_element_by_id('amp-num').get('value'))==n,p
+    result=doc
+    if p in AMP_ALTERNATES:
+        result=html.fromstring(output(AMP_ALTERNATES[p]).read_text())
+        assert F(doc.get_element_by_id('fromVal').get('value'))==n,p
+        assert abs(F(doc.get_element_by_id('toVal').get('value'))-expect)<=F(1,2000000),p
+    assert 'amp' in result.attrib,p
+    actual,unit=result.get_element_by_id('amp-answer').text_content().split()
+    assert F(result.get_element_by_id('amp-num').get('value'))==n,p
     assert unit=={'feet':'ft','inches':'in'}.get(slug[-1],slug[-1]),p
     assert abs(F(actual)-expect)<=F(1,2000000),(p,actual,expect)
     assert actual in doc.xpath('//main//p[@class="answer-lead"]')[0].text_content(),p

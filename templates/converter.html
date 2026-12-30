@@ -1,4 +1,4 @@
-<div class="convert" data-src="{{ u }}" data-dst="{{ v }}" data-n="{{ n }}">
+<div class="convert" data-src="{{ u }}" data-dst="{{ v }}" data-n="{{ n }}"{% if precise %} data-precise{% endif %}{% if extension %} data-symbol="{{ extension.symbol or '' }}"{% if extension.approximate %} data-approximate{% endif %} data-unit-name="{{ extension.target }}" data-per-inch="{{ extension.factor }}"{% endif %}>
 <div class="length-entry">
 <div class="fields">
 {% for k,unit,val in [('from',u,n),('to',v,res)] %}
@@ -6,6 +6,7 @@
 <div class="unitrow"><label for="{{ k }}Val">{{ k|capitalize }}</label><div class="unit-select">
 <select id="{{ k }}Unit" aria-label="{{ k|capitalize }} unit">
 {% for id,name in names.items() %}<option value="{{ id }}"{% if id==unit %} selected{% endif %}>{{ name }} ({{ id }})</option>{% endfor %}
+{% if extension %}<option value="ext"{% if unit=='ext' %} selected{% endif %}>{{ extension.target }}</option>{% endif %}
 </select>{{ icon('ChevronDown',16) }}</div></div>
 <input id="{{ k }}Val" type="text" inputmode="text" value="{{ val }}" aria-label="{{ k|capitalize }} value" autocomplete="off" maxlength="32" spellcheck="false">
 </div>
@@ -16,7 +17,7 @@
 <button type="button" class="copy">{{ icon('Copy',17) }}<span>Copy result</span></button>
 </div>
 <div class="length-result">
-<div class="resultrow"><div><span class="minor">Result</span><output aria-live="polite" id="answer">{{ n }} {{ u }} {{ equal }} {{ res }} {{ v }}</output></div></div>
+<div class="resultrow"><div><span class="minor">Result</span><output aria-live="polite" id="answer">{{ n }} {{ u }} {{ equal }} {{ res }} {{ extension.target if extension else v }}</output></div></div>
 <div class="measure-fig"><div class="chart-head"><span>Visual ruler</span><small>Scaled to fit</small></div><div id="ruler"></div></div>
 <div class="subresult" aria-live="off"><span id="secondary"></span><span id="fraction"></span></div>
 </div>

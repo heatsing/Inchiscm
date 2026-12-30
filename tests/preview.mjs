@@ -5,8 +5,6 @@ import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 const {JSDOM,VirtualConsole}=createRequire(import.meta.url)('jsdom');
 const portable=readFileSync(new URL('../review/Inchiscm-V4-Preview.html',import.meta.url),'utf8');
-const data=JSON.parse(readFileSync(new URL('../out/assets/search.json',import.meta.url)));
-const urls=new Set(data.map(([uri])=>uri));
 test('The full offline bundle navigates, calculates and resolves old URLs',async t=>{
   const problems=[], vc=new VirtualConsole();
   vc.on('jsdomError',err=>problems.push('jsdom '+err));
@@ -15,8 +13,6 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     beforeParse(win){
       win.scrollTo=()=>{};
       win.HTMLElement.prototype.scrollIntoView=function(){};
-      win.HTMLDialogElement.prototype.showModal=function(){this.open=true};
-      win.HTMLDialogElement.prototype.close=function(){this.open=false};
     }});
   t.after(()=>w.close());
   await once(w,'load');
@@ -29,8 +25,10 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   const fill=(s,v)=>{
     $(s).value=v;$(s).dispatchEvent(new w.Event('input',{bubbles:true}));
   };
-  assert.equal(w.INCH_PREVIEW.index.length,630);
-  assert.equal(Object.keys(w.INCH_PREVIEW.redirects).length,4221);
+  const urls=new Set(Object.keys(w.INCH_PREVIEW.pages).filter(path=>path!=='/404'));
+  assert.equal(urls.size,740);
+  assert.equal($('#find, #finder, input[type=search]'),null);
+  assert.equal(Object.keys(w.INCH_PREVIEW.redirects).length,4196);
   for(const path of urls) {
     const pg=w.INCH_PREVIEW.pages[path];
     assert.ok(pg,path);
@@ -43,16 +41,6 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   assert.equal($('.mobile').open,false);
   $('.mobile').open=true;$('h1').click();
   assert.equal($('.mobile').open,false);
-  $('#find').click();
-  fill('#finder input','inch to km');
-  assert.equal($('#matches a').getAttribute('href'),'#/length-converter#from=in&to=km&value=15');
-  fill('#finder input','5 miles to km');
-  assert.equal($('#matches a').getAttribute('href'),'#/length-converter#from=mi&to=km&value=5');
-  fill('#finder input','170 cm to inches');
-  assert.equal($('#matches a').getAttribute('href'),'#/170-cm-in-inches');
-  fill('#finder input','16.94 cm');
-  assert.equal($('#matches a').getAttribute('href'),'#/cm-to-inches#value=16.94&marks=1');
-  $('#finder button').click();
   for(const menu of ['.nav','.mobile nav']){
     for(const [label,input] of [['Length','#fromVal'],['Height','[name="feet"]'],['Screen','[name="diag"]'],['Dimensions','[name="side0"]'],['Fractions','[name="fraction"]']]){
       const hit=Array.from(w.document.querySelectorAll(menu+' a')).find(a=>a.textContent===label);
@@ -97,21 +85,23 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   await navigate('/inches-to-cm-dimensions#size=22x14x9-in');
   assert.equal($('.tb-output strong').textContent,'55.88 × 35.56 × 22.86 cm');
   await navigate('/5-7-in-cm');
-  assert.equal($('#amp-answer').textContent,'170.18 cm');
-  fill('#amp-rem','8');assert.equal($('#amp-answer').textContent,'172.72 cm');
-  fill('#amp-rem','12');assert.equal($('#amp-answer').textContent,'—');
-  fill('#amp-rem','7');
+  assert.equal($('.tb-output strong').textContent,'170.18 cm');
+  fill('[name=inches]','8');assert.equal($('.tb-output strong').textContent,'172.72 cm');
+  fill('[name=inches]','12');assert.equal($('.tb-output strong').textContent,'—');
+  $('.toolbox [data-reset]').click();
+  assert.equal($('[name=inches]').value,'7');
   const height=once(w,'hashchange');$('a[href="#/height-converter#height=5ft7in"]').click();await height;
   assert.equal($('.tb-output strong').textContent,'170.18 cm');
-  $('#find').click();fill('#finder input','https://inchiscm.com/5.7-feet-in-cm');
-  const old=once(w,'hashchange');$('#matches a').click();await old;
+  await navigate('/5.7-feet-in-cm');await once(w,'hashchange');
   assert.equal($('.tb-output strong').textContent,'173.736 cm');
   await navigate('/fraction-inch-to-mm-chart#frac-3-8');
   assert.equal($('tr.jumpto').getAttribute('id'),'frac-3-8');
   await navigate('/cm-to-inches');
   assert.equal(w.document.querySelectorAll('.picks a').length,25);
   const featured=once(w,'hashchange');$('.picks a[href="#/170-cm-in-inches"]').click();await featured;
-  assert.equal($('#amp-answer').textContent,'66.929134 in');
+  assert.equal($('#fromVal').value,'170');
+  assert.equal($('#toVal').value,'66.929134');
+  assert.equal($('#answer').textContent,'170 cm ≈ 66.929134 in');
   assert.equal(w.document.querySelectorAll('.nearby a').length,20);
   const nearby=once(w,'hashchange');$('.nearby a[href="#/171-cm-in-inches"]').click();await nearby;
   assert.equal($('#amp-answer').textContent,'67.322835 in');

@@ -5,32 +5,73 @@ import sys
 from lxml import html
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import output
-from catalog import make
+from build import AMP_ALTERNATES, ORIGIN, output
+from catalog import home_measurements, make
 
 def panels(element, first, second):
     assert [child.get('class') for child in element][:2] == [first, second]
     assert element[0].xpath('.//input')
     assert element[1].xpath('.//strong|.//output')
 
+def shared_lists(doc, path):
+    assert not doc.xpath('//*[@id="inch-unit"]|//a[@data-factor]'),path
+    assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
+    assert len(doc.xpath('//*[@data-popular]/a'))==38,path
+    assert len(doc.xpath('//*[@data-others]/a'))==91,path
+
 counts=Counter()
-for url, page in make()[0].items():
+pages,_=make()
+assert len(pages)==740 and set(AMP_ALTERNATES)=={'/',*home_measurements}
+for url, page in pages.items():
     doc=html.fromstring(output(url).read_text())
+    shared_lists(doc,url)
+    if url in AMP_ALTERNATES:
+        alt=AMP_ALTERNATES[url]
+        paired=html.fromstring(output(alt).read_text())
+        assert 'amp' in paired.attrib and 'amp' not in doc.attrib,url
+        assert doc.xpath('//link[@rel="amphtml"]/@href')==[ORIGIN+alt],url
+        assert paired.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+url],url
+        shared_lists(paired,alt)
     if page['kind']=='detail':
+        if url in home_measurements:
+            assert not doc.xpath('//section[@data-factor]'),url
+            c=page['calc']
+            if 'feet' in c:
+                calc,=doc.xpath('//section[@data-tool="height"]')
+                panels(calc,'tb-control','tb-panel')
+                for key in ('feet','inches'):
+                    assert calc.xpath('.//input[@name=$key]/@value',key=key)==[str(c[key])],url
+                assert calc.xpath('.//input[@name="cm"]/@value')==[c['out']],url
+                assert calc[1].xpath('.//strong/text()')==[c['out']+' cm'],url
+                counts['height_presets']+=1
+            else:
+                calc,=doc.xpath('//div[@class="convert"]')
+                panels(calc,'length-entry','length-result')
+                assert calc.xpath('.//*[@id="fromVal"]/@value')==[c['value']],url
+                assert calc.xpath('.//*[@id="toVal"]/@value')==[c['out']],url
+                assert calc.xpath('.//select/option[@selected]/@value')==[c['start'],c['unit']],url
+                assert calc.xpath('.//*[@id="ruler"]') and calc.xpath('.//button[@class="swap"]'),url
+                counts['length_presets']+=1
+            doc=paired
         calc, = doc.xpath('//section[@data-factor]')
         panels(calc, 'answer-entry', 'answer-value')
         counts['results']+=1
         assert bool(calc.xpath('.//input[@id="amp-rem"]')) == (page['calc'].get('feet') is not None)
-        assert calc[1].xpath('.//strong[@id="amp-answer"]/text()')
+        assert calc[1].xpath('.//strong[@id="amp-answer"]/text()')==[page['calc']['out']+' '+page['calc']['unit']],url
+        if url in home_measurements:
+            assert calc.xpath('.//input/@value')==([str(c['feet']),str(c['inches'])] if 'feet' in c else [c['value']]),url
     elif page['kind'] in ('home','tool') and url != '/game':
-        dialog,=doc.xpath('//dialog[@id="inch-unit"]//div[@class="inch-fields"]')
-        assert len(dialog.xpath('./label/input'))==2 and dialog.xpath('./button[@data-swap]')
-        assert len(doc.xpath('//a[@data-factor]'))==85
-        if page.get('pair') or url=='/':
+        if page.get('pair') or page.get('direction') or url=='/':
             calc,=doc.xpath('//div[@class="convert"]')
             panels(calc,'length-entry','length-result')
             assert calc[0].xpath('.//button[@class="copy"]') and calc[1].xpath('.//*[@id="ruler"]')
-            counts['length']+=1
+            counts['directions' if page.get('direction') else 'length']+=1
+            if url=='/':
+                amp_home,=paired.xpath('//div[@class="convert"]')
+                panels(amp_home,'length-entry','length-result')
+                assert amp_home.xpath('.//input/@value')==['10','25.4']
+                for action in ('swap','reset'):
+                    assert amp_home.xpath('.//button[@class=$action and contains(@on,"AMP.setState")]',action=action)
         else:
             calc,=doc.xpath('//section[@data-toolpath]')
             panels(calc,'tb-control','tb-panel')
@@ -38,14 +79,15 @@ for url, page in make()[0].items():
             counts['special']+=1
     else:
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
-assert counts=={'results':518,'length':14,'special':10},counts
+assert counts=={'results':518,'length':14,'special':10,'directions':110,
+               'height_presets':5,'length_presets':10},counts
 print('Layout and controls:', dict(counts))
 
 # The DOM remains input-first on mobile. Desktop panels must keep the same reading order.
 site=(output('/').parent/'assets/site.css').read_text()
 special=(output('/').parent/'assets/tools.css').read_text()
-for pair in ('inputs answers','input result','input swap result'):
+for pair in ('inputs answers','input result'):
     assert f'grid-template-areas:"{pair}"' in site,pair
 assert 'grid-template-areas:"controls result"' in special
 assert 'grid-template-areas:"input" "result"' in site
-assert 'grid-template-areas:"input result"' in output('/170-cm-in-inches').read_text()
+assert 'grid-template-areas:"input result"' in output(AMP_ALTERNATES['/170-cm-in-inches']).read_text()

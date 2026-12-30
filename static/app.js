@@ -34,11 +34,12 @@ window.measure = (() => {
     }catch{return ''}
   }
   let observer;
-  function scale(el,unitA,unitB,x,y) {
+  function scale(el,unitA,unitB,x,y,units) {
     const w=Math.round(el.clientWidth||600), a=31, r=w-9, width=r-a, base=x||1;
     const factor=units[unitA][1]/units[unitB][1];
-    const step=z=>{const rough=z/(w>490?9:5),exp=10**Math.floor(Math.log10(rough));return [1,2,2.5,5,10].find(n=>n*exp>=rough)*exp};
+    const step=z=>{const rough=z/(z<.01||z>=1e5?Math.max(2,Math.floor(width/78)):(w>490?9:5)),exp=10**Math.floor(Math.log10(rough));return [1,2,2.5,5,10].find(n=>n*exp>=rough)*exp};
     const tick=step(base*1.05),max=Math.max(Math.ceil(base*1.05/tick)*tick,tick),end=a+width*x/max;
+    const axisName=(u,up)=>u==='ext'?(units.ext[2]||(up?'From':'To')):u;
     const label=n=>n>1e5||n>0&&n<.001?n.toExponential(1):fmt(n,4);
     let html='<rect x="'+a+'" width="'+width+'" y="26" height="44" fill="#f1f5f2" rx="4"/><rect x="'+a+'" y="26" width="'+(end-a)+'" height="44" rx="3" fill="#c7ecd9"/>';
     for(const [unit,lim,up] of [[unitA,max,true],[unitB,max*factor,false]]){
@@ -49,9 +50,9 @@ window.measure = (() => {
         paths+='M'+left+' '+(up?26:70)+'v'+((up?1:-1)*(big?15:j%5===0?10:5));
         if(big) html+='<text x="'+left+'" y="'+(up?17:89)+'" text-anchor="'+(r-left<18?'end':'middle')+'">'+label(v)+'</text>';
       }
-      html+='<path d="M'+a+' '+(up?26:70)+'H'+r+paths+'" fill="none" stroke="#558470" stroke-width="1"/><text x="0" y="'+(up?40:65)+'" fill="#086949" font-weight="700">'+unit+'</text>';
+      html+='<path d="M'+a+' '+(up?26:70)+'H'+r+paths+'" fill="none" stroke="#558470" stroke-width="1"/><text x="0" y="'+(up?40:65)+'" fill="#086949" font-weight="700">'+axisName(unit,up)+'</text>';
     }
-    el.innerHTML='<svg viewBox="0 0 '+w+' 98" aria-label="Scale showing '+display(x)+' '+unitA+' and '+display(y)+' '+unitB+'" role="img" font-size="12" fill="#506b5d">'+html+'<path d="M'+end+' 22V74" stroke="#08714b" stroke-width="2.3"/><circle cx="'+end+'" cy="48" r="4" fill="#08714b"/></svg>';
+    el.innerHTML='<svg viewBox="0 0 '+w+' 98" aria-label="Scale showing '+display(x)+' '+axisName(unitA,true)+' and '+display(y)+' '+axisName(unitB,false)+'" role="img" font-size="12" fill="#506b5d">'+html+'<path d="M'+end+' 22V74" stroke="#08714b" stroke-width="2.3"/><circle cx="'+end+'" cy="48" r="4" fill="#08714b"/></svg>';
   }
   // A fixed URL starts with server-rendered copy. A unit change updates the
   // reference in place and never creates or indexes another URL.
@@ -113,16 +114,21 @@ window.measure = (() => {
     };
   }
   function converter(c,hash){
+    const extended=!!c.dataset.perInch;
+    const localUnits=extended?{...units,ext:[c.dataset.unitName,25.4/Number(c.dataset.perInch),c.dataset.symbol]}:units;
+    const label=u=>u==='ext'?c.dataset.unitName:u;
+    const precise=c.hasAttribute('data-precise');
+    const format=v=>precise&&Number.isFinite(v)?String(Number(v.toPrecision(12))):display(v);
     const by=id=>document.getElementById(id),src=by('fromUnit'),dst=by('toUnit'),x=by('fromVal'),y=by('toVal');
     const copy=c.querySelector('.copy'),out=by('answer'),body=by('refbody'),ruler=by('ruler');
-    const syncArticle=articleController(c,body);
+    const syncArticle=body ? articleController(c,body) : null;
     function applyPreset(raw){
       const params=new URLSearchParams(raw);
       src.value=c.dataset.src;dst.value=c.dataset.dst;
       const marks=c.querySelector('.live-ruler');
       if(marks)marks.open=params.get('marks')==='1';
-      if(Object.hasOwn(units,params.get('from')))src.value=params.get('from');
-      if(Object.hasOwn(units,params.get('to')))dst.value=params.get('to');
+      if(Object.hasOwn(localUnits,params.get('from')))src.value=params.get('from');
+      if(Object.hasOwn(localUnits,params.get('to')))dst.value=params.get('to');
       if(params.get('value'))x.value=params.get('value').slice(0,32);
       if(params.get('result')){y.value=params.get('result').slice(0,32);return true}
       return false;
@@ -130,26 +136,29 @@ window.measure = (() => {
     const startReverse=applyPreset(hash);
     let current;
     function render(reverse=false){
-      const a=src.value,b=dst.value,f=units[a][1]/units[b][1];
-      const raw=parse(reverse?y.value:x.value),ok=Number.isFinite(raw)&&raw>=0&&raw<=1e12;
+      const a=src.value,b=dst.value,f=localUnits[a][1]/localUnits[b][1];
+      const raw=parse(reverse?y.value:x.value),ok=Number.isFinite(raw)&&raw>=0&&raw<=(extended?1e70:1e12);
       const m=reverse?raw/f:raw,n=reverse?raw:raw*f;
       current=ok?[a,b,m,n]:null;
-      (reverse?x:y).value=ok?display(reverse?m:n):'';
+      (reverse?x:y).value=ok?format(reverse?m:n):'';
       for(const el of [x,y]){el.classList.toggle('long',el.value.length>8);el.classList.toggle('longer',el.value.length>12)}
-      out.textContent=ok?display(m)+' '+a+(Number(display(n))===Number(n.toPrecision(14))&&Number(display(m))===Number(m.toPrecision(14))?' = ':' ≈ ')+display(n)+' '+b:'Enter a valid length';
+      const approximate=c.hasAttribute('data-approximate')&&a!==b&&(a==='ext'||b==='ext');
+      out.textContent=ok?format(m)+' '+label(a)+(!approximate&&Number(format(n))===Number(n.toPrecision(14))&&Number(format(m))===Number(m.toPrecision(14))?' = ':' ≈ ')+format(n)+' '+label(b):'Enter a valid length';
       copy.disabled=!ok;
-      syncArticle(a,b);
-      const slugs={'in-cm':'inch-to-cm','cm-in':'cm-to-inch','mm-in':'mm-to-inch','in-mm':'inch-to-mm','ft-m':'feet-to-meter','m-ft':'meter-to-feet'};
-      by('chartLink').href=route('/'+(slugs[a+'-'+b]||'length-conversion')+'-chart');
-      for(const tr of body.rows)tr.classList.toggle('selected',ok&&Number(tr.dataset.pick)===m);
+      if(syncArticle){
+        syncArticle(a,b);
+        const slugs={'in-cm':'inch-to-cm','cm-in':'cm-to-inch','mm-in':'mm-to-inch','in-mm':'inch-to-mm','ft-m':'feet-to-meter','m-ft':'meter-to-feet'};
+        by('chartLink').href=route('/'+(slugs[a+'-'+b]||'length-conversion')+'-chart');
+        for(const tr of body.rows)tr.classList.toggle('selected',ok&&Number(tr.dataset.pick)===m);
+      }
       for(const btn of c.querySelectorAll('[data-value]')){
         const active=ok&&parse(btn.dataset.value)===m;btn.classList.toggle('chosen',active);btn.setAttribute('aria-pressed',String(active))
       }
-      const inch=m*units[a][1]/25.4,whole=Math.round(inch*1e5);
-      by('secondary').textContent=ok?Math.floor(whole/1200000)+' ft '+fmt(whole%1200000/1e5,5)+' in':'Use a decimal, 1/2 or 1 1/2.';
-      by('fraction').textContent=ok?'Nearest 1/16 in: '+fraction(inch)+'″':'';
+      const inch=m*localUnits[a][1]/25.4,whole=Math.round(inch*1e5);
+      by('secondary').textContent=ok&&extended&&inch>1e10?format(inch)+' in':ok?Math.floor(whole/1200000)+' ft '+fmt(whole%1200000/1e5,5)+' in':'Use a decimal, 1/2 or 1 1/2.';
+      by('fraction').textContent=ok&&inch<=1e10?'Nearest 1/16 in: '+fraction(inch)+'″':'';
       window.updateRuler?.(c,a,b,ok?m:NaN,ok?n:NaN,reverse);
-      if(ok) scale(ruler,a,b,m,n);else ruler.innerHTML='';
+      if(ok) scale(ruler,a,b,m,n,localUnits);else ruler.innerHTML='';
     }
     x.addEventListener('input',()=>render());y.addEventListener('input',()=>render(true));
     src.onchange=dst.onchange=()=>render();
@@ -162,7 +171,7 @@ window.measure = (() => {
     };
     c.querySelector('.reset').onclick=()=>{src.value=c.dataset.src;dst.value=c.dataset.dst;choose(c.dataset.n)};
     c.querySelectorAll('[data-value]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.value));
-    body.onclick=e=>{const tr=e.target.closest('tr');if(tr)choose(tr.dataset.pick)};
+    if(body)body.onclick=e=>{const tr=e.target.closest('tr');if(tr)choose(tr.dataset.pick)};
     copy.onclick=async()=>{
       let done=false;
       try{await navigator.clipboard.writeText(out.textContent);done=true}catch{
@@ -177,7 +186,7 @@ window.measure = (() => {
       render(applyPreset(location.hash.slice(1)));
     });
     render(startReverse);
-    if(window.ResizeObserver){observer=new ResizeObserver(()=>{if(current)scale(ruler,...current)});observer.observe(ruler)}
+    if(window.ResizeObserver){observer=new ResizeObserver(()=>{if(current)scale(ruler,...current,localUnits)});observer.observe(ruler)}
   }
   function init(hash=''){
     observer?.disconnect();
@@ -232,89 +241,6 @@ window.measure = (() => {
       document.addEventListener('keydown',e=>{
         if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}
       });
-    }
-    const modal=document.getElementById('finder'),btn=document.getElementById('find');
-    if(modal&&btn){
-      const field=modal.querySelector('input'),results=document.getElementById('matches');
-      if(portable)field.placeholder='Search or paste an Inch is CM URL';
-      let index=portable?.index;
-      const symbol=word=>Object.keys(units).find(k=>[k,units[k][0].toLowerCase(),
-        k==='ft'?'foot':k==='in'?'inch':units[k][0].slice(0,-1).toLowerCase()].includes(word));
-      function result(url,label){
-        const l=document.createElement('a');
-        l.href=route(url);l.textContent=label;l.onclick=()=>modal.close();
-        results.append(l);
-      }
-      // Look up real result pages first. Arbitrary inputs stay in the converter.
-      function measurePage(raw,a,b){
-        const n=parse(raw),prefix='/'+String(n).replace('.','-')+'-';
-        const endings={
-          'in-cm':['inch-in-cm','inches-in-cm'],'cm-in':['cm-in-inches'],
-          'in-mm':['inch-in-mm','inches-in-mm'],'mm-in':['mm-in-inches'],
-          'm-ft':['meter-in-feet','meters-in-feet'],'ft-cm':['foot-to-cm','feet-to-cm','feet-in-cm']
-        };
-        const candidates=(endings[a+'-'+b]||[]).map(t=>prefix+t);
-        if(a==='in' && ['mm','cm'].includes(b) && n>0 && n<1 && Number.isInteger(n*64)){
-          const path='/fraction-'+fraction(n,64).replace('/','-')+'-inch-to-'+b;
-          if(raw.includes('/'))candidates.unshift(path);else candidates.push(path);
-        }
-        for(const candidate of candidates){
-          const hit=index?.find(([path])=>path===candidate);
-          if(hit)return hit;
-        }
-      }
-      function list(){
-        results.replaceChildren();
-        const query=field.value.trim();
-        if(portable && /^(?:\/|https?:\/\/)/i.test(query)){
-          const dest=localPath(query),item=portable.pages[dest.split('#')[0]];
-          if(item){result(dest,item[0]+' · '+dest);return}
-        }
-        const normalized=query.toLowerCase().replace(/(\d)\s*[×x]\s*(?=\d)/g,'$1x').replace(/\s*[⁄/]\s*/g,'/');
-        const terms=normalized.split(/\s+/);
-        const dims=/^([1-9]\d{0,8}(?:x[1-9]\d{0,8}){1,2})\s*([a-z]+)\s+(?:to|in)\s+([a-z]+)$/.exec(normalized);
-        if(dims){
-          const a=symbol(dims[2]),b=symbol(dims[3]);
-          if((a==='cm'&&b==='in')||(a==='in'&&b==='cm')){
-            const dir=a==='cm'?'cm-to-inches':'inches-to-cm';
-            const hit=index?.find(([path])=>path==='/dimensions/'+dims[1]+'-'+dir);
-            if(hit)result(...hit);
-            else result('/'+dir+'-dimensions#size='+dims[1]+'-'+a,dims[1].replaceAll('x',' × ')+' '+a+' to '+b);
-            return;
-          }
-        }
-        const pair=/^(?:(\d{1,9}(?:\.\d{1,9}|\/\d{1,9})?)\s*)?([a-z]+)(?:\s+(?:to|in)\s+([a-z]+))?$/.exec(normalized);
-        if(pair){
-          const a=symbol(pair[2]),b=pair[3]?symbol(pair[3]):pair[1]&&({cm:'in',in:'cm'})[a];
-          if(a&&b&&a!==b&&(!pair[1]||Number.isFinite(parse(pair[1])))){
-            const hit=pair[1]&&measurePage(pair[1],a,b);
-            if(hit){result(...hit);return}
-            if(a==='ft'&&b==='cm'&&!pair[1]?.includes('/')){
-              result('/feet-to-cm'+(pair[1]?'#ft-'+pair[1].replace('.','-'):''),pair[1]?pair[1]+' ft to cm':'Feet to centimeters');
-              return;
-            }
-            const value=pair[1]?encodeURIComponent(pair[1]):a==='in'&&b==='km'?'15':'1';
-            const label=units[a][0]+' to '+units[b][0].toLowerCase();
-            const page=index?.find(([,name])=>name.toLowerCase()===(label+' converter').toLowerCase());
-            const marks=['cm-in','in-cm'].includes(a+'-'+b)?'&marks=1':'';
-            const target=page?page[0]+(pair[1]?'#value='+value+marks:''):'/length-converter#from='+a+'&to='+b+'&value='+value;
-            result(target,pair[1]?pair[1]+' '+a+' to '+b:label);
-            if(pair[1]||page)return;
-          }
-        }
-        for(const [url,name] of (index||[]).filter(([p,n])=>terms.every(q=>(n+' '+p).toLowerCase().includes(q))).slice(0,35)){
-          result(url,name)
-        }
-        if(!results.children.length)results.innerHTML='<p>Try a unit, screen size or chart name.</p>';
-      }
-      btn.onclick=async()=>{
-        modal.showModal();field.value='';field.focus();
-        if(!index)try{index=await (await fetch('/assets/search.json')).json()}catch{index=[['/site-map','Browse all tools and guides']]}
-        list();
-      };
-      field.oninput=list;field.onkeydown=e=>{if(e.key==='Enter')results.querySelector('a')?.click()};
-      modal.querySelector('button').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};
-      document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();btn.click()}});
     }
     if(portable){
       window.addEventListener('hashchange',resolve);

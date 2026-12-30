@@ -6,7 +6,7 @@ from urllib.parse import urlsplit,parse_qs
 from lxml import html
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import output
+from build import AMP_ALTERNATES,output
 from catalog import make,chosen,anchors,link_only,number,routes,equivalents
 from measurement_routes import DIRECTION,neighbors
 
@@ -32,7 +32,13 @@ for src,items in routes.items():
         answer=n/D('2.54') if src=='cm' else n*D('2.54')
         assert number(answer,4) in doc.findtext('.//title')
         assert number(answer) in doc.xpath('//p[@class="answer-lead"]')[0].text_content()
-        assert number(answer)==doc.get_element_by_id('amp-answer').text_content().split()[0]
+        result=doc
+        if url in AMP_ALTERNATES:
+            assert doc.get_element_by_id('fromVal').get('value')==number(n),url
+            assert doc.get_element_by_id('toVal').get('value')==number(answer),url
+            assert doc.get_element_by_id('answer').text_content().split()[-2]==number(answer),url
+            result=html.fromstring(output(AMP_ALTERNATES[url]).read_text())
+        assert number(answer)==result.get_element_by_id('amp-answer').text_content().split()[0]
         assert len(doc.xpath('//table[@aria-label="Inch ruler readings and signed errors"]/tbody/tr'))==4
         assert DIRECTION[src] in doc.xpath('//nav[@aria-label="Breadcrumb"]/a/@href')
         targets=doc.xpath('//section[@class="nearby"]//a/@href')
