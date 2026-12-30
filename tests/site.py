@@ -39,6 +39,7 @@ for path,record in pages.items():
     assert len(doc.xpath('//main'))==1
     for menu in ('Main','Mobile'):
         links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
+        assert '/conversion-charts' not in links,(path,menu)
         assert links[:5]==['/length-converter','/height-converter','/screen-size-converter',
                            '/inches-to-cm-dimensions','/decimal-inches-to-fractions'],(path,menu)
         assert all(pages[u]['kind']=='tool' for u in links[:5])

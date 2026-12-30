@@ -61,8 +61,8 @@ cats=[dict(key=k,title=title,sub=description,path=path) for k,title,description,
 # The primary menu opens the same working calculators as the home cards.
 # Category directories remain available through breadcrumbs and related links.
 primary={'length':'/length-converter',**{item['key']:item['path'] for item in cats}}
-nav=[(key,primary.get(key,path),label) for key,path,label in sections]
-nav_paths={key:path for key,path,_ in nav}
+nav_paths={key:primary.get(key,path) for key,path,_ in sections}
+nav=[(key,nav_paths[key],label) for key,_,label in sections if key!='charts']
 def number(x,n=6):
     d=D(str(x)).quantize(D(1).scaleb(-n), rounding=ROUND_HALF_UP)
     return format(d,'f').rstrip('0').rstrip('.') if d%1 else str(int(d))
