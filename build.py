@@ -3,16 +3,21 @@ import argparse, base64, csv, json, shutil, re, hashlib
 from collections import defaultdict
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from catalog import (ROOT, make, read, number, legacy, preserve, names, factors, nav, hubs, listlinks,
-                     chart_for, home_tools, home_measurements, cats, nav_paths, pending, D)
+                     chart_for, home_tools, cats, nav_paths, pending, D)
 from art import art,icon,logo
-from tools import tool_markup
+from tools import tool_markup, amp_size_controls
 from unit_reference import reference,live_reference
 from measurement_routes import SITEMAP_GROUPS, sitemap_bucket
+from common_measurements import recommendations_for
 from length_directory import directory_links, source_for_page, live_directories
 from unit_reference import SINGULAR
 ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
-AMP_ALTERNATES={path:'/amp'+path.rstrip('/') for path in ['/',*home_measurements]}
+def amp_alternates(pages):
+    return {u:'/amp'+u.rstrip('/') for u,p in pages.items()
+            if p['kind'] in ('home','detail','size')}
+
+
 STATIC=ROOT/'static'
 env=Environment(loader=FileSystemLoader(ROOT/'templates'),autoescape=select_autoescape(['html']))
 env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,home_tools=home_tools)
@@ -53,18 +58,25 @@ def context(p,amp):
             crumbs.append((route, 'Feet to cm' if route=='/feet-to-cm' else route[1:].replace('-',' ').replace('inches to','Inches to').replace('meters to','Meters to')))
         elif p['path'].endswith('cm-in-inches'):crumbs.append(('/cm-to-inches','CM to inches'))
         else:crumbs.append(('/inches-to-cm','Inches to cm'))
-    featured=not amp and p['path'] in home_measurements
+    featured=not amp and p['kind']=='detail'
     source=source_for_page(p)
     data=dict(p=p,source=source,source_title=SINGULAR[source],guide=reference(p),amp=amp,selected=selected,crumbs=crumbs,related=p['related'],
-              featured=featured,amp_path=AMP_ALTERNATES.get(p['path']))
+              featured=featured)
     if featured:
         c=p['calc']
-        if 'feet' in c:
+        if key=='fractions':
+            data['extra']=tool_markup('fraction',p['path'],preset=c)
+        elif 'feet' in c:
             data['extra']=tool_markup('height',p['path'],preset=c)
         else:
             data['converter']=env.get_template('converter.html').render(
                 n=c['value'],u=c['start'],v=c['unit'],live=True,res=c['out'],
                 equal='=' if D(c['value'])*factors[c['start']]==D(c['out'])*factors[c['unit']] else '≈')
+    if p['kind']=='size' and amp:
+        data['size_calc']=amp_size_controls(p['path'],p['preset'])
+    if p['kind']=='size' and not amp:
+        data['extra']=tool_markup('screen' if key=='screens' else 'dimensions',
+                                  p['path'],preset=p['preset'])
     if 'extra' in p:data['extra']=tool_markup(p['extra'],p['path'])
     if p.get('direction'):
         a,b=p['units']
@@ -84,7 +96,8 @@ def build(production=False):
     if production and not (STATIC / 'analytics.js').is_file():
         raise RuntimeError('Missing analytics script')
     pages,merged=make()
-    env.globals['common_links']=pages['/']['measurements']
+    alternates=amp_alternates(pages)
+    common=recommendations_for(pages)
     if OUT.exists():shutil.rmtree(OUT)
     shutil.copytree(STATIC,OUT/'assets',ignore=shutil.ignore_patterns('alpine.min.js','converters.css','directory.css','directory.js'))
     put(OUT/'assets/mark.svg',logo)
@@ -119,7 +132,7 @@ def build(production=False):
     feeds=defaultdict(list);portable_pages={};amp_urls=[]
     missing={'path':'/404','title':'Page not found','section':'site','summary':'This measurement does not have a separate page.','kind':'error','body':'<p><a href="/">Open the converter</a> or <a href="/sitemap">browse all measurements</a>.</p>','related':[]}
     for url,p in [*pages.items(),('/404',missing)]:
-        amp=url not in AMP_ALTERNATES and p['kind'] in ('detail','chart','guide','hub','size','index','policy')
+        amp=url not in alternates and p['kind'] in ('detail','chart','guide','hub','size','index','policy')
         if amp:amp_urls.append(url)
         original=p
         if production and url in ('/privacy-policy','/terms-of-service'):
@@ -127,13 +140,15 @@ def build(production=False):
                      if url=='/privacy-policy' else 'These terms apply when you use Inch is CM and its measurement conversion tools.')
             p={**p, 'summary':summary, 'body':(ROOT/'templates'/(url[1:]+'.html')).read_text()}
         ctx=context(p,amp)
+        ctx.update(amp_path=alternates.get(url),common_links=common.get(url,[]))
         localbody=content.render(**ctx)
         args=dict(content=localbody,preview=not production,portable=False,css=css,analytics=analytics if url!='/404' else '',schema=schema(p,ctx['crumbs']),**ctx)
         html=template.render(**args)
         put(output(url),html)
-        if url in AMP_ALTERNATES:
+        if url in alternates:
             alt=context(p,True)
-            alt_path=AMP_ALTERNATES[url]
+            alt.update(common_links=common[url])
+            alt_path=alternates[url]
             amp_urls.append(alt_path)
             put(output(alt_path),template.render(**{**args,**alt,'content':content.render(**alt),
                                                   'css':interactive if url=='/' else css}))
@@ -144,6 +159,7 @@ def build(production=False):
         if p is not original:
             p=original
             ctx=context(p,amp)
+            ctx.update(common_links=common[url])
             args['schema']=schema(p,ctx['crumbs'])
         selected=nav_paths.get(ctx['selected'],'/')
         portable_pages[url]=[p.get('seo') or p['title'],offline_body(content.render(**{**ctx,'amp':False})),selected,p.get('description') or p['summary'],args['schema']]
@@ -181,7 +197,7 @@ def build(production=False):
     }))
     core=['/','/assets/site.css','/assets/dmsans.woff2','/assets/app.js','/assets/ruler.js','/manifest.webmanifest']
     core.extend(icon['src'] for icon in icons)
-    more=['/assets/tools.css','/assets/tools.js',*home_measurements]+[p for p,r in pages.items() if r['kind']=='tool']
+    more=['/assets/tools.css','/assets/tools.js']+[p for p,r in pages.items() if r['kind'] in ('tool','detail','size')]
     version=hashlib.sha256(b''.join(x.read_bytes() for x in sorted(OUT.rglob('*')) if x.is_file())).hexdigest()[:12]
     put(OUT/'sw.js',"const files="+dump(core)+",onDemand="+dump(more)+",cacheName='inch-v4-"+version+"';\n"+(ROOT/'service-worker.js').read_text())
     # Standalone file reuses the same rendered content, with a local router and equivalent JS for AMP state.
@@ -199,7 +215,7 @@ def build(production=False):
     portable=skeleton.replace('<!--scripts-->',scripts)
     put(path/'Inchiscm-V4-Preview.html',portable)
     put(path/'amp-pages.json',dump(amp_urls))
-    print(f'Built {len(pages)} canonical pages, {len(amp_urls)} AMP including {len(AMP_ALTERNATES)} alternates, {len(merged)} consolidated, {len(redirects)} total redirects. Mode: {"production" if production else "preview"}.')
+    print(f'Built {len(pages)} canonical pages, {len(amp_urls)} AMP including {len(alternates)} alternates, {len(merged)} consolidated, {len(redirects)} total redirects. Mode: {"production" if production else "preview"}.')
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--production',action='store_true')

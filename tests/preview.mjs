@@ -82,7 +82,7 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   const chart=once(w,'hashchange');$('#chartLink').click();await chart;
   assert.equal($('h1').textContent,'Inches to centimeters chart');
   const value=once(w,'hashchange');$('a[href="#/10-inches-in-cm"]').click();await value;
-  fill('#amp-num','12');assert.equal($('#amp-answer').textContent,'30.48 cm');
+  fill('#fromVal','12');assert.equal($('#answer').textContent,'12 in = 30.48 cm');
   await navigate('/length-converter#from=mi&to=km&value=1');
   assert.equal($('h1').textContent,'Length converter');
   assert.equal($('#toVal').value,'1.609344');
@@ -108,7 +108,7 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   assert.equal($('#answer').textContent,'170 cm ≈ 66.929134 in');
   assert.equal(w.document.querySelectorAll('.nearby a').length,20);
   const nearby=once(w,'hashchange');$('.nearby a[href="#/171-cm-in-inches"]').click();await nearby;
-  assert.equal($('#amp-answer').textContent,'67.322835 in');
+  assert.equal($('#answer').textContent,'171 cm ≈ 67.322835 in');
   const reverse=once(w,'hashchange');$('a[href="#/inches-to-cm#result=171"]').click();await reverse;
   assert.equal($('#fromVal').value,'67.322835');
   assert.equal($('#toVal').value,'171');
@@ -117,7 +117,22 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
   assert.deepEqual(Array.from(w.document.querySelectorAll('.live-ruler tr td:last-child'),e=>e.textContent),['−1.13 mm','+0.46 mm','−0.33 mm','+0.07 mm']);
   await navigate('/0-25-inch-in-cm');await once(w,'hashchange');
   assert.equal(w.location.hash,'#/fraction-1-4-inch-to-cm');
-  assert.equal($('#amp-answer').textContent,'0.635 cm');
+  assert.equal($('.tb-output strong').textContent,'0.635 cm');
+  fill('[name=fraction]','1/2');assert.equal($('.tb-output strong').textContent,'1.27 cm');
+  $('[data-reset]').click();assert.equal($('.tb-output strong').textContent,'0.635 cm');
+  for(const [path,expected] of [
+    ['/dimensions/22x14x9-inches-to-cm','55.88 × 35.56 × 22.86 cm'],
+    ['/55-inch-tv-dimensions','121.76 × 68.49 cm'],
+    ['/27-inch-monitor-dimensions','59.77 × 33.62 cm'],
+    ['/5-6-in-cm','167.64 cm'],['/5-9-in-cm','175.26 cm']
+  ]){
+    await navigate(path);
+    assert.equal($('.tb-output strong').textContent,expected,path);
+    assert.ok($('[data-copy]')&&$('[data-reset]')&&$('.tb-figure svg'),path);
+  }
+  assert.equal($('.common-measurements a').getAttribute('href'),'#/5-8-in-cm');
+  const related=once(w,'hashchange');$('.common-measurements a').click();await related;
+  assert.equal($('.tb-output strong').textContent,'172.72 cm');
   await navigate('/definitely-not-a-real-path');
   assert.equal($('h1').textContent,'Page not found');
   assert.deepEqual(problems,[]);

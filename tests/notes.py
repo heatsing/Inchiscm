@@ -19,7 +19,7 @@ def shingles(text):
     return {tuple(words[i:i+5]) for i in range(len(words)-4)}
 
 def check_lists(ref,path):
-    assert len(ref.xpath('.//div[@class="common-measurements"]/a'))==15,path
+    assert 0<len(ref.xpath('.//div[@class="common-measurements"]/a'))<=15,path
     if not (pages[path].get('pair') or pages[path].get('direction')):
         assert not ref.xpath('.//*[@data-popular or @data-others]'),path
         return

@@ -153,7 +153,8 @@ def add_dimensions():
         if p.split('/')[-1] not in policy['featuredDimensions']:
             move(p,prefill);continue
         v=d['values'];cm=[float(D(x)*factors[a]/10) for x in v]
-        body=size_figure(cm)+f'<p>{link(prefill,"Open these measurements in the dimensions calculator")}</p><h2>Each side, in order</h2>'
+        preset=dict(values=v,unit=a,figure=size_figure(cm))
+        body='<h2>Each side, in order</h2>'
         body+=table(['Side','Inches','Centimeters'],[(str(i+1),number(x/2.54,4),number(x,4)) for i,x in enumerate(cm)])
         luggage=d['type']=='Luggage'
         if len(v)==2:
@@ -162,7 +163,7 @@ def add_dimensions():
         else:
             body+=f'<h2>Rectangular volume</h2><p>The outer dimensions enclose {number(prod(cm)/1000,3)} liters. Interior space will be smaller when the sides are thick, tapered or rounded.</p>'
             related=['/21x14x9-luggage-size-in-cm','/dimensions/22x14x9-inches-to-cm','/dimensions/55x35x25-cm-to-inches'] if luggage else ['/box-interior-vs-exterior-dimensions','/18x14x12-box-size-in-cm','/shipping-box-size-chart']
-        add(p,vals+' '+a+' in '+b,vals+' '+a+(' is about ' if a=='cm' else ' equals ')+result+' '+b+'. '+d['tip'],'dimensions','size',body,[url]+related,short=vals+' '+a+' to '+b)
+        add(p,vals+' '+a+' to '+b,vals+' '+a+(' is about ' if a=='cm' else ' equals ')+result+' '+b+'. '+d['tip'],'dimensions','size',body,[url]+related,preset=preset,short=vals+' '+a+' to '+b)
 
 def standard_units(n,rev):
     inch=n/D('2.54') if rev else n
@@ -320,17 +321,17 @@ def add_library():
         if s['section']=='screens':
             _,d,r=value
             w,h=screen_dims(d,r);draw=size_figure([w,h],screen=True)
-            l=link(f'/screen-size-converter#screen={d},{r}','Check another diagonal or aspect ratio')
+            preset=dict(mode='size',diag=d,ratio=r,figure=draw)
             related=['/monitor-size-comparison-chart','/screen-size-converter','/how-to-measure-screen-size']
             if 'tv-' in path:related=['/65-inch-tv-dimensions','/55-inch-tv-dimensions','/tv-size-in-cm']+related
         else:
             values=value[1]
             draw=size_figure([x*2.54 for x in values])
-            l=link('/inches-to-cm-dimensions#size='+'x'.join(map(str,values))+'-in','Adjust the measurements')
+            preset=dict(unit='in',values=values,figure=draw)
             related=['/frame-opening-vs-photo-size','/4x6-photo-size-in-cm','/11x14-frame-size-in-cm'] if len(values)==2 else ['/box-interior-vs-exterior-dimensions','/dimensions/22x14x9-inches-to-cm','/shipping-box-size-chart']
-        body=draw+f'<p>{l}</p><h2>Size comparison</h2><p>{esc(s["purpose"])}</p>'+spec_table(s)
+        body=f'<h2>Size comparison</h2><p>{esc(s["purpose"])}</p>'+spec_table(s)
         body+=f'<h2>How to measure</h2><p>{esc(s["method"])}</p><p>{esc(s["limit"])}</p>'
-        add(path,s['title'].split(': ')[0],s['answer'],s['section'],'size',body,related,description=s['description'])
+        add(path,s['title'].split(': ')[0],s['answer'],s['section'],'size',body,related,preset=preset,description=s['description'])
     for source,target in policy['groupedReferences'].items():
         if '/'+source in SPECIAL_PATHS:continue
         s=records['/'+source]

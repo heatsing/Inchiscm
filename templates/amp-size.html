@@ -1,0 +1,12 @@
+<amp-state id="dims"><script type="application/json">{{ size_calc.state|tojson }}</script></amp-state>
+<section class="single-calc" aria-label="Size calculator">
+<div class="answer-entry">
+{% for key,label,value in size_calc.fields %}
+<label for="size-{{ key }}">{{ label }}</label>
+<input type="number" id="size-{{ key }}" min="0" step="any" inputmode="decimal" value="{{ value }}" [value]="dims.{{ key }}" on="input-debounced:AMP.setState({dims:{ {{ key }}:event.value}})">
+{% endfor %}
+<button type="button" on='tap:AMP.setState({dims:{{ size_calc.state|tojson }}})'>Reset</button>
+</div>
+<div class="answer-value"><span class="lab">{{ size_calc.caption }}</span>
+<strong id="amp-answer" aria-live="polite" [text]="{{ size_calc.expression }}">{{ size_calc.initial }}</strong></div>
+</section>

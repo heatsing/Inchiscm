@@ -5,7 +5,7 @@ import sys
 from lxml import html
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import AMP_ALTERNATES, ORIGIN, output
+from build import amp_alternates, ORIGIN, output
 from catalog import home_measurements, make
 
 def panels(element, first, second):
@@ -18,7 +18,9 @@ def shared_lists(doc, path):
     if path in ('/sitemap','/privacy-policy','/terms-of-service'):
         assert not doc.xpath('//*[@class="common-measurements" or @data-popular or @data-others]'),path
         return
-    assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
+    links=doc.xpath('//div[@class="common-measurements"]/a/@href')
+    assert 0<len(links)<=15 and path not in links,path
+    if path=='/':assert links==home_measurements
     if pages[path]['section'] not in ('home','length') or path=='/game':
         assert not doc.xpath('//*[@data-popular or @data-others]'),path
         return
@@ -27,7 +29,8 @@ def shared_lists(doc, path):
 
 counts=Counter()
 pages,_=make()
-assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/',*home_measurements}
+AMP_ALTERNATES=amp_alternates(pages)
+assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/',*(u for u,r in pages.items() if r['kind'] in ('detail','size'))}
 for url, page in pages.items():
     doc=html.fromstring(output(url).read_text())
     shared_lists(doc,url)
@@ -38,11 +41,37 @@ for url, page in pages.items():
         assert doc.xpath('//link[@rel="amphtml"]/@href')==[ORIGIN+alt],url
         assert paired.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+url],url
         shared_lists(paired,url)
-    if page['kind']=='detail':
-        if url in home_measurements:
+    if page['kind']=='size':
+        spec=page['preset']
+        tool='screen' if page['section']=='screens' else 'dimensions'
+        calc,=doc.xpath('//section[@data-tool=$kind]',kind=tool)
+        panels(calc,'tb-control','tb-panel')
+        assert calc.xpath('.//button[@data-reset]') and calc.xpath('.//button[@data-copy]'),url
+        assert calc.xpath('.//*[@class="tb-figure"]/svg[@role="img"]'),url
+        assert doc.xpath('//section[@class="size-reference"]//table'),url
+        assert paired.xpath('//amp-state[@id="dims"]') and paired.xpath('//main//input[@on]'),url
+        assert paired.get_element_by_id('amp-answer').text_content()==calc[1].xpath('.//strong/text()')[0],url
+        mode,=calc.xpath('.//button[@aria-pressed="true"]/@data-mode')
+        if tool=='dimensions':
+            assert mode==str(len(spec['values'])),url
+            assert calc.xpath('.//select[@name="direction"]/option[@selected]/@value')==[spec['unit']],url
+            for i,v in enumerate(spec['values']):
+                assert calc.xpath('.//input[@name=$k]/@value',k='side'+str(i))==[str(v)],url
+        else:
+            assert mode==spec['mode'],url
+            for k in ('diag','diag2','pxw','pxh'):
+                if k in spec:assert calc.xpath('.//input[@name=$k]/@value',k=k)==[str(spec[k])],url
+        counts[tool]+=1
+    elif page['kind']=='detail':
+        if url in AMP_ALTERNATES:
             assert not doc.xpath('//section[@data-factor]'),url
             c=page['calc']
-            if 'feet' in c:
+            if page['section']=='fractions':
+                calc,=doc.xpath('//section[@data-tool="fraction"]')
+                panels(calc,'tb-control','tb-panel')
+                assert calc[1].xpath('.//strong/text()')==[c['out']+' '+c['unit']],url
+                counts['fraction_presets']+=1
+            elif 'feet' in c:
                 calc,=doc.xpath('//section[@data-tool="height"]')
                 panels(calc,'tb-control','tb-panel')
                 for key in ('feet','inches'):
@@ -86,7 +115,7 @@ for url, page in pages.items():
     else:
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
 assert counts=={'results':518,'length':14,'special':10,'directions':722,
-               'height_presets':5,'length_presets':10},counts
+               'height_presets':61,'length_presets':434,'fraction_presets':23,'dimensions':19,'screen':11},counts
 print('Layout and controls:', dict(counts))
 
 # The DOM remains input-first on mobile. Desktop panels must keep the same reading order.

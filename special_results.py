@@ -66,9 +66,8 @@ def _dimension(sides):
     answer = ' × '.join(f'{x:.4f}' for x in inches)
     title = f'{cm} cm to inches'
     url = '/cm-to-inches-dimensions'
-    prefill = url + '#size=' + 'x'.join(map(str, sides)) + '-cm'
-    body = (f'<p><a href="{prefill}">Edit these measurements in the dimensions calculator</a></p>'
-            + size_figure(sides) + '<h2>Convert each side to inches</h2>'
+    preset=dict(values=sides,unit='cm',figure=size_figure(sides))
+    body = ('<h2>Convert each side to inches</h2>'
             + _table(title, ['Side', 'Centimeters', 'Inches'],
                      [(str(i + 1), x, f'{inches[i]:.5f}') for i, x in enumerate(sides)])
             + f'<p>One inch is exactly 2.54 cm. Divide each side by 2.54 in the original order. '
@@ -85,7 +84,7 @@ def _dimension(sides):
     return dict(path=_dim_path(sides), title=title, seo=f'{title} ≈ {answer} in',
                 summary=f'{cm} cm is about {answer} inches. {extra}',
                 description=f'Convert {cm} cm to {answer} inches, side by side. {question}',
-                section='dimensions', kind='size', body=body, related=[url, *links])
+                section='dimensions', kind='size', body=body, preset=preset, related=[url, *links])
 
 
 def _comparison_figure(a, b):
@@ -105,10 +104,9 @@ def _monitor(a, b):
     dw, dh = (b-a)*w, (b-a)*h
     area_gain = ((b/a)**2 - 1)*100
     title = f'{a} vs {b} inch monitor dimensions'
-    tool = f'/screen-size-converter#compare={a},16:9;{b},16:9'
-    body = (f'<p><a href="{tool}">Compare these two monitors in the screen calculator</a></p>'
-            + _comparison_figure(a, b)
-            + '<h2>Visible size of each 16:9 display</h2>'
+    preset=dict(mode='compare',diag=a,diag2=b,ratio='16:9',ratio2='16:9',
+                figure=_comparison_figure(a,b))
+    body = ('<h2>Visible size of each 16:9 display</h2>'
             + _table(title, ['Panel', f'{a} inches', f'{b} inches'],
                      [(name, *[f'{x * factor:.2f} {unit}' for x in (a, b)])
                       for name, factor, unit in [('Width', w, 'in'), ('Height', h, 'in'),
@@ -136,7 +134,7 @@ def _monitor(a, b):
                 seo=f'{a} vs {b} inch monitor dimensions | {area_gain:.2f}% more area',
                 summary=f'At 16:9, the {b}-inch monitor is {dw:.2f} in ({dw*2.54:.2f} cm) wider '
                         f'and {dh:.2f} in ({dh*2.54:.2f} cm) taller. Its visible area is {area_gain:.2f}% larger.',
-                section='screens', kind='size', body=body,
+                section='screens', kind='size', body=body, preset=preset,
                 related=[MONITORS[a, b], other, '/monitor-size-comparison-chart',
                          '/dual-monitor-desk-space', '/ppi-calculator'])
 
@@ -148,16 +146,16 @@ def _resolution():
     for name, a, b in ratios:
         k = 34 * 2.54 / hypot(a, b)
         rows.append((name, f'{a*k:.2f} cm', f'{b*k:.2f} cm'))
-    body = f'''<p><a href="/screen-aspect-ratio-calculator#ratio=3440x1440">Check 3440 × 1440 in the aspect ratio calculator</a></p>
-    <svg class="diagram" role="img" aria-label="A 3360 by 1440 picture centered on a 3440 by 1440 screen leaves 40 pixels on each side"
+    figure = '''    <svg class="diagram" role="img" aria-label="A 3360 by 1440 picture centered on a 3440 by 1440 screen leaves 40 pixels on each side"
       viewBox="0 0 400 205" fill="#0d6044" font-size="16" text-anchor="middle">
       <rect x="28" y="31" width="344" height="144" fill="#0d6044"/>
       <rect x="32" y="31" width="336" height="144" fill="#e5f8ec" stroke="#0d6044"/>
       <text x="200" y="21">3440 × 1440 panel</text>
       <text x="200" y="95">3360 × 1440 picture</text>
       <text x="200" y="118">Exact 21:9</text>
-      <text x="200" y="197">40 unused pixels on each side</text></svg>
-    <h2>How to reduce 3440 × 1440</h2>
+      <text x="200" y="197">40 unused pixels on each side</text></svg>'''
+    preset=dict(mode='ratio',pxw=3440,pxh=1440,figure=figure)
+    body = f'''<h2>How to reduce 3440 × 1440</h2>
     <p>The greatest common divisor is {divisor}. Divide both pixel counts by {divisor} to get
     3440 ÷ {divisor} = 43 and 1440 ÷ {divisor} = 18. The exact width-to-height ratio is 43:18, or about 2.389 to 1.</p>
     <h2>Why a 21:9 picture can have side bars</h2>
@@ -171,7 +169,7 @@ def _resolution():
     return dict(path=RESOLUTION_PATH, title='3440 × 1440 aspect ratio',
                 seo='3440 × 1440 aspect ratio is 43:18 | Ultrawide dimensions',
                 summary='3440 × 1440 reduces to exactly 43:18. The familiar 21:9 ultrawide label is an approximation.',
-                section='screens', kind='size', body=body,
+                section='screens', kind='size', body=body, preset=preset,
                 related=['/screen-resolution-aspect-ratio-chart', '/screen-aspect-ratio-calculator',
                          '/monitor-size-comparison-chart', '/ppi-calculator'])
 

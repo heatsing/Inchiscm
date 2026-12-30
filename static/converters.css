@@ -106,3 +106,9 @@
   .convert .length-result{margin-top:14px;padding:16px 12px;border-radius:12px}
   .convert .measure-fig{margin-top:14px}
 }
+
+.notes .size-reference h2:not(:first-child){margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.notes .size-reference .table-wrap{max-width:46rem;margin:14px 0}
+.notes .size-reference p+p{margin-top:10px}
+.notes .size-reference thead{color:white;background:var(--deep)}
+.notes .size-reference tbody tr:nth-child(even){background:#f6f9f7}

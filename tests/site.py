@@ -7,13 +7,14 @@ from lxml import html, etree
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import OUT, ORIGIN, ROOT, output, AMP_ALTERNATES
+from build import OUT, ORIGIN, ROOT, output, amp_alternates
 from catalog import legacy, preserve, make, link_only, anchors, home_measurements
 from length_directory import source_for_page
 from measurement_routes import sitemap_bucket
 from unit_reference import SINGULAR
 
 pages, redirects = make()
+AMP_ALTERNATES=amp_alternates(pages)
 assert len(preserve)==234 and preserve <= pages.keys()
 assert len(legacy)==len(set(legacy))==872
 assert not redirects.keys() & pages.keys()
@@ -26,8 +27,8 @@ assert len(set(legacy) & pages.keys())==670 and len(redirects)==202
 assert redirects['/site-map']=='/sitemap'
 assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(amp)==607 and len(AMP_ALTERNATES)==16
-assert len(amp & pages.keys())==591 and set(AMP_ALTERNATES.values())==amp-pages.keys()
+assert len(amp)==607 and len(AMP_ALTERNATES)==549
+assert len(amp & pages.keys())==58 and set(AMP_ALTERNATES.values())==amp-pages.keys()
 production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
 assert ('Disallow: /' in robots)==(not production)
@@ -120,7 +121,13 @@ for path,record in pages.items():
         else:
             assert not doc.xpath('//*[contains(@class,"shared-notes")] | //h2[text()="More measurement tools"]'),path
     else:
-        assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
+        common=doc.xpath('//div[@class="common-measurements"]/a/@href')
+        assert 0<len(common)<=15 and len(set(common))==len(common) and path not in common,path
+        if path=='/':assert common==home_measurements
+        if record['section'] in ('length','height','screens','dimensions','fractions'):
+            assert all(pages[dest]['section']==record['section'] for dest in common),path
+        if path=='/5-9-in-cm':assert common[:2]==['/5-8-in-cm','/5-10-in-cm']
+        if expected_alt:assert common==other.xpath('//div[@class="common-measurements"]/a/@href'),path
     check_directory(doc,path)
     if path=='/length-converter':
         assert doc.xpath('//nav[@class="crumb"]/a/text()')==['Home','Length']

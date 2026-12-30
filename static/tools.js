@@ -129,7 +129,8 @@
     const defaults={in:{2:[8,10],3:[22,14,9]},cm:{2:[20,30],3:[55.88,35.56,22.86]}};
     function result(label, text, note, chart, data='') {
       caption.textContent=label; output.textContent=text; details.textContent=note;
-      figure.innerHTML=chart; share=data; link.hidden=!share;
+      if (chart !== undefined) figure.innerHTML=chart;
+      share=data; link.hidden=!share;
       copyBtn.disabled=false; panel.classList.remove('tb-invalid');
       full=text+'\n'+note;
     }
@@ -239,15 +240,25 @@
       }
       result(label,answer,explanation,displays(a),'screen='+diag+','+ratio);
     }
-    function fraction() {
-      const v=val('fraction'), den=val('denominator');
-      if(!(v>=0))return invalid('Enter a valid measurement, such as 3/8 or 1 3/8.');
-      const closest=Math.round(v*den)/den, diff=closest-v;
+    function fractionText(v, den) {
+      const diff=Math.round(v*den)/den-v;
       const reverse=path.startsWith('/fractions-to-'),exact=Math.abs(diff)<1e-10;
       const fraction=frac(v,den)+' in',decimal=num(v,7)+' in';
       const over=exact?'':'\nMark is '+num(Math.abs(diff)*25.4,5)+' mm '+(diff>0?'above':'below')+' the input.';
-      result(reverse?'Decimal inches':exact?'Exact fraction':'Nearest ruler mark',reverse?decimal:fraction,
-        (reverse?'Ruler '+fraction:decimal)+'  ·  '+num(v*25.4,6)+' mm  ·  '+num(v*2.54,6)+' cm'+over,
+      const unit=el.dataset.fractionUnit, mm=num(v*25.4,6)+' mm', cm=num(v*2.54,unit?7:6)+' cm';
+      if(unit){
+        const metric=unit==='mm';
+        return [metric?'Millimeters':'Centimeters',metric?mm:cm,
+          'Ruler '+fraction+'  ·  '+decimal+'  ·  '+(metric?cm:mm)+over];
+      }
+      return [reverse?'Decimal inches':exact?'Exact fraction':'Nearest ruler mark',reverse?decimal:fraction,
+        (reverse?'Ruler '+fraction:decimal)+'  ·  '+mm+'  ·  '+cm+over];
+    }
+    function fraction() {
+      const v=val('fraction'), den=val('denominator');
+      if(!(v>=0))return invalid('Enter a valid measurement, such as 3/8 or 1 3/8.');
+      const closest=Math.round(v*den)/den, fraction=frac(v,den)+' in';
+      result(...fractionText(v,den),
         `<div class="tb-ruler">${ruler(closest,den)}<input type="range" min="0" max="${den}" step="1" value="${Math.round((closest%1)*den)}" aria-label="Ruler mark" aria-valuetext="${fraction}" data-base="${Math.floor(closest)}"></div>`);
     }
     function update(target) {
@@ -303,20 +314,16 @@
       if(e.target.type==='range'){
         // Keep the input mounted while dragging, including when reaching the last mark.
         const slider=e.target;
-        const v=Number(slider.dataset.base)+Number(slider.value)/val('denominator');
-        set('fraction',v);
-        const old=figure.querySelector('.tb-ruler');
         const numTicks=val('denominator');
+        const v=Number(slider.dataset.base)+Number(slider.value)/numTicks;
+        set('fraction',el.dataset.fractionUnit?frac(v,numTicks):v);
+        const old=figure.querySelector('.tb-ruler');
         const x=28+Number(slider.value)*304/numTicks;
         const ymark=old.querySelector('svg path[fill="#c65421"]');
         ymark.setAttribute('d',`M${x-6} 8h12l-6 10Z`);
         ymark.nextElementSibling.setAttribute('d',`M${x},18 L${x},63`);
         slider.setAttribute('aria-valuetext',frac(v,numTicks)+' in');
-        const info=path.startsWith('/fractions-to-');
-        caption.textContent=info?'Decimal inches':'Exact fraction';
-        output.textContent=(info?num(v,7):frac(v,numTicks))+' in';
-        details.textContent=(info?'Ruler '+frac(v,numTicks):num(v,7))+' in  ·  '+num(v*25.4,6)+' mm  ·  '+num(v*2.54,6)+' cm';
-        full=output.textContent+'\n'+details.textContent;
+        result(...fractionText(v,numTicks));
         status.textContent='';
       } else if (e.target.matches('input[type="text"],select'))update(e.target);
     });

@@ -43,10 +43,13 @@ test('Only core files install, and visited tools work offline without caching qu
     await storage;return result;
   }
   await hit('/height-converter?x=1');assert.ok(!items.has('/height-converter'));
-  assert.equal(await hit('/171-cm-in-inches'),undefined);
+  assert.equal(await hit('/privacy-policy'),undefined);
+  const examples=['/171-cm-in-inches','/5-6-in-cm','/dimensions/22x14x9-inches-to-cm','/27-inch-monitor-dimensions','/fraction-1-4-inch-to-cm'];
+  for(const u of examples)await hit(u);
   await hit('/170-cm-in-inches');
   assert.equal(await (await hit('/cm-to-inches')).text(),'/cm-to-inches');
   online=false;
+  for(const u of examples)assert.equal(await (await hit(u)).text(),u);
   assert.equal(await (await hit('/170-cm-in-inches')).text(),'/170-cm-in-inches');
   for(const path of ['/manifest.webmanifest',...manifest.icons.map(icon=>icon.src)]){
     assert.ok(read(path).length);

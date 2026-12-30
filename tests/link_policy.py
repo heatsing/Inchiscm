@@ -6,11 +6,12 @@ from urllib.parse import urlsplit,parse_qs
 from lxml import html
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build import AMP_ALTERNATES,output
+from build import amp_alternates,output
 from catalog import make,chosen,anchors,link_only,number,routes,equivalents
 from measurement_routes import DIRECTION,neighbors
 
 pages,moved=make()
+AMP_ALTERNATES=amp_alternates(pages)
 assert len(chosen)==358 and len(link_only)==18
 assert neighbors('cm',D('0.5'))[0]==[]
 assert neighbors('cm',D('100'))[1][0]==101
