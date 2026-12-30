@@ -33,7 +33,7 @@ body:has(#inch-unit[open]){overflow:hidden}
 
 @media(min-width:851px){
   #inch-unit{width:min(820px,calc(100% - 42px))}
-  .inch-fields{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);grid-template-areas:"result swap input";align-items:stretch}
+  .inch-fields{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);grid-template-areas:"input swap result";align-items:stretch}
   #inch-unit .inch-fields label{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between}
   #inch-unit .inch-fields label:first-of-type{grid-area:input}
   #inch-unit .inch-fields label:last-of-type{grid-area:result;background:linear-gradient(145deg,#f3fbf5,#e6f6ed)}

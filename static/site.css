@@ -70,6 +70,6 @@ footer{background:white;border-top:1px solid var(--line)}.foot{justify-content:s
 .single-calc.height-input .answer-entry{flex-direction:row;gap:18px;align-items:center}
 .single-calc.height-input .answer-entry>div{flex:1}
 @media(min-width:851px){
-  .single-calc{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"result input"}
-  .single-calc .answer-value{border-top:0;border-right:1px solid var(--line)}
+  .single-calc{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"input result"}
+  .single-calc .answer-value{border-top:0;border-left:1px solid var(--line)}
 }

@@ -110,10 +110,10 @@
 @media(min-width:851px){
   .toolbox[data-toolpath] {
     grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"result controls"
+    grid-template-areas:"controls result"
   }
   .toolbox .tb-control {grid-area:controls; background:#fff}
-  .toolbox .tb-panel {grid-area:result; border-top:0; border-right:1px solid var(--tb-border)}
+  .toolbox .tb-panel {grid-area:result; border-top:0; border-left:1px solid var(--tb-border)}
   .toolbox .tb-figure svg {max-width:390px}
   .toolbox .tb-ruler svg {max-width:100%}
 }

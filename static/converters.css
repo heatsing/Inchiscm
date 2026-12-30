@@ -74,7 +74,7 @@ dialog{width:min(550px,92vw);padding:0;border:1px solid var(--line);border-radiu
 .jump-links a{display:inline-flex;align-items:center;gap:4px;padding:8px 0;font-size:.94rem;font-weight:590;text-decoration:none}
 .jump-links a:hover{text-decoration:underline}
 
-/* Keep source order input-first. At desktop widths pair it with the result on the left. */
+/* Keep source order input-first. At desktop widths pair it with the result on the right. */
 .convert .length-entry,.convert .length-result{min-width:0}
 .convert .length-result{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#f3fbf5,#e6f6ed)}
 .convert .resultrow{justify-content:center;text-align:center;border:0;padding:0}
@@ -84,10 +84,10 @@ dialog{width:min(550px,92vw);padding:0;border:1px solid var(--line);border-radiu
 .convert .copy span{position:static;clip-path:none}
 .convert .measure-fig{width:100%}
 @media(min-width:851px){
-  .convert{display:grid;isolation:isolate;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"answers inputs" "marks marks";padding:0;overflow:hidden}
+  .convert{display:grid;isolation:isolate;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"inputs answers" "marks marks";padding:0;overflow:hidden}
   .convert .length-entry,.convert .length-result{padding:clamp(20px,2.2vw,32px)}
   .convert .length-entry{grid-area:inputs}
-  .convert .length-result{grid-area:answers;border-right:1px solid var(--line)}
+  .convert .length-result{grid-area:answers;border-left:1px solid var(--line)}
   .convert .fields{grid-template-columns:minmax(0,1fr);gap:14px;position:relative}
   .convert .swap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);background:white;border:1px solid var(--line);box-shadow:var(--shadow);z-index:1}
   .convert .unitrow{display:flex}

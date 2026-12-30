@@ -40,3 +40,12 @@ for url, page in make()[0].items():
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
 assert counts=={'results':518,'length':14,'special':10},counts
 print('Layout and controls:', dict(counts))
+
+# The DOM remains input-first on mobile. Desktop panels must keep the same reading order.
+site=(output('/').parent/'assets/site.css').read_text()
+special=(output('/').parent/'assets/tools.css').read_text()
+for pair in ('inputs answers','input result','input swap result'):
+    assert f'grid-template-areas:"{pair}"' in site,pair
+assert 'grid-template-areas:"controls result"' in special
+assert 'grid-template-areas:"input" "result"' in site
+assert 'grid-template-areas:"input result"' in output('/170-cm-in-inches').read_text()

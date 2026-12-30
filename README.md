@@ -1,6 +1,6 @@
 # Inch is CM V4
 
-The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the 25 interactive entries and 605 pages use canonical AMP. The converters show results on the left from 851px. Small screens show inputs first. Article content remains in one column.
+The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the 25 interactive entries and 605 pages use canonical AMP. The converters show inputs on the left and results on the right from 851px. Small screens show inputs first. Article content remains in one column.
 
 ## Build and release
 
