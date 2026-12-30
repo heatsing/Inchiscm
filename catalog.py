@@ -113,7 +113,7 @@ def add_tools():
             heading={'height':'Common heights','dimensions':'Print and package sizes','screens':'TV and monitor dimensions'}[section]
             body+='<h2>'+heading+'</h2>'+listlinks(note['more'])
         add(path,title,section=section,kind='home' if path=='/' else 'tool',body=body,**kw,**info)
-    tool('/','Inch & CM Measurement Tools','home',pair=('in','cm'))
+    tool('/','Inch & CM Converter','home',pair=('in','cm'))
     tool('/length-converter','Length converter','length',pair=('yd','m'))
     for path,(a,b) in pairs.items():
         title=names[a]+' to '+names[b].lower()
