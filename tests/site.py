@@ -194,20 +194,16 @@ for name in ['sitemap-index.xml',*(s[1:] for s in shards)]:
     root=etree.parse(OUT/name).getroot()
     index=name=='sitemap-index.xml'
     assert root.tag==ns+('sitemapindex' if index else 'urlset'),name
+    entries=list(root)
     if name=='sitemap.xml':
-        xhtml='{http://www.w3.org/1999/xhtml}'
-        assert (OUT/'assets/sitemap.css').is_file()
-        assert root[0].tag==xhtml+'nav' and len(root)==7
-        maps=root[0].findall(xhtml+'a')
-        assert [a.get('href') for a in maps]==[ORIGIN+s for s in shards if s!='/sitemap.xml']
-        assert all(a.get('class')=='map' and a.text==a.get('href') for a in maps)
-        for entry in root[1:]:
-            loc,link=entry
-            assert entry.tag==ns+'url' and loc.tag==ns+'loc'
-            assert link.tag==xhtml+'a' and link.get('class')=='page'
-            assert loc.text==link.get('href')==link.text
-    else:
-        assert all(child.tag==ns+('sitemap' if index else 'url') and len(child)==1 and child[0].tag==ns+'loc' for child in root),name
+        assert b'xml-stylesheet' not in (OUT/name).read_bytes()
+        assert not (OUT/'assets/sitemap.css').exists()
+        maps=entries[:8]
+        assert all(link.tag=='{http://www.w3.org/2005/Atom}link' and link.get('rel')=='related' for link in maps)
+        assert [link.get('href') for link in maps]==[ORIGIN+s for s in shards if s!='/sitemap.xml']
+        entries=entries[8:]
+        assert len(entries)==6
+    assert all(child.tag==ns+('sitemap' if index else 'url') and len(child)==1 and child[0].tag==ns+'loc' for child in entries),name
 buckets={k:set(locs(OUT/path[1:])) for k,path in files.items()}
 assert {k:len(group) for k,group in buckets.items()}==expected
 for page in pages.values():

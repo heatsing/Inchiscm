@@ -178,8 +178,8 @@ def build(production=False):
     for group,filename in SITEMAP_FILES.items():
         urls=sorted(feeds[group])
         if group=='site':
-            # The browser links to the eight topics. Only the six pages are URL entries.
-            topics={path:len(feeds[key]) for key,path in SITEMAP_FILES.items() if key!=group}
+            # Keep only page URLs in loc. The full crawler index lists all nine XML files.
+            topics=[path for key,path in SITEMAP_FILES.items() if key!=group]
             put(OUT/filename,env.get_template('sitemap.xml').render(topics=topics,pages=urls))
             continue
         if group=='tools':
