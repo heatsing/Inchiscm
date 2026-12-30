@@ -18,11 +18,12 @@ assert len(preserve)==234 and preserve <= pages.keys()
 assert len(legacy)==len(set(legacy))==872
 assert not redirects.keys() & pages.keys()
 assert len(pages)==1353
-new_paths=set(pages)-set(legacy)-{'/length-converter','/about-us'}
+new_paths=set(pages)-set(legacy)-{'/length-converter','/about-us','/sitemap'}
 assert len(new_paths)==680
 assert Counter(pages[p]['units'] for p in new_paths)=={(u,'ext'):85 for u in SINGULAR}
-assert set(legacy) == (set(pages) - new_paths - {'/length-converter','/about-us'}) | set(redirects)
-assert len(set(legacy) & pages.keys())==671 and len(redirects)==201
+assert set(legacy) == (set(pages) - new_paths - {'/length-converter','/about-us','/sitemap'}) | set(redirects)
+assert len(set(legacy) & pages.keys())==670 and len(redirects)==202
+assert redirects['/site-map']=='/sitemap'
 assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
 assert len(amp)==607 and len(AMP_ALTERNATES)==16
@@ -44,6 +45,9 @@ def expected_source(page):
 sources={path:expected_source(page) for path,page in pages.items()}
 
 def check_directory(doc,path):
+    if pages[path]['section'] not in ('home','length') or path=='/game':
+        assert not doc.xpath('//*[@data-popular or @data-others or @data-directory-jump or @id="popular-length" or @id="inch-units"]'),path
+        return
     source=sources[path]
     heading=f'Convert {SINGULAR[source]} to Other Length Units'
     assert doc.xpath('//section[@id="inch-units"]/@data-source')==[source],(path,source)
@@ -67,7 +71,7 @@ for path,record in pages.items():
     assert len(doc.xpath('//main'))==1
     assert not doc.xpath('//*[@id="find" or @id="finder"]|//input[@type="search"]'),path
     assert doc.xpath('//footer//nav/a/text()')==['about us','terms of use','privacy policy','sitemap'],path
-    assert doc.xpath('//footer//nav/a/@href')==['/about-us','/terms-of-service','/privacy-policy','/site-map'],path
+    assert doc.xpath('//footer//nav/a/@href')==['/about-us','/terms-of-service','/privacy-policy','/sitemap'],path
     assert doc.xpath('//footer//small/text()')==['©2026 inchiscm.com'],path
     for menu in ('Main','Mobile'):
         links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
@@ -107,7 +111,16 @@ for path,record in pages.items():
         assert doc.xpath('//div[contains(@class,"home-links")]//h2/text()')==['More measurement tools']
         assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==6
     assert not doc.xpath('//section[@class="related"]')
-    assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
+    if path in ('/sitemap','/privacy-policy','/terms-of-service'):
+        assert not doc.xpath('//div[@class="common-measurements"]'),path
+        if path=='/sitemap':
+            entries=doc.xpath('//div[@class="content"]//ul[@class="links"]//a/@href')
+            assert len(entries)==len(set(entries))==len(pages)-1
+            assert set(entries)==pages.keys()-{path}
+        else:
+            assert not doc.xpath('//*[contains(@class,"shared-notes")] | //h2[text()="More measurement tools"]'),path
+    else:
+        assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
     check_directory(doc,path)
     if path=='/length-converter':
         assert doc.xpath('//nav[@class="crumb"]/a/text()')==['Home','Length']
@@ -146,7 +159,7 @@ def walk(table):
     # The HTML sitemap must not mask an orphan.
     stack=['/'];distance={'/':0}
     for key in stack:
-        if key=='/site-map':continue
+        if key=='/sitemap':continue
         for dest in table[key]:
             if dest not in distance:
                 distance[dest]=distance[key]+1
@@ -156,7 +169,7 @@ dist=walk(graph)
 assert dist.keys()==pages.keys(),pages.keys()-dist.keys()
 assert max(dist.values())<=3,Counter(dist.values())
 main=walk(content)
-assert pages.keys()-main.keys() <= {'/about-us','/privacy-policy','/terms-of-service','/site-map'},pages.keys()-main.keys()
+assert pages.keys()-main.keys() <= {'/about-us','/privacy-policy','/terms-of-service','/sitemap'},pages.keys()-main.keys()
 assert max(main.values())<=3
 def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]

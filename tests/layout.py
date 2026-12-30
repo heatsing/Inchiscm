@@ -15,7 +15,13 @@ def panels(element, first, second):
 
 def shared_lists(doc, path):
     assert not doc.xpath('//*[@id="inch-unit"]|//a[@data-factor]'),path
+    if path in ('/sitemap','/privacy-policy','/terms-of-service'):
+        assert not doc.xpath('//*[@class="common-measurements" or @data-popular or @data-others]'),path
+        return
     assert doc.xpath('//div[@class="common-measurements"]/a/@href')==home_measurements,path
+    if pages[path]['section'] not in ('home','length') or path=='/game':
+        assert not doc.xpath('//*[@data-popular or @data-others]'),path
+        return
     assert len(doc.xpath('//*[@data-popular]/a'))==38,path
     assert len(doc.xpath('//*[@data-others]/a'))==91,path
 
@@ -31,7 +37,7 @@ for url, page in pages.items():
         assert 'amp' in paired.attrib and 'amp' not in doc.attrib,url
         assert doc.xpath('//link[@rel="amphtml"]/@href')==[ORIGIN+alt],url
         assert paired.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+url],url
-        shared_lists(paired,alt)
+        shared_lists(paired,url)
     if page['kind']=='detail':
         if url in home_measurements:
             assert not doc.xpath('//section[@data-factor]'),url

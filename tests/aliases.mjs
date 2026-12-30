@@ -24,8 +24,11 @@ const hit = (path, base = origin, method = "GET") => worker.fetch(new Request(ba
 
 test("All legacy aliases and consolidated pages route in one hop", async () => {
   assert.equal(legacy.length, 3978);
-  assert.equal(redirects.length, 4179);
+  assert.equal(redirects.length, 4180);
   assert.equal(paths.size, redirects.length);
+  const map = await hit('/site-map');
+  assert.equal(map.status,301);
+  assert.equal(map.headers.get('Location'),'/sitemap');
   for (const {from} of legacy) assert.ok(paths.has(from), "Missing legacy alias " + from);
   const pending=new Set(JSON.parse(readFileSync(new URL('../data/restore.json',import.meta.url),'utf8')).pending);
   assert.equal(pending.size,11);

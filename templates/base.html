@@ -46,12 +46,12 @@
 <a class="brand" aria-label="Inch is CM home" href="/">{{ logo|safe }}<span>Inch <i>is</i> CM</span></a>
 <nav class="nav" aria-label="Main">{% for k,url,label in nav %}<a href="{{ url }}"{% if selected==k %} class="active"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <details class="mobile"><summary aria-label="Navigation menu">{{ icon('Menu') }}</summary>
-<nav aria-label="Mobile">{% for k,url,label in nav %}<a href="{{ url }}">{{ label }}</a>{% endfor %}<a href="/site-map">All tools and guides</a></nav>
+<nav aria-label="Mobile">{% for k,url,label in nav %}<a href="{{ url }}">{{ label }}</a>{% endfor %}<a href="/sitemap">All tools and guides</a></nav>
 </details>
 </div></header>
 <main id="main" tabindex="-1">{{ content|safe }}</main>
 <footer><div class="shell foot">
-<nav aria-label="Footer"><a href="/about-us">about us</a><span aria-hidden="true">|</span><a href="/terms-of-service">terms of use</a><span aria-hidden="true">|</span><a href="/privacy-policy">privacy policy</a><span aria-hidden="true">|</span><a href="/site-map">sitemap</a></nav>
+<nav aria-label="Footer"><a href="/about-us">about us</a><span aria-hidden="true">|</span><a href="/terms-of-service">terms of use</a><span aria-hidden="true">|</span><a href="/privacy-policy">privacy policy</a><span aria-hidden="true">|</span><a href="/sitemap">sitemap</a></nav>
 <small>©2026 inchiscm.com</small>
 </div></footer>
 {% if amp and analytics %}<amp-analytics type="gtag" data-credentials="include"><script type="application/json">{"vars":{"gtag_id":"{{ analytics }}","config":{"{{ analytics }}":{}}}}</script></amp-analytics>{% endif %}

@@ -20,6 +20,9 @@ def shingles(text):
 
 def check_lists(ref,path):
     assert len(ref.xpath('.//div[@class="common-measurements"]/a'))==15,path
+    if not (pages[path].get('pair') or pages[path].get('direction')):
+        assert not ref.xpath('.//*[@data-popular or @data-others]'),path
+        return
     assert len(ref.xpath('.//*[@data-popular]/a'))==38,path
     links=ref.xpath('.//*[@data-others]/a/@href')
     assert len(links)==len(set(links))==91,path

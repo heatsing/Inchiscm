@@ -8,7 +8,7 @@ const file=name=>readFileSync(new URL('../out/'+name,import.meta.url),'utf8');
 
 test('Footer and policy link to current AdSense disclosures without serving ads',()=>{
   const page=file('privacy-policy.html');
-  for(const path of ['about-us','terms-of-service','privacy-policy','site-map']){
+  for(const path of ['about-us','terms-of-service','privacy-policy','sitemap']){
     const html=file(path+'.html');
     assert.ok(html.includes('©2026 inchiscm.com'));
     assert.doesNotMatch(html,/adsbygoogle|pagead2\.googlesyndication\.com|ca-pub-/i);

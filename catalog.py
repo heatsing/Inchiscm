@@ -369,12 +369,13 @@ def add_hubs():
         '<h2>Local data</h2><p>Offline mode can store site assets in your browser. Clearing site data removes cached files. Use the copy control only when you want a result on your clipboard.</p><h2>External services</h2><p>Analytics are off in this preview. Standalone AMP pages load components from the AMP CDN. The portable file embeds its local assets and performs calculations offline. External reference links open third-party websites with their own privacy terms.</p>')
     add('/terms-of-service','Terms of use','These tools provide length conversions and illustrative comparisons for general use.','site','policy',
         '<h2>Checking measurements</h2><p>Use the measured object and manufacturer specifications for fit. Printed sizes, screen housings, packed dimensions and tolerances can differ from a nominal measurement.</p><h2>Results</h2><p>Check the unit, rounding and input order before using any result. The service is provided as available, without a guarantee that a measurement fits a particular use.</p>')
-    add('/site-map','Site map','Browse tools, tables, practical guides and every published measurement.','site','index')
+    add('/sitemap','Site map','Browse tools, tables, practical guides and every published measurement.','site','index')
     body=''
     for k,heading in [('home','Home'),('hub','Topics'),('tool','Tools'),('chart','Charts'),('size','Size comparisons'),('guide','Measurement guides'),('detail','Measurements'),('policy','About this site')]:
         urls=[p for p,r in pages.items() if r['kind']==k]
         body+='<section><h2>'+heading+'</h2>'+listlinks(urls)+'</section>'
-    pages['/site-map']['body']=body
+    pages['/sitemap']['body']=body
+    move('/site-map','/sitemap')
 
 def complete_mapping():
     for p in legacy:

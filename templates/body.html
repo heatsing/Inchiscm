@@ -1,3 +1,4 @@
+{% set show_length_directory = p.section in ('home','length') and p.path!='/game' %}
 <div class="shell page {{ p.kind }}{% if featured %} featured-result{% endif %}">
 {% if p.path!='/' %}<nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a>{% for link,label in crumbs %}{{ icon('ChevronRight',14) }}<a href="{{ link }}">{{ label }}</a>{% endfor %}{{ icon('ChevronRight',14) }}<span>{{ p.short or p.title }}</span></nav>{% endif %}
 {% if p.kind=='home' or p.pair or p.direction %}
@@ -13,7 +14,7 @@
 {% if extra %}{{ extra|safe }}{% endif %}
 {% if featured and converter %}<div class="main-grid">{{ converter|safe }}</div>{% endif %}
 {% if p.calc and not featured %}{% include 'measurement.html' %}{% endif %}
-{% if (p.note or p.direction) and p.path!='/game' %}
+{% if (p.note or p.direction) and show_length_directory %}
 {% if p.kind=='home' %}<div class="home-links primary-tools"><section><h2>More measurement tools</h2>{{ listlinks(home_tools)|safe }}</section></div>{% endif %}
 <nav class="jump-links" aria-label="Conversion lists">
 <a href="{{ p.path }}#popular-length" data-directory-jump="popular-length">Popular length conversions {{ icon('ChevronDown',15) }}</a>
@@ -35,7 +36,7 @@
 {% if p.kind=='home' %}
 <a class="quiz-banner" href="/game">{{ icon('Gamepad2',26) }}<div><b>Inch &amp; CM Challenge</b><p>Test your instincts with 10 quick conversions.</p></div><span>Play now</span></a>
 {% endif %}
-{% if not p.note and not p.direction and p.kind!='error' %}
+{% if not p.note and not p.direction and p.kind!='error' and p.path not in ('/privacy-policy','/terms-of-service') %}
 <section class="notes shared-notes" aria-label="More conversions">{% include 'shared-links.html' %}</section>
 {% endif %}
 </div>

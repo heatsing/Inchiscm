@@ -29,5 +29,5 @@ assert.match(read('index.html'),/rel="amphtml" href="https:\/\/inchiscm.com\/amp
 assert.match(read('assets/analytics.js'),/G-M2SG4928RK/);
 assert.match(read('index.html'),/class="length-result"/);
 assert.match(read('height-converter.html'),/class="tb-panel"/);
-assert.equal(JSON.parse(fs.readFileSync('cloudflare/.generated/redirects.json','utf8')).length,4179);
-console.log('Release checks passed: 1353 canonical pages, 607 AMP including 16 alternates, 4179 redirects');
+assert.equal(JSON.parse(fs.readFileSync('cloudflare/.generated/redirects.json','utf8')).length,4180);
+console.log('Release checks passed: 1353 canonical pages, 607 AMP including 16 alternates, 4180 redirects');

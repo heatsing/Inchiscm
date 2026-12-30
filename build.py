@@ -117,7 +117,7 @@ def build(production=False):
     put(OUT/'assets/site.css',interactive)
     template=env.get_template('base.html');content=env.get_template('body.html')
     feeds=defaultdict(list);portable_pages={};amp_urls=[]
-    missing={'path':'/404','title':'Page not found','section':'site','summary':'This measurement does not have a separate page.','kind':'error','body':'<p><a href="/">Open the converter</a> or <a href="/site-map">browse all measurements</a>.</p>','related':[]}
+    missing={'path':'/404','title':'Page not found','section':'site','summary':'This measurement does not have a separate page.','kind':'error','body':'<p><a href="/">Open the converter</a> or <a href="/sitemap">browse all measurements</a>.</p>','related':[]}
     for url,p in [*pages.items(),('/404',missing)]:
         amp=url not in AMP_ALTERNATES and p['kind'] in ('detail','chart','guide','hub','size','index','policy')
         if amp:amp_urls.append(url)
