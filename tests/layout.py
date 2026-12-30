@@ -1,5 +1,6 @@
 """Verify the input-first DOM for desktop grid and stacked phone layout."""
 from collections import Counter
+import re
 from pathlib import Path
 import sys
 from lxml import html
@@ -30,7 +31,9 @@ def shared_lists(doc, path):
 counts=Counter()
 pages,_=make()
 AMP_ALTERNATES=amp_alternates(pages)
-assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/',*(u for u,r in pages.items() if r['kind'] in ('detail','size'))}
+numeric_guides={u for u,r in pages.items() if r['kind']=='guide' and re.search(r'\d',r['title'])}
+assert len(numeric_guides)==6
+assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/',*numeric_guides,*(u for u,r in pages.items() if r['kind'] in ('detail','size'))}
 for url, page in pages.items():
     doc=html.fromstring(output(url).read_text())
     shared_lists(doc,url)
@@ -41,7 +44,23 @@ for url, page in pages.items():
         assert doc.xpath('//link[@rel="amphtml"]/@href')==[ORIGIN+alt],url
         assert paired.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+url],url
         shared_lists(paired,url)
-    if page['kind']=='size':
+    if url in numeric_guides:
+        assert doc.xpath('//div[@class="content"]/h2'),url
+        assert paired.xpath('//main//input[@on]'),url
+        if page['section']=='dimensions':
+            calc,=doc.xpath('//section[@data-tool="dimensions"]')
+            panels(calc,'tb-control','tb-panel')
+            assert calc.xpath('.//select[@name="direction"]/option[@selected]/@value')==['cm']
+            assert calc.xpath('.//input/@value')[:2]==['21','29.7']
+            assert calc.xpath('.//button[@aria-pressed="true"]/@data-mode')==['2']
+        else:
+            calc,=doc.xpath('//div[@class="convert"]')
+            panels(calc,'length-entry','length-result')
+            inches='1' if url.startswith('/why-') else url.split('-')[-2]
+            assert calc.xpath('.//input[@id="fromVal"]/@value')==[inches],url
+            assert calc.xpath('.//select/option[@selected]/@value')==['in','cm'],url
+        counts['numeric_guides']+=1
+    elif page['kind']=='size':
         spec=page['preset']
         tool='screen' if page['section']=='screens' else 'dimensions'
         calc,=doc.xpath('//section[@data-tool=$kind]',kind=tool)
@@ -114,7 +133,7 @@ for url, page in pages.items():
             counts['special']+=1
     else:
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
-assert counts=={'results':518,'length':14,'special':10,'directions':722,
+assert counts=={'numeric_guides':6,'results':518,'length':14,'special':10,'directions':722,
                'height_presets':61,'length_presets':434,'fraction_presets':23,'dimensions':19,'screen':11},counts
 print('Layout and controls:', dict(counts))
 

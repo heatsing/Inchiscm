@@ -69,7 +69,7 @@ def recommendations_for(pages):
         if section in ('length', 'fractions'):
             # Charts and guides link their subject directly after the directory.
             if page['kind'] in ('guide', 'chart') and len(page['related']) > 1:
-                subject = pages.get(page['related'][1], page)
+                subject = pages.get(page.get('example') or page['related'][1], page)
             calc = subject.get('calc', {})
             pair = subject.get('pair') or subject.get('units') or (calc.get('start'), calc.get('unit'))
             if section == 'fractions' and path.startswith('/fraction-inch-to-'):

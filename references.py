@@ -273,11 +273,16 @@ def reference_pages(active_paths=()):
 def _guides():
     pages = []
 
-    def guide(slug, title, section, summary, blocks, related):
+    def guide(slug, title, section, summary, blocks, related, *, example=None, dimensions_cm=None):
         body = ''.join(f'<h2>{heading}</h2>' +
                        (copy if copy.startswith('<') else f'<p>{copy}</p>')
                        for heading, copy in blocks)
-        pages.append(_page(slug, title, section, 'guide', summary, body, related))
+        page = _page(slug, title, section, 'guide', summary, body, related)
+        if example:
+            page['example'] = example
+        if dimensions_cm:
+            page['dimensions_cm'] = dimensions_cm
+        pages.append(page)
 
     guide('how-to-read-a-ruler', 'How to read a ruler', 'fractions',
           'Start at the zero line. Count the spaces in one inch to find the value of the smallest step, then count from the last whole inch.',
@@ -486,7 +491,8 @@ def _guides():
            ('Creating a 300 ppi image', 'Divide each millimeter dimension by 25.4, multiply by 300 and round to whole pixels. '
             'The result is 2480 × 3508 pixels, before any bleed. See <a href="https://www.adobe.com/uk/creativecloud/design/discover/a4-format.html">'
             'Adobe’s A4 size guide</a> for related paper formats.')],
-          'cm-to-inches-dimensions frame-opening-vs-photo-size common-product-dimensions-in-cm how-to-round-measurements')
+          'cm-to-inches-dimensions frame-opening-vs-photo-size common-product-dimensions-in-cm how-to-round-measurements',
+          dimensions_cm=[21, 29.7])
 
     guide('common-product-dimensions-in-cm', 'Common product dimensions in cm', 'dimensions',
           'Compare the widths, heights and depths of familiar items. Each example keeps the order of the original measurements.',
@@ -518,7 +524,8 @@ def _guides():
            ('Compare it with a tablet', 'A 10-inch tablet with a 4∶3 display has an 8 × 6 inch image area. '
             'The 10-inch line runs diagonally across the screen, while the case extends past the panel.'),
            ('Check the difference against a 25 cm item', 'A 10-inch piece overhangs a 25 cm surface by 4 mm. Centering the piece leaves 2 mm on either side.')],
-          '10-inches-in-cm a4-paper-size-in-inches-and-cm screen-size-converter how-big-is-12-inches')
+          '10-inches-in-cm a4-paper-size-in-inches-and-cm screen-size-converter how-big-is-12-inches',
+          example='/10-inches-in-cm')
 
     guide('how-big-is-12-inches', 'How big is 12 inches?', 'length',
           'Twelve inches is exactly one foot, or 30.48 cm. A 30 cm ruler is 4.8 mm short of a full foot.',
@@ -526,7 +533,8 @@ def _guides():
            ('A square and a diagonal', 'A 12-inch square tile measures one foot on each side. Its diagonal is about 16.97 inches. '
             'A square with a 12-inch diagonal has sides of only about 8.49 inches.'),
            ('Lay out a row accurately', 'Four 12-inch sides span 121.92 cm before any gaps. Planning with 30 cm per side would leave the estimate 1.92 cm short.')],
-          '12-inches-in-cm feet-to-cm inch-to-cm-chart how-big-is-24-inches')
+          '12-inches-in-cm feet-to-cm inch-to-cm-chart how-big-is-24-inches',
+          example='/12-inches-in-cm')
 
     guide('how-big-is-15-inches', 'How big is 15 inches?', 'length',
           'Fifteen inches equals 38.1 cm, or one foot plus 3 inches. That is a quarter longer than a 12-inch ruler.',
@@ -534,7 +542,8 @@ def _guides():
            ('Check a 15-inch laptop', 'A 15-inch diagonal at 16∶9 gives a visible width of about 33.2 cm and a height of 18.7 cm. '
             'A sleeve needs to accommodate the outside case and the thickness of the closed device.'),
            ('Distinguish 15 and 15.6 inches', 'A 15.6-inch screen adds 1.524 cm to the diagonal. At the same ratio the screen area increases by about 8.2%.')],
-          '15-inches-in-cm laptop-screen-size-in-cm screen-size-vs-width-height inches-to-cm')
+          '15-inches-in-cm laptop-screen-size-in-cm screen-size-vs-width-height inches-to-cm',
+          example='/15-inches-in-cm')
 
     guide('how-big-is-24-inches', 'How big is 24 inches?', 'length',
           'Twenty-four inches is 2 feet or 60.96 cm. It extends 9.6 mm past a 60 cm edge.',
@@ -543,7 +552,8 @@ def _guides():
            ('Read a monitor label', 'A 24-inch 16∶9 panel spans about 53.1 cm horizontally and 29.9 cm vertically. '
             'Its diagonal is 60.96 cm. Measure the housing if the monitor needs to fit between shelves.'),
            ('Consider a square surface', 'A square with 24-inch sides covers four square feet. Each side is twice the length of a 12-inch ruler.')],
-          '24-inches-in-cm monitor-size-comparison-chart screen-size-converter how-big-is-12-inches')
+          '24-inches-in-cm monitor-size-comparison-chart screen-size-converter how-big-is-12-inches',
+          example='/24-inches-in-cm')
 
     guide('how-to-measure-inches-without-a-ruler', 'How to measure inches without a ruler', 'length',
           'Use a sheet of paper with a known size. US Letter measures 8.5 × 11 inches, so a single fold can give you a repeatable reference.',
@@ -563,7 +573,8 @@ def _guides():
            ('Why the reverse often needs rounding', 'One centimeter equals 100/254 inch, which reduces to 50/127 inch. '
             'Its decimal expansion begins 0.393700787… . Retain the fraction or divide by 2.54 when making repeated conversions.'),
            ('What remains uncertain', 'The factor is exact. A pencil line that falls between two ruler marks still carries the uncertainty of the original reading.')],
-          'inch-vs-cm common-length-conversion-formulas how-to-convert-inches-to-cm conversion-methodology')
+          'inch-vs-cm common-length-conversion-formulas how-to-convert-inches-to-cm conversion-methodology',
+          example='/1-inch-in-cm')
 
     def panels(sizes):
         return _table('Approximate visible panel sizes in landscape orientation',

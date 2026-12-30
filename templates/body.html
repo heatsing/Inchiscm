@@ -1,5 +1,5 @@
 {% set show_length_directory = p.section in ('home','length') and p.path!='/game' %}
-<div class="shell page {{ p.kind }}{% if p.kind=='size' and not amp %} tool{% endif %}{% if featured %} featured-result{% endif %}">
+<div class="shell page {{ p.kind }}{% if p.preset and not amp %} tool{% endif %}{% if featured %} featured-result{% endif %}">
 {% if p.path!='/' %}<nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a>{% for link,label in crumbs %}{{ icon('ChevronRight',14) }}<a href="{{ link }}">{{ label }}</a>{% endfor %}{{ icon('ChevronRight',14) }}<span>{{ p.short or p.title }}</span></nav>{% endif %}
 {% if p.kind=='home' or p.pair or p.direction %}
 <div class="top-title"><h1 id="converterHeading">{{ p.title }}</h1>
@@ -11,7 +11,7 @@
 {% else %}
 <div class="top-title"><h1>{{ p.title }}</h1><p{% if p.calc %} class="answer-lead"{% endif %}>{{ p.summary }}</p></div>
 {% endif %}
-{% if amp and p.kind=='size' %}{% include 'amp-size.html' %}{% elif extra %}{{ extra|safe }}{% endif %}
+{% if amp and p.preset %}{% include 'amp-size.html' %}{% elif extra %}{{ extra|safe }}{% endif %}
 {% if featured and converter %}<div class="main-grid">{{ converter|safe }}</div>{% endif %}
 {% if p.calc and not featured %}{% include 'measurement.html' %}{% endif %}
 {% if (p.note or p.direction) and show_length_directory %}
@@ -35,10 +35,10 @@
 </section>
 {% elif p.body %}
 <div class="content">
-{% if p.kind=='size' %}
+{% if amp and p.preset %}
 {{ p.preset.figure|safe }}
 {% endif %}
-{% if p.calc %}{% include 'measurement-reference.html' %}{% endif %}
+{% if p.kind=='detail' %}{% include 'measurement-reference.html' %}{% endif %}
 {{ p.body|safe }}</div>
 {% endif %}
 {% if p.kind=='home' %}

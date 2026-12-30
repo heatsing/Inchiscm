@@ -15,7 +15,7 @@ ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
 def amp_alternates(pages):
     return {u:'/amp'+u.rstrip('/') for u,p in pages.items()
-            if p['kind'] in ('home','detail','size')}
+            if p['kind']=='home' or 'calc' in p or 'preset' in p}
 
 
 STATIC=ROOT/'static'
@@ -58,7 +58,7 @@ def context(p,amp):
             crumbs.append((route, 'Feet to cm' if route=='/feet-to-cm' else route[1:].replace('-',' ').replace('inches to','Inches to').replace('meters to','Meters to')))
         elif p['path'].endswith('cm-in-inches'):crumbs.append(('/cm-to-inches','CM to inches'))
         else:crumbs.append(('/inches-to-cm','Inches to cm'))
-    featured=not amp and p['kind']=='detail'
+    featured=not amp and 'calc' in p
     source=source_for_page(p)
     data=dict(p=p,source=source,source_title=SINGULAR[source],guide=reference(p),amp=amp,selected=selected,crumbs=crumbs,related=p['related'],
               featured=featured)
@@ -72,9 +72,9 @@ def context(p,amp):
             data['converter']=env.get_template('converter.html').render(
                 n=c['value'],u=c['start'],v=c['unit'],live=True,res=c['out'],
                 equal='=' if D(c['value'])*factors[c['start']]==D(c['out'])*factors[c['unit']] else '≈')
-    if p['kind']=='size' and amp:
+    if 'preset' in p and amp:
         data['size_calc']=amp_size_controls(p['path'],p['preset'])
-    if p['kind']=='size' and not amp:
+    if 'preset' in p and not amp:
         data['extra']=tool_markup('screen' if key=='screens' else 'dimensions',
                                   p['path'],preset=p['preset'])
     if 'extra' in p:data['extra']=tool_markup(p['extra'],p['path'])

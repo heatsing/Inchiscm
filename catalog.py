@@ -314,6 +314,12 @@ def spec_table(s):
 
 def add_library():
     for spec in reference_pages(pages):
+        # A measurement guide can embed the same preset as its numeric result.
+        if 'example' in spec:
+            spec['calc'] = pages[spec['example']]['calc']
+        if 'dimensions_cm' in spec:
+            values = spec.pop('dimensions_cm')
+            spec['preset'] = dict(unit='cm', values=values, figure=size_figure(values))
         add(**spec)
     for path,s in records.items():
         if path in pages or path[1:] in policy['groupedReferences']:continue
