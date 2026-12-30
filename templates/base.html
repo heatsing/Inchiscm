@@ -22,7 +22,9 @@
 <script type="application/ld+json">{{ schema|tojson }}</script>
 {% if amp %}
 <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
-<style amp-custom>{{ css|safe }}</style>
+<style amp-custom>{{ css|safe }}
+@media(min-width:1200px){.actions{display:none}}
+</style>
 {% elif portable %}<style>{{ css|safe }}</style>
 {% else %}
 <link rel="preload" as="font" href="/assets/dmsans.woff2" type="font/woff2" crossorigin>
@@ -41,8 +43,7 @@
 <a class="brand" aria-label="Inch is CM home" href="/">{{ logo|safe }}<span>Inch <i>is</i> CM</span></a>
 <nav class="nav" aria-label="Main">{% for k,url,label in nav %}<a href="{{ url }}"{% if selected==k %} class="active"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <div class="actions">
-{% if amp %}<a href="/site-map" class="round" aria-label="All tools and guides">{{ icon('Grid2X2') }}</a>
-{% else %}<button type="button" class="round" id="find" aria-label="Search tools and guides">{{ icon('Search') }}</button>{% endif %}
+{% if not amp %}<button type="button" class="round" id="find" aria-label="Search tools and guides">{{ icon('Search') }}</button>{% endif %}
 <details class="mobile"><summary aria-label="Navigation menu">{{ icon('Menu') }}</summary>
 <nav aria-label="Mobile">{% for k,url,label in nav %}<a href="{{ url }}">{{ label }}</a>{% endfor %}<a href="/site-map">All tools and guides</a></nav>
 </details>
