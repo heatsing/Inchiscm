@@ -168,3 +168,15 @@ test("The preview sitemap inventory contains every preserved URL, never a redire
   assert.equal(paths.get('/170-cm-to-inches'),'/170-cm-in-inches');
   for(const path of data("legacy")) assert.ok(paths.has(path) || urls.has(path) || secondary.has(path), path);
 });
+
+test('Retired XML files redirect in one hop to the relevant active sitemap', async () => {
+  const legacyGroups = ['cm-to-inches','inches-to-cm','mm-to-inches','inches-to-mm','meters-to-feet','feet-to-cm','heights','sizes'];
+  for (const group of legacyGroups) {
+    const target = group==='sizes' ? '/sitemap.xml' : group==='heights' ? '/sitemap-height.xml' : '/sitemap-length.xml';
+    const r=await hit('/sitemap-'+group+'.xml');
+    assert.equal(r.status,301);
+    assert.equal(r.headers.get('Location'),target);
+    assert.ok(existsSync(new URL('../out'+target,import.meta.url)));
+    assert.ok(!(await hit(target)).headers.has('Location'));
+  }
+});

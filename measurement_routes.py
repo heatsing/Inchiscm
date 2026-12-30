@@ -56,13 +56,19 @@ def destination(routes,chosen,src,x):
     path=routes[src].get(x)
     return path if path in chosen else f'{DIRECTION[src]}#value={fmt(x)}'
 
+SITEMAP_GROUPS=('tools','length','height','screen','dimensions','fractions',
+                'guides','charts','games','site')
+
 def sitemap_bucket(r):
-    if r.get('sitemap') is False or r['kind']=='error':
+    """Group calculators together and file result pages under their navigation topic."""
+    kind=r['kind']
+    if r.get('sitemap') is False or kind=='error':
         return None
-    if r['kind']=='detail':
-        if r['section']=='height':return 'heights'
-        if r['section']=='fractions':return 'fractions'
-        return {('cm','in'):'cm-to-inches',('in','cm'):'inches-to-cm',
-                ('mm','in'):'mm-to-inches',('in','mm'):'inches-to-mm',
-                ('m','ft'):'meters-to-feet',('ft','cm'):'feet-to-cm'}[r['calc']['start'],r['calc']['unit']]
-    return {'size':'sizes','chart':'charts','guide':'guides','policy':'site','index':'site'}.get(r['kind'],'tools')
+    if kind in ('detail','size'):
+        return 'screen' if r['section']=='screens' else r['section']
+    if kind=='hub':
+        return r['section'] if r['section'] in ('guides','charts') else 'tools'
+    if r.get('extra')=='game' or r['path']=='/game':
+        return 'games'
+    return {'home':'tools','tool':'tools','chart':'charts','guide':'guides',
+            'policy':'site','index':'site'}[kind]

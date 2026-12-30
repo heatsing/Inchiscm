@@ -124,6 +124,9 @@ for path,record in pages.items():
     check_directory(doc,path)
     if path=='/length-converter':
         assert doc.xpath('//nav[@class="crumb"]/a/text()')==['Home','Length']
+        assert doc.xpath('//select/option[@selected]/@value')==['cm','in']
+        assert doc.xpath('//*[@id="answer"]/text()')==['2.5 cm ≈ 0.984252 in']
+        assert doc.xpath('//*[@id="refbody"]/@data-pair')==['cm-in']
     pageids=doc.xpath('//@id')
     assert len(set(pageids))==len(pageids),path
     ids[path]=set(pageids)
@@ -174,6 +177,22 @@ assert max(main.values())<=3
 def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
 shards=locs(OUT/'sitemap.xml')
+expected={'tools':750,'length':416,'height':61,'screen':11,'dimensions':19,
+          'fractions':23,'guides':33,'charts':16,'games':1,'site':5}
+assert shards==[f'/sitemap-{k}.xml' for k in expected],shards
+buckets={k:set(locs(OUT/f'sitemap-{k}.xml')) for k in expected}
+assert {k:len(group) for k,group in buckets.items()}==expected
+for page in pages.values():
+    if page['kind'] in ('detail','size') and page['path'] not in link_only:
+        topic=page['section']
+        assert page['path'] in buckets['screen' if topic=='screens' else topic]
+for sample in ['/', '/kilometer-to-centimeter','/meters-to-cm','/yards-to-meters',
+               '/cm-to-inches','/mm-to-inches','/feet-to-meters','/miles-to-km']:
+    doc=html.fromstring(output(sample).read_text())
+    for href in doc.xpath('//*[@data-popular or @data-others]/a/@href | //nav[@aria-label="Main"]/a/@href | //h2[text()="More measurement tools"]/following-sibling::ul//a/@href'):
+        assert href in buckets['guides' if href=='/measurement-guides' else 'tools'],(sample,href)
+assert '/game' in buckets['games'] and '/conversion-charts' in buckets['charts']
+assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]
 assert len(urls)==len(set(urls))==1335
 assert set(urls)==pages.keys()-link_only

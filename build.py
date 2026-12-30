@@ -7,7 +7,7 @@ from catalog import (ROOT, make, read, number, legacy, preserve, names, factors,
 from art import art,icon,logo
 from tools import tool_markup
 from unit_reference import reference,live_reference
-from measurement_routes import sitemap_bucket
+from measurement_routes import SITEMAP_GROUPS, sitemap_bucket
 from length_directory import directory_links, source_for_page, live_directories
 from unit_reference import SINGULAR
 ORIGIN='https://inchiscm.com'
@@ -147,9 +147,22 @@ def build(production=False):
             args['schema']=schema(p,ctx['crumbs'])
         selected=nav_paths.get(ctx['selected'],'/')
         portable_pages[url]=[p.get('seo') or p['title'],offline_body(content.render(**{**ctx,'amp':False})),selected,p.get('description') or p['summary'],args['schema']]
-    for group,urls in feeds.items():
-        put(OUT/f'sitemap-{group}.xml',xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in sorted(urls)),'urlset'))
-    put(OUT/'sitemap.xml',xml(''.join(f'  <sitemap><loc>{ORIGIN}/sitemap-{k}.xml</loc></sitemap>\n' for k in sorted(feeds)),'sitemapindex'))
+    # Keep the root index stable. A tool may appear in several visible lists.
+    # Its only XML entry is at its first position in the navigation or directories.
+    if set(feeds)!=set(SITEMAP_GROUPS):
+        raise ValueError(f'Unexpected sitemap groups: {set(feeds)^set(SITEMAP_GROUPS)}')
+    priority=['/',*[url for _,url,_ in nav if url in feeds['tools']],*home_tools]
+    priority.extend(url for url,_ in directory_links()[0])
+    for source in names:
+        priority.extend(url for url,_,_ in directory_links(source)[1])
+    if not set(priority)<=set(feeds['tools']):
+        raise ValueError('A tool directory linked to a non-tool URL')
+    for group in SITEMAP_GROUPS:
+        urls=sorted(feeds[group])
+        if group=='tools':
+            urls=list(dict.fromkeys([*priority,*urls]))
+        put(OUT/f'sitemap-{group}.xml',xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in urls),'urlset'))
+    put(OUT/'sitemap.xml',xml(''.join(f'  <sitemap><loc>{ORIGIN}/sitemap-{k}.xml</loc></sitemap>\n' for k in SITEMAP_GROUPS),'sitemapindex'))
     if production:
         put(OUT/'robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {ORIGIN}/sitemap.xml\n')
     else:

@@ -109,8 +109,11 @@ test('Common measurements open prefilled tools and examples follow all 56 direct
     }
   }
   assert.equal(directories.size,8);
-  $('.reset').click();assert.equal($('#unit-1 h2').textContent,'Yard');
-  assert.equal($('#inch-units h2').textContent.trim(),'Convert Yard to Other Length Units');
+  $('.reset').click();assert.equal($('#unit-1 h2').textContent,'Centimeter');
+  assert.equal($('#unit-2 h2').textContent,'Inch');
+  assert.equal($('#answer').textContent,'2.5 cm ≈ 0.984252 in');
+  assert.equal($('#refbody').dataset.pair,'cm-in');
+  assert.equal($('#inch-units h2').textContent.trim(),'Convert Centimeter to Other Length Units');
   assert.ok($('#alt-example').hidden);assert.ok(!$('.explain [data-original]').hidden);
   await go('#/170-cm-in-inches');
   assert.equal($('.conversion-sample tr.current td').textContent,'≈ 66.9291338583 in');

@@ -20,6 +20,14 @@ for (const { from, to, status } of redirects) {
   redirectsByPath.set(key, { to, status });
 }
 
+// Keep older XML references working after grouping results by navigation topic.
+// The former size list split into two topics, so redirect it to the index.
+for (const group of ['cm-to-inches','inches-to-cm','mm-to-inches','inches-to-mm','meters-to-feet','feet-to-cm']) {
+  redirectsByPath.set('/sitemap-' + group + '.xml', {to:'/sitemap-length.xml', status:301});
+}
+redirectsByPath.set('/sitemap-heights.xml', {to:'/sitemap-height.xml', status:301});
+redirectsByPath.set('/sitemap-sizes.xml', {to:'/sitemap.xml', status:301});
+
 // Do not start optional Google measurement in these regions without a consent flow.
 // Keep this decision on the request, including for AMP pages and their paired URLs.
 const optInRegions = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));

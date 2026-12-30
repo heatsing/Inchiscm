@@ -120,7 +120,7 @@ def add_tools():
         add(path,title,section=section,kind='home' if path=='/' else 'tool',body=body,**kw,**info)
     tool('/','Inch & CM Converter','home',pair=('in','cm'),
          measurements=[(url,pages[url]['title']) for url in home_measurements])
-    tool('/length-converter','Length converter','length',pair=('yd','m'))
+    tool('/length-converter','Length converter','length',pair=('cm','in'))
     for path,(a,b) in pairs.items():
         title=names[a]+' to '+names[b].lower()
         tool(path,title+' converter','length',pair=(a,b),short=title)

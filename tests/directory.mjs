@@ -192,8 +192,9 @@ test('Offline navigation covers all 124 homepage links and two-way extensions fr
   }
   const $=s=>w.document.querySelector(s);
   await navigate(w,'/length-converter');
-  assert.deepEqual([$('#fromUnit').value,$('#toUnit').value],['yd','m']);
-  assert.equal($('#inch-units h2').textContent.trim(),'Convert Yard to Other Length Units');
+  assert.deepEqual([$('#fromUnit').value,$('#toUnit').value],['cm','in']);
+  assert.deepEqual([$('#fromVal').value,$('#toVal').value],['2.5','0.984252']);
+  assert.equal($('#inch-units h2').textContent.trim(),'Convert Centimeter to Other Length Units');
   checkJumps(w);
   for(const [source,unit,nanometers] of [
     ['centimeter','cm',1e7],['millimeter','mm',1e6],['meter','m',1e9],['kilometer','km',1e12],

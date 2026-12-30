@@ -12,6 +12,16 @@
     }
   },
   "/length-converter": {
+    "cm": {
+      "definition": "One centimeter (cm) spans ten millimeters. On a metric ruler, 2.5 cm reaches the fifth small tick past the 2 cm line.",
+      "history": "The metric system divided the meter into powers of ten. The prefix centi- names the hundredth part of that original unit.",
+      "use": "Use the centimeter side of a tape to check a product width. Read the smaller millimeter marks as tenths of a centimeter before converting."
+    },
+    "in": {
+      "definition": "An inch (in) spans exactly 25.4 millimeters. That extra 0.4 mm matters when a part must fit a 25 mm opening.",
+      "history": "In 1959 the international yard was fixed at 0.9144 meters. Dividing that standard by 36 gives the inch used on modern rulers.",
+      "use": "An inch scale often shows sixteenths. When a measurement falls close to a whole inch, check the decimal reading before rounding to a tick."
+    },
     "yd": {
       "definition": "A yard (yd) is a US customary and imperial unit equal to 3 feet or 36 inches. It measures exactly 0.9144 meters.",
       "history": "British and American standards once gave the yard slightly different lengths. In 1959, six national standards laboratories agreed on a common yard tied to the meter.",
