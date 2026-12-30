@@ -8,10 +8,11 @@ from art import art,icon,logo
 from tools import tool_markup, amp_size_controls
 from unit_reference import reference,live_reference
 from measurement_routes import SITEMAP_INDEX, SITEMAP_FILES, sitemap_bucket
-from common_measurements import recommendations_for
+from common_measurements import recommendations_for, related_tools
+from context_links import add_context_links
 from area_pages import UNITS as AREA_UNITS, POPULAR as AREA_POPULAR, TOPIC_LINKS, directory as area_directory
 from length_directory import directory_links, source_for_page, live_directories
-from unit_reference import SINGULAR
+from unit_reference import SINGULAR, url as length_url
 ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
 def amp_alternates(pages):
@@ -78,6 +79,10 @@ def context(p,amp):
     source=source_for_page(p)
     data=dict(p=p,source=source,source_title=SINGULAR[source],guide=reference(p),amp=amp,selected=selected,crumbs=crumbs,related=p['related'],
               featured=featured)
+    data['other_tools']=related_tools(p, crumbs, home_tools)
+    if p.get('units') and p['units'][1]!='ext':
+        a,b=p['units']
+        data['reverse_url']=length_url(b,a)
     if featured:
         c=p['calc']
         if key=='fractions':
@@ -112,6 +117,7 @@ def build(production=False):
     if production and not (STATIC / 'analytics.js').is_file():
         raise RuntimeError('Missing analytics script')
     pages,merged=make()
+    add_context_links(pages)
     alternates=amp_alternates(pages)
     common=recommendations_for(pages)
     if OUT.exists():shutil.rmtree(OUT)
@@ -144,6 +150,7 @@ def build(production=False):
     area_css=(STATIC/'area.css').read_text()
     interactive=css+(STATIC/'converters.css').read_text()
     directory_js=(STATIC/'directory.js').read_text().replace('/*DIRECTORIES*/{}',dump(live_directories()))
+    directory_js=directory_js.replace('/*POPULAR*/{}',dump(dict(length=directory_links()[0],area=area_directory(AREA_POPULAR))))
     put(OUT/'assets/app.js',directory_js+'\n;'+(STATIC/'app.js').read_text())
     put(OUT/'assets/site.css',interactive)
     template=env.get_template('base.html');content=env.get_template('body.html')

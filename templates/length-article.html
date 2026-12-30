@@ -27,5 +27,6 @@
 <p class="rule">{{ d.sample }} {{ d.a }} {{ d.operator }} {{ d.operand }} {{ d.answer_sign }} {{ d.answer }} {{ d.unit }}</p>
 <p>{{ d.tip }}</p>
 {% if d.rounded %}<p class="reference">The ≈ sign marks a rounded or approximate value. The table uses the full conversion factor before rounding.</p>{% endif %}
+{% if reverse_url %}<p class="method-link"><a href="{{ reverse_url }}">Reverse conversion · {{ d.unit }} to {{ d.a }}</a></p>{% endif %}
 <div class="reference"><a href="{{ d.source }}">{{ d.source_label }}</a></div>
 </section>

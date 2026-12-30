@@ -34,25 +34,30 @@ UNIT_FORMS = {
 # tables without an independent definition.
 APPROXIMATE = {
     'planck-length', 'atomic-unit-of-length', 'bohr-radius', 'electron-radius-classical',
-    'parsec', 'kiloparsec', 'megaparsec', 'x-unit', 'aln', 'famn', 'break',
+    'parsec', 'kiloparsec', 'megaparsec',
 }
 NOMINAL = {'sun-s-radius', 'earth-s-equatorial-radius', 'earth-s-polar-radius',
            'earth-s-distance-from-sun'}
-HISTORICAL = {'league', 'league-statute', 'nautical-league-uk', 'nautical-mile-uk',
-              'mile-statute', 'cubit-uk', 'span-cloth', 'finger-cloth', 'nail-cloth'}
 # Source tables round these ratios. Restore exact whole or fractional inch
 # denominators for arithmetic when they are part of the supplied definition.
 INCHES_PER_UNIT = {
     'league':190080, 'nautical-league-uk':218880, 'nautical-mile-uk':72960,
-    'mile-roman':58260, 'kiloyard':36000, 'furlong':7920, 'chain':792,
+    'kiloyard':36000, 'furlong':7920, 'chain':792,
     'rope':240, 'rod':198, 'perch':198, 'pole':198, 'fathom':72, 'ell':45,
     'link':'7.92', 'cubit-uk':18, 'span-cloth':9, 'finger-cloth':'4.5',
-    'nail-cloth':'2.25', 'arpent':2304, 'ken':'83.4', 'russian-archin':28,
-    'roman-actus':'1396.8', 'vara-de-tarea':'98.64', 'vara-conuquera':'98.64',
-    'vara-castellana':'32.88', 'cubit-greek':'18.22', 'long-reed':126, 'reed':108,
+    'nail-cloth':'2.25', 'arpent':2304, 'russian-archin':28,
+    'vara-de-tarea':'98.64', 'long-reed':126, 'reed':108,
     'long-cubit':21, 'handbreadth':3, 'fingerbreadth':'0.75',
 }
+# The two Roman measures share one reconstructed foot. Both Swedish
+# estimates use the same rounded historical mile so the 3:1 ratio survives.
+ROMAN_FOOT = Fraction('0.296')
 METERS_PER_UNIT = {
+    'mile-roman':5000 * ROMAN_FOOT, 'roman-actus':120 * ROMAN_FOOT,
+    'aln':Fraction(10688, 18000), 'famn':Fraction(10688, 6000),
+    'ken':Fraction(60, 33), 'cubit-greek':Fraction('0.308') * Fraction(3, 2),
+    'vara-castellana':Fraction('0.835905'), 'vara-conuquera':Fraction('2.5077'),
+    'x-unit':Fraction('1.00207697e-13'),
     'nautical-league-international':5556, 'nautical-mile-international':1852,
     'light-year':9460730472580800, 'astronomical-unit':149597870700,
     'earth-s-distance-from-sun':149597870700, 'earth-s-equatorial-radius':6378100,
@@ -128,8 +133,8 @@ SCENARIOS = {
     'russian-archin': ('4', 'For cloth of length {x}, a double fold into four equal sections leaves {quarter} per section. Check the 28-inch archin against the textile record.'),
     'roman-actus': ('2', 'For a reconstructed field {x} long, use the linear actus for this edge. The area calculation needs a width in the same unit.'),
     'vara-de-tarea': ('10', 'If ten intervals cover about {x}, each is close to {tenth}. Compare the interval with the local vara de tarea used in the survey.'),
-    'vara-conuquera': ('6', 'For a plot {x} across, compare the scale in the deed with this reference. Here the vara conuquera has the same length as the vara de tarea.'),
-    'vara-castellana': ('12', 'For a parcel edge of {x}, divide the vara castellana count by three to check the result in varas de tarea under this convention.'),
+    'vara-conuquera': ('6', 'For a plot {x} across, compare the scale in the deed with this reference. The Dominican table lists the vara conuquera and linear tarea separately.'),
+    'vara-castellana': ('12', 'For a parcel edge of {x}, multiply the vara castellana count by 0.835905 to check the distance in meters under the Spanish convention.'),
     'cubit-greek': ('4', 'For a reconstructed object {x} tall, use the full height before comparing the number of Greek cubits with the original description.'),
     'long-reed': ('2', 'A wall of length {x} can also be labeled in long cubits. Each long reed represents six long cubits here.'),
     'reed': ('3', 'For a distance of {x}, multiply the reed count by six to compare it with a description in 18-inch cubits.'),
@@ -200,8 +205,6 @@ def _forms(key, name):
 
 def _reference(url):
     domain = urlsplit(url).hostname
-    if domain == 'www.unitconverters.net':
-        return 'UnitConverters reference table'
     if domain == 'support.microsoft.com':
         return 'Microsoft documentation on twips'
     if domain == 'physics.nist.gov':
@@ -217,11 +220,13 @@ def _reference(url):
 
 def _basis(spec):
     key = spec['key']
+    if 'basis' in spec:
+        return spec['basis']
     if key in NOMINAL:
         return 'Reference distance'
     if key in APPROXIMATE:
-        return 'Reference convention' if key in ('break', 'x-unit', 'aln', 'famn') else 'Scientific value'
-    if key.endswith('-us-survey') or key in HISTORICAL:
+        return 'Scientific value'
+    if key.endswith('-us-survey') or key == 'mile-statute':
         return 'Historical definition'
     if spec['note'].startswith('Reference convention'):
         return 'Reference convention'
@@ -255,8 +260,10 @@ def article(label, a, b, spec, example):
     result = _number(ratio)
     inverse = _number(1 / ratio)
 
+    approximate = key in APPROXIMATE or bool(spec and spec.get('approximate'))
+
     def sign(value):
-        return '≈' if key in APPROXIMATE or Fraction(_number(value)) != value else '='
+        return '≈' if approximate or Fraction(_number(value)) != value else '='
 
     # Choose an exact divisor over a rounded multiplier, e.g. divide feet by
     # 5,280 to get miles. Never feed a displayed rounded value back into a sum.
@@ -271,27 +278,31 @@ def article(label, a, b, spec, example):
     example_value = f'{_number(amount)} {a} {sign(answer)} {_number(answer)} {unit_name(answer)}'
     target_profile = profiles[b] if not spec else {
         'name': target, 'basis': _basis(spec),
-        'definition': spec['note'].removeprefix('Reference convention. ').replace(
-            'This table uses one hundredth of an inch per caliber in this table.',
-            'This table uses one hundredth of an inch per caliber.'),
+        'definition': spec['note'].removeprefix('Reference convention. '),
     }
     if spec and a != 'in':
         target_profile['definition'] = target_profile['definition'].replace(
             ' An inch spans exactly 0.0254 meters.', '').replace(' The reciprocal is rounded.', '')
-    if key in ('aln','famn'):
-        target_profile['definition'] = (
-            f'The reference table gives about {float(1 / _ratio(spec)):.5f} inches per {singular}. '
-            'The historical length varied by region and period.')
+    summary = forward + '.'
+    if key == 'break':
+        summary += ' This third-party table has no independently verified standard.'
+    elif key == 'vara-de-tarea':
+        summary += ' This comparison uses the third-party 98.64-inch scale.'
+    elif key == 'x-unit':
+        summary += ' This estimate uses the copper X-unit.'
     description = f'{heading}. {forward}. {example_value}.'
     if len(description) > 135:
         description = f'{heading}. {forward}.'
     description += (' See the table and worked example.' if len(description) < 125 else ' See the table.')
+    if key in ('break', 'vara-de-tarea', 'x-unit'):
+        description = f'{heading}. {summary}'
     return dict(
-        title=title, heading=heading, summary=forward+'.',
+        title=title, heading=heading, summary=summary,
         description=description,
-        target=target, result=result, sign=sign(ratio), approximate=key in APPROXIMATE, factor=factor,
+        target=target, result=result, sign=sign(ratio), approximate=approximate, factor=factor,
         per_inch=spec['factor'] if spec else None,
-        profiles=[profiles[a],target_profile], source=source, source_label=_reference(source),
+        profiles=[profiles[a],target_profile], source=source,
+        source_label=(spec and spec.get('source_label')) or _reference(source),
         source_name=source_name, a=a, symbol=symbol, unit=unit_name(answer), forward=forward, reverse=reverse, rows=rows,
         operator=operator, operand=operand, divide=divide, tip=example['tip'],
         sample=_number(amount), answer=_number(answer),

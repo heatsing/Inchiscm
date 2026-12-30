@@ -20,17 +20,18 @@ def shared_lists(doc, path):
         assert not doc.xpath('//*[@class="common-measurements" or @data-popular or @data-others]'),path
         return
     if pages[path].get('area'):
-        assert len(doc.xpath('//*[@data-area-others]/a'))==27,path
+        assert len(doc.xpath('//*[@data-area-others]/*[self::a or self::span[@aria-current="page"]]'))==27,path
         assert len(doc.xpath('//div[@class="common-measurements"]/a'))==len(pages[path]['area']['common']),path
         return
     links=doc.xpath('//div[@class="common-measurements"]/a/@href')
-    assert 0<len(links)<=15 and path not in links,path
+    assert len(links)<=15 and path not in links,path
+    assert bool(links)==bool(doc.xpath('//div[@class="common-measurements"]')),path
     if path=='/':assert links==home_measurements
     if pages[path]['section'] not in ('home','length') or path=='/game' or pages[path]['kind']=='guide':
         assert not doc.xpath('//*[@data-popular or @data-others]'),path
         return
-    assert len(doc.xpath('//*[@data-popular]/a'))==38,path
-    assert len(doc.xpath('//*[@data-others]/a'))==91,path
+    assert 30<=len(doc.xpath('//*[@data-popular]/a'))<=38,path
+    assert len(doc.xpath('//*[@data-others]/*[self::a or self::span[@aria-current="page"]]'))==91,path
 
 counts=Counter()
 pages,_=make()

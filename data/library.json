@@ -1029,26 +1029,26 @@
  "/monitor-width-by-screen-size": {
   "slug": "monitor-width-by-screen-size",
   "title": "Monitor Width by Screen Size",
-  "description": "Estimate visible monitor panel width for common 16:9 and 16:10 screen sizes.",
+  "description": "Compare the visible widths of 24, 27 and 32-inch 16:9 monitor panels.",
   "answer": "Monitor width depends on both diagonal and aspect ratio; a 27-inch 16:9 panel is about 59.77 cm wide.",
-  "purpose": "Check active viewing width before using product exterior dimensions for a desk or arm.",
+  "purpose": "Keep the shape at 16:9 to compare desk space. Moving from 24 to 32 inches adds about 17.71 cm of visible width, or 8.86 cm on each side if the center stays put.",
   "method": "Use width = diagonal × ratio width ÷ ratio hypotenuse, then multiply by 2.54 for cm.",
   "limit": "The estimate excludes bezels; a model with the same advertised diagonal may occupy more desk width.",
   "rows": [
-   [
-    "27-inch 16:9",
-    27,
-    "16:9"
-   ],
    [
     "24-inch 16:9",
     24,
     "16:9"
    ],
    [
-    "27-inch 16:10",
+    "27-inch 16:9",
     27,
-    "16:10"
+    "16:9"
+   ],
+   [
+    "32-inch 16:9",
+    32,
+    "16:9"
    ]
   ],
   "section": "screens"
@@ -1058,7 +1058,7 @@
   "title": "Monitor Height by Screen Size",
   "description": "Estimate active monitor picture height without confusing it with monitor stand height.",
   "answer": "A 27-inch 16:9 panel is about 33.62 cm high; the stand and frame are additional.",
-  "purpose": "Compare visible vertical workspace across screen shapes with the same or different diagonals.",
+  "purpose": "Hold the diagonal at 27 inches and compare the shapes. A 16:10 panel gives about 2.73 cm more height than a 16:9 panel.",
   "method": "Height = diagonal × ratio height ÷ √(ratio width²+ratio height²), converted to cm.",
   "limit": "Physical device height cannot be calculated from active panel height alone.",
   "rows": [
@@ -1068,14 +1068,14 @@
     "16:9"
    ],
    [
-    "24-inch 16:9",
-    24,
-    "16:9"
-   ],
-   [
     "27-inch 16:10",
     27,
     "16:10"
+   ],
+   [
+    "27-inch 3:2",
+    27,
+    "3:2"
    ]
   ],
   "section": "screens"
@@ -1250,12 +1250,12 @@
   "limit": "A stand or mount must support rotation; portrait physical clearance also depends on the frame and cables.",
   "rows": [
    [
-    "24-inch 16:9 before rotation",
+    "24-inch, 9:16 after rotation",
     24,
     "16:9"
    ],
    [
-    "27-inch 16:9 before rotation",
+    "27-inch, 9:16 after rotation",
     27,
     "16:9"
    ]
@@ -1421,7 +1421,7 @@
   "answer": "A 4 × 6 inch photo measures exactly 10.16 × 15.24 cm and has a 2:3 aspect ratio in portrait orientation.",
   "purpose": "Order the print by its full paper size. A 10 × 15 cm print has the same shape, but is 1.6 mm narrower and 2.4 mm shorter than a true 4 × 6 inch print.",
   "method": "Multiply both sides by 2.54. Four inches equals 10.16 cm and six inches equals 15.24 cm. Swap the two values for landscape orientation.",
-  "limit": "A photo's border and the frame's visible opening affect how much of the image you can see. Check the paper insert size and the opening separately.",
+  "limit": "For a borderless 4 × 6 print at 300 pixels per inch, the image needs 4 × 300 by 6 × 300 pixels. That works out to 1200 × 1800 pixels in portrait orientation. Keep important details clear of the frame lip.",
   "rows": [
    [
     "4 × 6 photo",
@@ -1447,7 +1447,7 @@
   "answer": "An 11 × 14 inch frame's nominal size is 27.94 × 35.56 cm. When the label refers to the insert, these are the dimensions for the backing or print.",
   "purpose": "Compare the print with the opening behind the frame lip. A print marked 28 × 36 cm is 0.6 mm wider and 4.4 mm longer than a true 11 × 14 inch insert.",
   "method": "Multiply 11 and 14 separately by 2.54, giving 27.94 cm and 35.56 cm. Measure the inside recess across both axes before trimming a metric print.",
-  "limit": "The outer frame and the area visible through the frame lip can each have different measurements. A mat can further reduce the visible area.",
+  "limit": "A centered 8 × 10 inch opening in an 11 × 14 inch mat leaves 1.5 inches (3.81 cm) on each side and 2 inches (5.08 cm) at the top and bottom. To hold an 8 × 10 print behind the mat, choose a slightly smaller opening so the paper overlaps it.",
   "rows": [
    [
     "11 × 14 nominal insert",
@@ -1479,7 +1479,7 @@
   "description": "A 24 × 36 inch poster measures 60.96 × 91.44 cm. Compare it with a 60 × 90 cm insert before buying a frame.",
   "answer": "A 24 × 36 inch poster measures exactly 60.96 × 91.44 cm, short side by long side.",
   "purpose": "Size the frame to the poster's paper edges. A 60 × 90 cm insert shares the 2:3 aspect ratio but is smaller by 9.6 mm and 14.4 mm on the two corresponding sides.",
-  "method": "Calculate 24 × 2.54 = 60.96 cm and 36 × 2.54 = 91.44 cm. Add the frame's measured outside border on each side when planning wall space.",
+  "method": "Multiply each side by 2.54. If the frame extends 2 cm beyond each paper edge, its outside size is 64.96 × 95.44 cm. A 70 cm wide wall section would leave about 2.52 cm on each side of a centered frame.",
   "limit": "Confirm whether the seller includes a white border or crop in the listed paper size. The inked image may be smaller than the paper you frame.",
   "rows": [
    [
@@ -1506,7 +1506,7 @@
   "answer": "An 18 × 14 × 12 inch box measures 45.72 × 35.56 × 30.48 cm, keeping the source's side order.",
   "purpose": "Check which dimensions are on the listing. Measure the closed box outside for shipping and the usable space inside when checking whether a padded item fits.",
   "method": "Multiply by 2.54 on each axis. If your measured interior is 17 × 13 × 11 inches, use 43.18 × 33.02 × 27.94 cm as the starting dimensions for the contents and padding.",
-  "limit": "The example interior is a separate measurement. Board thickness, flaps, and padding prevent a reliable interior estimate from the exterior measurements alone.",
+  "limit": "With 1 inch of padding against each of the six inside faces, subtract 2 inches from every interior dimension. This leaves 15 × 11 × 9 inches (38.10 × 27.94 × 22.86 cm) for the item. Measure inside the closed flaps before cutting the padding.",
   "rows": [
    [
     "18 × 14 × 12 exterior",
@@ -1533,7 +1533,7 @@
   "description": "Luggage measuring 21 × 14 × 9 inches is 53.34 × 35.56 × 22.86 cm. Measure packed exterior dimensions including wheels and handles.",
   "answer": "A 21 × 14 × 9 inch bag measures 53.34 × 35.56 × 22.86 cm, in the same order as the listed measurements.",
   "purpose": "Set the packed bag upright. Measure to the furthest fixed points, including wheels and handles that project past the case. Check depth at the fullest pocket.",
-  "method": "Multiply 21, 14, and 9 by 2.54 individually. A 22 × 14 × 9 inch bag has the same two smaller dimensions and is 2.54 cm longer on the largest axis.",
+  "method": "A 22 × 14 × 9 inch opening gives this bag 2.54 cm of extra height and no extra width or depth. If a packed pocket projects another half inch beyond the 9-inch side, the new depth is 9.5 × 2.54 = 24.13 cm, which exceeds the example opening by 1.27 cm.",
   "limit": "Apply the conversion to the bag you measured. Compare each result with the carrier's current requirements for your booking.",
   "rows": [
    [
@@ -1560,9 +1560,9 @@
   "title": "55-Inch TV Dimensions: Width and Height in CM",
   "description": "A 55-inch 16:9 TV panel is about 121.76 cm wide and 68.49 cm high. Use the calculator to compare active picture size and cabinet space.",
   "answer": "A 55-inch 16:9 TV panel is about 121.76 cm wide and 68.49 cm high. Its advertised diagonal is 139.7 cm.",
-  "purpose": "Use the panel's width as a minimum when comparing a TV with a cabinet opening. With a 125 cm opening, the pictured area itself leaves about 3.24 cm across both sides.",
+  "purpose": "Center the 121.76 cm picture in a 125 cm cabinet opening and the space on each side is about (125 − 121.76) ÷ 2 = 1.62 cm. If the TV casing measures 123 cm across, that drops to 1 cm on each side. Check the model’s ventilation requirements before relying on that gap.",
   "method": "Divide the 55-inch diagonal by √(16² + 9²), then multiply by 16 for width and 9 for height. Multiply each result by 2.54 for centimeters.",
-  "limit": "Cabinet fit still depends on the manufacturer's outside width, cable clearance, ventilation, and stand depth.",
+  "limit": "Also measure the distance between the stand feet and the depth of the shelf with cables connected.",
   "rows": [
    [
     "55-inch 16:9 panel",
@@ -1582,7 +1582,7 @@
   "title": "65-Inch TV Dimensions: Width and Height in CM",
   "description": "A 65-inch 16:9 TV panel is about 143.90 cm wide and 80.94 cm high. Check the change in viewing size before planning a wall mount.",
   "answer": "A 65-inch 16:9 TV panel is about 143.90 cm wide and 80.94 cm high. Its diagonal measures 165.1 cm.",
-  "purpose": "Mark the picture rectangle on the wall to compare the active image with nearby shelves. The visible width is about 22.14 cm greater than on a 55-inch panel with the same ratio.",
+  "purpose": "Replacing a 55-inch 16:9 TV while keeping the center fixed adds about 11.07 cm on the left and right and 6.23 cm above and below the picture. Mark those four edges on the wall to see where the larger image would meet a shelf or soundbar.",
   "method": "Normalize the 16:9 sides by √337, multiply each by 65 inches, and then multiply both by 2.54. A 65-inch 16:9 panel has about 39.67% more image area than a 55-inch 16:9 panel.",
   "limit": "Use the TV's mounting diagram for hole positions, bracket ratings and the outer casing. The picture rectangle gives no mounting coordinates.",
   "rows": [
@@ -1604,9 +1604,9 @@
   "title": "27-Inch Monitor Dimensions: Width and Height in CM",
   "description": "A 27-inch 16:9 monitor panel is about 59.77 × 33.62 cm. Compare its active width and height with a 27-inch 16:10 panel.",
   "answer": "A 27-inch 16:9 monitor panel is about 59.77 cm wide and 33.62 cm high. A 27-inch 16:10 panel is about 58.16 × 36.35 cm.",
-  "purpose": "Decide whether wider viewing space or more visible vertical space is helpful before measuring the monitor's desk footprint.",
+  "purpose": "A 27-inch 16:9 display can have different pixel densities at the same physical width. At 1920 × 1080 it has about 81.6 pixels per inch. At 2560 × 1440 it has about 108.8 PPI, calculated as √(2560² + 1440²) ÷ 27.",
   "method": "Enter the same 27-inch diagonal with the two aspect ratios. The 16:10 panel gains about 2.73 cm of visible height and gives up about 1.62 cm of visible width.",
-  "limit": "The physical calculation does not determine pixel count or scaling. Check the resolution when comparing space for windows and documents.",
+  "limit": "For a desk with a 60 cm opening, the 16:9 picture leaves just 2.3 mm in total. Measure the housing from edge to edge before assuming it will fit.",
   "rows": [
    [
     "27-inch 16:9 panel",
@@ -1626,9 +1626,9 @@
   "title": "32-Inch Monitor Dimensions: Width and Height in CM",
   "description": "A 32-inch 16:9 monitor panel is about 70.84 × 39.85 cm. Use this visible rectangle to plan clearance around a monitor arm or shelf.",
   "answer": "A 32-inch 16:9 monitor panel is about 70.84 cm wide and 39.85 cm high. Its diagonal is 81.28 cm.",
-  "purpose": "A panel about 70.84 cm wide needs at least that much horizontal space in landscape orientation. Check side clearance again if you swivel the panel around a monitor arm.",
+  "purpose": "Rotating a 32-inch 16:9 screen upright leaves a 39.85 cm wide picture. During the turn the widest horizontal span can reach the full 81.28 cm diagonal, so even a 75 cm opening that clears both final positions can block the turn. Allow for the frame and the position of the pivot.",
   "method": "At 16:9, use 32 × 16 ÷ √337 for width and 32 × 9 ÷ √337 for height in inches. A 16:10 panel at the same diagonal instead measures about 68.93 × 43.08 cm.",
-  "limit": "The mounting arm position, frame, and stand determine physical clearance when the monitor is tilted or rotated.",
+  "limit": "For a 32-inch panel with square pixels, 2560 × 1440 gives about 91.8 PPI. A 3840 × 2160 panel of the same size gives about 137.7 PPI.",
   "rows": [
    [
     "32-inch 16:9 panel",
@@ -1648,7 +1648,7 @@
   "title": "14-Inch Laptop Screen Dimensions in CM by Aspect Ratio",
   "description": "A 14-inch laptop screen is about 30.15 × 18.85 cm at 16:10. Compare the 16:9 and 3:2 active panel dimensions for the same diagonal.",
   "answer": "A 14-inch 16:10 laptop screen is about 30.15 cm wide and 18.85 cm high. A 14-inch 16:9 panel is about 30.99 × 17.43 cm.",
-  "purpose": "Compare the physical viewing area of 14-inch laptops with different proportions. The 3:2 option in the table trades image width for height again.",
+  "purpose": "A 14-inch 16:10 screen at 1920 × 1200 has about 161.7 PPI. When it shows a full-width 1920 × 1080 video at its native size, the unused 120 rows divide into two bars of 60 pixels each, about 9.4 mm above and below the picture.",
   "method": "For an aspect ratio a:b, scale a and b by 14 ÷ √(a² + b²) inches. Multiply both sides by 2.54 to compare the panel in centimeters.",
   "limit": "Chassis width, hinge depth, and keyboard space require full laptop measurements. The listed screen diagonal describes only the visible panel.",
   "rows": [
@@ -1676,7 +1676,7 @@
   "description": "A 16-inch 16:10 laptop display is about 34.46 × 21.54 cm. Compare its viewing height with 16-inch 16:9 and 14-inch 16:10 panels.",
   "answer": "A 16-inch 16:10 laptop screen is about 34.46 cm wide and 21.54 cm high. A 16-inch 16:9 screen is about 35.42 × 19.92 cm.",
   "purpose": "Use the extra viewing height to compare panel shapes for editing or reading. A 16-inch 16:10 screen is about 2.69 cm taller than a 14-inch 16:10 screen.",
-  "method": "Keep 16:10 fixed to compare diagonal sizes, or keep the 16-inch diagonal fixed to compare ratios. Calculate each pair of sides from the panel diagonal and ratio.",
+  "method": "At 2560 × 1600, a 16-inch panel has about 188.7 PPI. A 14-inch panel at the same resolution has about 215.6 PPI. At one image pixel per screen pixel, a 600-pixel crop spans about 8.08 cm on the larger screen and 7.07 cm on the smaller one.",
   "limit": "The same aspect ratio can have different resolutions and display scaling. Use chassis dimensions from the device specification when choosing a sleeve.",
   "rows": [
    [
@@ -1704,7 +1704,7 @@
   "answer": "A 100-inch 16:9 image is about 221.38 cm wide and 124.53 cm high. A 100-inch 4:3 image measures 203.2 × 152.4 cm.",
   "purpose": "Mark the usable image area on the wall. A 4:3 screen can be narrower and still need more clear height than a 16:9 screen with the same diagonal.",
   "method": "For 16:9, use 100 ÷ √337 to scale the width and height in inches. For 4:3 the ratio diagonal is 5, so the sides are exactly 80 inches and 60 inches.",
-  "limit": "Add the screen border and housing to check installation space. The projector's throw ratio determines where it can make this image size.",
+  "limit": "For a projector with a 1.2 throw ratio, multiply the picture width by 1.2. A 221.38 cm wide image puts the lens about 265.66 cm from the screen. Use the throw range for your own lens and zoom setting.",
   "rows": [
    [
     "100-inch 16:9 image",
@@ -1724,7 +1724,7 @@
   "title": "120-Inch Projector Screen Dimensions in CM",
   "description": "A 120-inch 16:9 projector image is about 265.66 × 149.43 cm. Compare 110-inch 16:9 and 120-inch 16:10 viewing areas.",
   "answer": "A 120-inch 16:9 projected image is about 265.66 cm wide and 149.43 cm high. Its diagonal is 304.8 cm.",
-  "purpose": "Check the available wall width before ordering the screen. A 270 cm opening leaves about 4.34 cm across both sides after the active image alone.",
+  "purpose": "A 270 cm opening leaves about 2.17 cm on each side of a centered 120-inch 16:9 image. Add a 3 cm frame on each side and the total width reaches 271.66 cm, about 1.66 cm too wide for the opening.",
   "method": "Scale 16 and 9 by 120 ÷ √337 and convert to cm. If a 120-inch image is too wide, a 110-inch 16:9 image reduces the active width to about 243.52 cm.",
   "limit": "Measure the exterior screen assembly and any access for mounting hardware. Use the projector's specifications for throw distance, lens shift, and available zoom.",
   "rows": [

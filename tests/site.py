@@ -9,7 +9,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build import OUT, ORIGIN, ROOT, output, amp_alternates
 from catalog import legacy, preserve, make, link_only, anchors, home_measurements
-from length_directory import source_for_page
+from length_directory import source_for_page, directory_links
+from area_pages import POPULAR, directory
+from unit_reference import url as length_url
 from measurement_routes import sitemap_bucket
 from unit_reference import SINGULAR
 
@@ -53,11 +55,13 @@ def check_directory(doc,path):
         assert not doc.xpath('//*[@data-popular or @data-others or @id="popular-length" or @id="inch-units"]'),path
         assert doc.xpath('//*[@data-directory-jump]/@data-directory-jump')==['popular-area','area-units'],path
         popular=doc.xpath('//*[@data-area-popular]/a/@href')
-        assert len(set(popular))==len(popular) in (37,38) and path not in popular,path
+        full=[u for u,_ in c['others']]
+        assert popular==[u for u,_ in directory(POPULAR) if u not in full and (c['kind']=='main' or u!=c['reverse'])],path
         assert all(u in area and pages[u]['area']['kind']=='direction' for u in popular),path
         assert doc.xpath('//section[@id="area-units"]/@data-source')==[c['src']],path
         links=doc.xpath('//*[@data-area-others]/a/@href')
-        assert len(links)==len(set(links))==27,path
+        assert links==[u for u in full if u!=path] and len(set(full))==27,path
+        assert len(doc.xpath('//*[@data-area-others]/span[@aria-current="page"]'))==int(path in full),path
         for dest in links:
             assert dest in area and pages[dest]['area']['kind']=='direction' and pages[dest]['area']['src']==c['src'],(path,dest)
         return
@@ -68,9 +72,16 @@ def check_directory(doc,path):
     heading=f'Convert {SINGULAR[source]} to Other Length Units'
     assert doc.xpath('//section[@id="inch-units"]/@data-source')==[source],(path,source)
     assert doc.xpath('//section[@id="inch-units"]/h2/text()')==[heading],(path,heading)
-    assert len(doc.xpath('//*[@data-popular]/a/@href'))==38,path
+    popular,other=directory_links(source)
+    full=[u for u,_,_ in other]
+    pair=pages[path].get('units')
+    reverse=length_url(*reversed(pair)) if pair and pair[1]!='ext' else None
+    expected=[u for u,_ in popular if u not in (path,reverse) and (path=='/' or u not in full)]
+    assert doc.xpath('//*[@data-popular]/a/@href')==expected,path
+    if reverse:assert reverse in doc.xpath('//main//a/@href'),path
     links=doc.xpath('//section[@id="inch-units"]//*[@data-others]/a/@href')
-    assert len(links)==len(set(links))==91,path
+    assert links==[u for u in full if u!=path] and len(set(full))==91,path
+    assert len(doc.xpath('//*[@data-others]/span[@aria-current="page"]'))==int(path in full),path
     for href in links:
         assert sources.get(href)==source and pages[href]['kind']=='tool',(path,source,href)
 
@@ -139,12 +150,23 @@ for path,record in pages.items():
         assert not doc.xpath('//div[@class="common-measurements"]')
     else:
         common=doc.xpath('//div[@class="common-measurements"]/a/@href')
-        assert 0<len(common)<=15 and len(set(common))==len(common) and path not in common,path
+        assert len(common)<=15 and len(set(common))==len(common) and path not in common,path
+        assert bool(common)==bool(doc.xpath('//div[@class="common-measurements"]')),path
+        if record.get('units',(None,))[0] in ('km','mi','yd'):assert not common,path
+        if record['kind'] in ('detail','size','area-result') and not common:assert doc.xpath('//main//table//a | //section[@class="nearby"]//a'),path
         if path=='/':assert common==home_measurements
         if record['section'] in ('length','height','screens','dimensions','fractions','area'):
             assert all(pages[dest]['section']==record['section'] for dest in common),path
-        if path=='/5-9-in-cm':assert common[:2]==['/5-8-in-cm','/5-10-in-cm']
+        if path=='/5-9-in-cm':
+            for dest in ['/5-8-in-cm','/5-10-in-cm']:
+                assert dest not in common and dest in doc.xpath('//main//table//a/@href')
         if expected_alt:assert common==other.xpath('//div[@class="common-measurements"]/a/@href'),path
+    for variant in ([doc,other] if expected_alt else [doc]):
+        hrefs=Counter(variant.xpath('//main//a/@href'))
+        assert not hrefs[path],path
+        assert len(variant.xpath('//main//h2[normalize-space(.)="Common measurements"]'))<=1,path
+        for dest in variant.xpath('//div[@class="common-measurements"]/a/@href'):
+            assert hrefs[dest]==1,(path,dest)
     check_directory(doc,path)
     if path=='/length-converter':
         assert doc.xpath('//nav[@class="crumb"]/a/text()')==['Home','Length']

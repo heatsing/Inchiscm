@@ -19,13 +19,16 @@ def shingles(text):
     return {tuple(words[i:i+5]) for i in range(len(words)-4)}
 
 def check_lists(ref,path):
-    assert 0<len(ref.xpath('.//div[@class="common-measurements"]/a'))<=15,path
+    common=ref.xpath('.//div[@class="common-measurements"]/a/@href')
+    assert len(common)<=15 and bool(common)==bool(ref.xpath('.//div[@class="common-measurements"]')),path
+    assert not set(common).intersection(ref.xpath('.//table//a/@href')),path
     if not (pages[path].get('pair') or pages[path].get('direction')):
         assert not ref.xpath('.//*[@data-popular or @data-others]'),path
         return
-    assert len(ref.xpath('.//*[@data-popular]/a'))==38,path
+    assert 30<=len(ref.xpath('.//*[@data-popular]/a'))<=38,path
     links=ref.xpath('.//*[@data-others]/a/@href')
-    assert len(links)==len(set(links))==91,path
+    current=ref.xpath('.//*[@data-others]/span[@aria-current="page"]')
+    assert len(links)==len(set(links))==91-len(current) and path not in links,path
 
 pages,_=make()
 tools={path:r for path,r in pages.items() if r['kind'] in ('home','tool') and r['section']!='area'}

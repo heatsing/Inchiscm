@@ -68,8 +68,11 @@
     },
     "Inch to Break": {
       "factor": "2.54E-33",
-      "source": "https://www.unitconverters.net/length/inch-to-break.htm",
-      "note": "Reference convention. UnitConverters lists this value for “break”. No independent standard is assumed. Use it only to compare the referenced table."
+      "source": "https://www.unitconverters.net/length/break-to-meter.htm",
+      "note": "UnitConverters assigns 10³¹ meters to one “break”. We could not verify an independent standard for this name. Use this result only to compare entries in that table.",
+      "source_label": "UnitConverters · Third-party break table",
+      "basis": "Third-party comparison only",
+      "approximate": true
     },
     "Inch to Exameter": {
       "factor": "2.54E-20",
@@ -148,28 +151,38 @@
     },
     "Inch to League": {
       "factor": "0.0000052609427609427609428",
-      "source": "https://www.unitconverters.net/length/inch-to-league.htm",
-      "note": "Three international miles. Historical leagues differed by region."
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "This land league covers three international miles, or 4,828.032 meters. Older maps may use survey miles or a regional league instead.",
+      "source_label": "NIST · International and US survey units",
+      "basis": "International-foot convention"
     },
     "Inch to Nautical League (UK)": {
       "factor": "0.0000045687134502923976608",
-      "source": "https://www.unitconverters.net/length/inch-to-nautical-league-uk.htm",
-      "note": "Three historical UK nautical miles of 6,080 feet each."
+      "source": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/857307/Volume_09_Navigation.pdf#page=6",
+      "note": "This calculator groups three former UK nautical miles into one league. Each mile spans 6,080 feet, giving 18,240 feet in all. Check the chart legend for the mile in use.",
+      "source_label": "UK Manual of Flying · Navigation, chapter 1, paragraph 19",
+      "basis": "Historical convention"
     },
     "Inch to Nautical League (international)": {
       "factor": "0.0000045716342692584593233",
-      "source": "https://www.unitconverters.net/length/inch-to-nautical-league-int.htm",
-      "note": "Three international nautical miles, or 5,556 m."
+      "source": "https://www.noaa.gov/general-counsel/gc-international-section/glossary",
+      "note": "NOAA defines a marine league as three nautical miles. Using 1,852 meters for each international nautical mile gives 5,556 meters per league.",
+      "source_label": "NOAA · Marine league and nautical mile",
+      "basis": "Definition"
     },
     "Inch to League (statute)": {
       "factor": "0.0000052609322390572390572",
-      "source": "https://www.unitconverters.net/length/inch-to-league-statute.htm",
-      "note": "Historical US convention of three survey miles."
+      "source": "https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors",
+      "note": "For historical US surveys this page counts three survey miles, or 15,840 US survey feet, per league. A map based on international feet calls for the ordinary land league.",
+      "source_label": "NIST · International and US survey units",
+      "basis": "Historical convention"
     },
     "Inch to Nautical Mile (UK)": {
       "factor": "0.000013706140350877192982",
-      "source": "https://www.unitconverters.net/length/inch-to-nautical-mile-uk.htm",
-      "note": "Former British Admiralty convention of 6,080 feet."
+      "source": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/857307/Volume_09_Navigation.pdf#page=6",
+      "note": "The former UK nautical mile measured 6,080 feet. UK air navigation adopted the 1,852-meter international nautical mile in 1971.",
+      "source_label": "UK Manual of Flying · Navigation, chapter 1, paragraph 19",
+      "basis": "Historical convention"
     },
     "Inch to Nautical Mile (international)": {
       "factor": "0.000013714902807775377970",
@@ -187,14 +200,19 @@
       "note": "Historical US survey measure. One unit is 63360 survey inches. A survey foot is exactly 1200/3937 m."
     },
     "Inch to Mile (Roman)": {
-      "factor": "0.000017164435290078956402",
-      "source": "https://www.unitconverters.net/length/inch-to-mile-roman.htm",
-      "note": "Reference convention. This table uses 58260 inches per unit here. Historical measures vary by region and period."
+      "factor": "0.00001716216216216216216216",
+      "source": "https://files.eric.ed.gov/fulltext/ED461574.pdf#page=32",
+      "note": "A Roman mile counted 1,000 double paces, or 5,000 Roman feet. Using the 29.6 cm foot gives a reconstructed length of about 1,480 meters.",
+      "source_label": "Roman Measurements · Comparative table, ERIC ED461574",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Kiloyard": {
       "factor": "0.000027777777777777777778",
-      "source": "https://www.unitconverters.net/length/inch-to-kiloyard.htm",
-      "note": "One unit is exactly 36000 international inches. The reciprocal is rounded."
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "The prefix kilo means 1,000. Grouping 1,000 international yards of 36 inches each gives 36,000 inches per kiloyard. The yard is a customary unit.",
+      "source_label": "NIST · Numerical values of prefixes",
+      "basis": "Scale used here"
     },
     "Inch to Furlong": {
       "factor": "0.00012626262626262626263",
@@ -218,8 +236,11 @@
     },
     "Inch to Rope": {
       "factor": "0.0041666666666666666667",
-      "source": "https://www.unitconverters.net/length/inch-to-rope.htm",
-      "note": "Reference convention. This table uses 240 inches per unit here. Historical measures vary by region and period."
+      "source": "https://gredos.usal.es/bitstream/handle/10366/146429/SC_James_Britten_Old_Country_and_Farming_Words_1880.pdf?sequence=2#page=214",
+      "note": "Britten records a local English rope of 20 feet. This page uses that length, 240 inches, for comparison. Some building records also specify the height or thickness of the work.",
+      "source_label": "James Britten · Old Country and Farming Words, “Rope”",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Rod": {
       "factor": "0.0050505050505050505051",
@@ -253,8 +274,11 @@
     },
     "Inch to Ell": {
       "factor": "0.022222222222222222222",
-      "source": "https://www.unitconverters.net/length/inch-to-ell.htm",
-      "note": "Reference convention. This table uses 45 inches per unit here. Historical measures vary by region and period."
+      "source": "https://pryor.mathcs.wilkes.edu/mth104/unitsOfMeasure.pdf",
+      "note": "The English cloth ell used here contains 20 nails of 2¼ inches each, or 45 inches. A ledger from another region may use a different ell.",
+      "source_label": "Wilkes University · English length measures",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Foot (US Survey)": {
       "factor": "0.083333166666666666667",
@@ -273,38 +297,56 @@
     },
     "Inch to Cubit (UK)": {
       "factor": "0.055555555555555555556",
-      "source": "https://www.unitconverters.net/length/inch-to-cubit-uk.htm",
-      "note": "Traditional British convention of 18 inches per cubit."
+      "source": "https://www.ibiblio.org/units/custom.html",
+      "note": "The customary English cubit uses 18 inches, twice a 9-inch span. A cubit in an ancient text may follow another scale.",
+      "source_label": "Russ Rowlett · English customary measures",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Hand": {
       "factor": "0.25",
-      "source": "https://www.unitconverters.net/length/inch-to-hand.htm",
-      "note": "Horse height uses four inches per hand. Decimal hands here are ordinary decimals."
+      "source": "https://afs.mgcafe.uky.edu/files/4-h_alberta_horse_reference_manual.pdf#page=38",
+      "note": "A hand is four inches. The calculator reports decimal hands. A horse record showing 15.2 hands usually means 15 hands plus 2 inches, which is 15.5 decimal hands.",
+      "source_label": "4-H Horse Reference Manual · Measuring horse height",
+      "basis": "Horse height"
     },
     "Inch to Span (cloth)": {
       "factor": "0.11111111111111111111",
-      "source": "https://www.unitconverters.net/length/inch-to-span-cloth.htm",
-      "note": "Historical cloth measure of 9 inches."
+      "source": "https://pryor.mathcs.wilkes.edu/mth104/unitsOfMeasure.pdf",
+      "note": "Here a span is a quarter of a yard, or 9 inches. On this cloth scale it covers four nails. An individual hand span can differ.",
+      "source_label": "Wilkes University · English length measures",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Finger (cloth)": {
       "factor": "0.22222222222222222222",
-      "source": "https://www.unitconverters.net/length/inch-to-finger-cloth.htm",
-      "note": "Historical cloth measure of 4.5 inches."
+      "source": "https://www.ibiblio.org/units/dictF.html",
+      "note": "A cloth finger measures two nails, or 4½ inches. A fingerbreadth uses a different scale of ¾ inch.",
+      "source_label": "Russ Rowlett · Finger and finger width",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Nail (cloth)": {
       "factor": "0.44444444444444444444",
-      "source": "https://www.unitconverters.net/length/inch-to-nail-cloth.htm",
-      "note": "Historical cloth measure of 2.25 inches."
+      "source": "https://pryor.mathcs.wilkes.edu/mth104/unitsOfMeasure.pdf",
+      "note": "A cloth nail divides a yard into 16 equal parts. Each part measures 2¼ inches. A sewing instruction that calls for eight nails therefore uses half a yard.",
+      "source_label": "Wilkes University · English length measures",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Inch (US Survey)": {
       "factor": "0.999998",
-      "source": "https://www.unitconverters.net/length/inch-to-inch-us-survey.htm",
-      "note": "Historical US survey measure. This unit is the historical US survey inch. A survey foot is exactly 1200/3937 m."
+      "source": "https://www.nist.gov/pml/us-surveyfoot",
+      "note": "This inch is one twelfth of the historical US survey foot of 1,200/3,937 meters. One international inch equals 0.999998 survey inches. Use the survey scale only for records that specify it.",
+      "source_label": "NIST · Definition and retirement of the US survey foot",
+      "basis": "Historical convention"
     },
     "Inch to Barleycorn": {
       "factor": "3",
-      "source": "https://www.unitconverters.net/length/inch-to-barleycorn.htm",
-      "note": "The traditional shoe-sizing convention uses three barleycorns per inch."
+      "source": "https://pryor.mathcs.wilkes.edu/mth104/unitsOfMeasure.pdf",
+      "note": "Three barleycorns make one inch on this traditional length scale. This convention measures an interval. A shoe size also needs a starting point.",
+      "source_label": "Wilkes University · English length measures",
+      "basis": "Historical convention"
     },
     "Inch to Mil": {
       "factor": "1000",
@@ -327,9 +369,12 @@
       "note": "Approximate. CODATA 2022 uses 5.29177210544e-11 m for the atomic unit of length (Bohr radius)."
     },
     "Inch to X-unit": {
-      "factor": "253472776624.62",
-      "source": "https://www.unitconverters.net/length/inch-to-x-unit.htm",
-      "note": "Reference convention. UnitConverters gives this approximate X-unit factor without specifying the reference line. Different historical X-units exist."
+      "factor": "253473543055.2804741137",
+      "source": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+      "note": "This calculator uses the copper X-unit, about 1.00207697 × 10⁻¹³ meters. The molybdenum X-unit is slightly longer, about 1.00209952 × 10⁻¹³ meters. Check the X-ray reference line before converting.",
+      "source_label": "NIST CODATA · Copper and molybdenum x units",
+      "basis": "Copper reference",
+      "approximate": true
     },
     "Inch to Fermi": {
       "factor": "2.54E+13",
@@ -338,8 +383,11 @@
     },
     "Inch to Arpent": {
       "factor": "0.00043402777777777777778",
-      "source": "https://www.unitconverters.net/length/inch-to-arpent.htm",
-      "note": "Reference convention. This table uses 2304 inches per unit here. Historical measures vary by region and period."
+      "source": "https://olaf.uga.edu/wp-content/uploads/2020/02/Land-Survey-Systems-Course-PDF.pdf#page=18",
+      "note": "For a Louisiana frontage estimate this calculator uses about 192 feet per arpent. Local surveys can differ. A square arpent measures area and requires a separate conversion.",
+      "source_label": "Land Survey Systems in Louisiana · Linear arpents",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Pica": {
       "factor": "6",
@@ -357,84 +405,131 @@
       "note": "Exactly 20 twips per computer point and 1,440 per inch."
     },
     "Inch to Aln": {
-      "factor": "0.0427769461",
-      "source": "https://www.unitconverters.net/length/inch-to-aln.htm",
-      "note": "Reference convention. UnitConverters lists approximately 23.3770778653 inches per unit. This historical length varies by region and period."
+      "factor": "0.04277694610778443113772",
+      "source": "https://www.ne.se/uppslagsverk/encyklopedi/l%C3%A5ng/svenska-m%C3%A5tt/enheter-i-1665-%C3%A5rs-system/enheter-f%C3%B6r-l%C3%A4ngd",
+      "note": "In the Swedish 1665 system, 18,000 alnar made one old Swedish mile. Using about 10,688 meters for that mile gives roughly 59.38 cm per aln.",
+      "source_label": "Nationalencyklopedin · Swedish lengths in the 1665 system",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Famn": {
-      "factor": "0.014258982",
-      "source": "https://www.unitconverters.net/length/inch-to-famn.htm",
-      "note": "Reference convention. UnitConverters lists approximately 70.1312335958 inches per unit. This historical length varies by region and period."
+      "factor": "0.01425898203592814371257",
+      "source": "https://www.ne.se/uppslagsverk/encyklopedi/l%C3%A5ng/svenska-m%C3%A5tt/enheter-i-1665-%C3%A5rs-system/enheter-f%C3%B6r-l%C3%A4ngd",
+      "note": "One Swedish famn spans three alnar. This estimate uses 6,000 famnar per old Swedish mile of about 10,688 meters, giving roughly 1.7813 meters per famn.",
+      "source_label": "Nationalencyklopedin · Swedish lengths in the 1665 system",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Caliber": {
       "factor": "1E+2",
-      "source": "https://www.unitconverters.net/length/inch-to-caliber.htm",
-      "note": "Reference convention. This table uses one hundredth of an inch per caliber in this table. Other uses of the term vary."
+      "source": "https://ehillerman.unm.edu/2213",
+      "note": "This scale counts hundredths of an inch. A nominal caliber label may represent a different measurement convention. Check the original dimensions before interpreting it.",
+      "source_label": "University of New Mexico · Caliber terminology",
+      "basis": "Scale used here",
+      "approximate": true
     },
     "Inch to Centiinch": {
       "factor": "1E+2",
-      "source": "https://www.unitconverters.net/length/inch-to-centiinch.htm",
-      "note": "One hundredth of an inch, exactly."
+      "source": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "note": "Centi means one hundredth. Applying that scale to an international inch gives 0.01 inch or 0.254 mm. The inch is a customary unit.",
+      "source_label": "NIST · Numerical values of prefixes",
+      "basis": "Scale used here"
     },
     "Inch to Ken": {
-      "factor": "0.011990407673860911271",
-      "source": "https://www.unitconverters.net/length/inch-to-ken.htm",
-      "note": "Reference convention. This table uses 83.4 inches per unit here. Historical measures vary by region and period."
+      "factor": "0.01397",
+      "source": "https://www.dainippon-tosho.co.jp/unit/list/ken.html",
+      "note": "The Japanese six-shaku ken used here measures 60/33 meters, about 1.818 m. Historical bay widths can vary by period and region.",
+      "source_label": "Dainippon Tosho · The six-shaku ken (Japanese)",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Russian Archin": {
       "factor": "0.035714285714285714286",
-      "source": "https://www.unitconverters.net/length/inch-to-russian-archin.htm",
-      "note": "Reference convention. This table uses 28 inches per unit here. Historical measures vary by region and period."
+      "source": "https://ar.culture.ru/en/subject/rossiyskiy-arshin",
+      "note": "The Russian archin, also spelled arshin, was marked in 16 vershoks. This page uses the later 28-inch scale, equivalent to 71.12 centimeters.",
+      "source_label": "Culture.ru museum collection · Arshin ruler",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Roman Actus": {
-      "factor": "0.00071592210767468499427",
-      "source": "https://www.unitconverters.net/length/inch-to-roman-actus.htm",
-      "note": "Reference convention. This table uses 1396.8 inches per unit here. Historical measures vary by region and period."
+      "factor": "0.0007150900900900900900901",
+      "source": "https://files.eric.ed.gov/fulltext/ED461574.pdf#page=32",
+      "note": "This is the linear actus of 120 Roman feet. With a reconstructed foot of 29.6 cm, one side measures about 35.52 meters. Squaring that length gives an area.",
+      "source_label": "Roman Measurements · Comparative table, ERIC ED461574",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Vara de Tarea": {
       "factor": "0.010137875101378751014",
-      "source": "https://www.unitconverters.net/length/inch-to-vara-de-tarea.htm",
-      "note": "Reference convention. This table uses 98.64 inches per unit here. Historical measures vary by region and period."
+      "source": "https://www.unitconverters.net/length/vara-de-tarea-to-inch.htm",
+      "note": "This comparison uses the UnitConverters value of 98.64 inches per vara de tarea. We could not verify a single independent standard for that name. A tarea of land measures area.",
+      "source_label": "UnitConverters · Third-party vara de tarea table",
+      "basis": "Third-party comparison only",
+      "approximate": true
     },
     "Inch to Vara Conuquera": {
-      "factor": "0.010137875101378751014",
-      "source": "https://www.unitconverters.net/length/inch-to-vara-conuquera.htm",
-      "note": "Reference convention. This table uses 98.64 inches per unit here. Historical measures vary by region and period."
+      "factor": "0.01012880328587949116721",
+      "source": "https://clerk.do/mcp/fuente/d/35zPdOuvfLLe_nNi-F06G84zB6IMstfo0nOEPZ4JM8J8AV9CMmg5X-nYnymoNT00BSSPSe0-/Ley_4077#page=2",
+      "note": "The Dominican length table in Law 4077 gives 2.5077 meters per vara conuquera. It lists the linear tarea separately. Check the exact name on any property record.",
+      "source_label": "Dominican Republic · Law 4077 of 1955, length table (archived copy)",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Vara Castellana": {
-      "factor": "0.030413625304136253041",
-      "source": "https://www.unitconverters.net/length/inch-to-vara-castellana.htm",
-      "note": "Reference convention. This table uses 32.88 inches per unit here. Historical measures vary by region and period."
+      "factor": "0.03038622810008314341941",
+      "source": "https://dialnet.unirioja.es/descarga/articulo/6885042.pdf#page=6",
+      "note": "Spain’s 1852 conversion table gives 0.835905 meters per vara castellana. Regional varas may use different scales, especially in records from the Americas.",
+      "source_label": "R. Martínez-Bahamonde · Castilian measures and the 1852 conversion table",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Cubit (Greek)": {
-      "factor": "0.054884742041712403952",
-      "source": "https://www.unitconverters.net/length/inch-to-cubit-greek.htm",
-      "note": "Reference convention. This table uses 18.22 inches per unit here. Historical measures vary by region and period."
+      "factor": "0.05497835497835497835498",
+      "source": "https://api.pageplace.de/preview/DT0400.9780511031939_A24404353/preview-9780511031939_A24404353.pdf#page=21",
+      "note": "A Greek cubit measured one and a half local feet. This estimate uses a foot of 30.8 cm, giving 46.2 cm per cubit. Other Greek foot lengths yield different results.",
+      "source_label": "Surveying Instruments of Greece and Rome · Greek lengths",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Long Reed": {
       "factor": "0.0079365079365079365079",
-      "source": "https://www.unitconverters.net/length/inch-to-long-reed.htm",
-      "note": "Reference convention. This table uses 126 inches per unit here. Historical measures vary by region and period."
+      "source": "https://www.biblegateway.com/passage/?search=Ezekiel+40%3A5&version=ESV",
+      "note": "The long reed in Ezekiel 40:5 spans six long cubits. Estimating each as an 18-inch cubit plus a 3-inch handbreadth gives about 126 inches per reed.",
+      "source_label": "Ezekiel 40:5 · ESV measurement footnote",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Reed": {
       "factor": "0.0092592592592592592593",
-      "source": "https://www.unitconverters.net/length/inch-to-reed.htm",
-      "note": "Reference convention. This table uses 108 inches per unit here. Historical measures vary by region and period."
+      "source": "https://translation.bible/wp-content/uploads/2024/05/bratcher-1959-weights-money-measures-and-time.pdf#page=6",
+      "note": "This reconstruction uses six ordinary cubits of about 18 inches each, giving a reed of about 108 inches. For a text specifying an extra handbreadth per cubit, use the long reed.",
+      "source_label": "R. Bratcher · Measures of length, reed and cubit",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Long Cubit": {
       "factor": "0.047619047619047619048",
-      "source": "https://www.unitconverters.net/length/inch-to-long-cubit.htm",
-      "note": "Reference convention. This table uses 21 inches per unit here. Historical measures vary by region and period."
+      "source": "https://www.biblegateway.com/passage/?search=Ezekiel+40%3A5&version=ESV",
+      "note": "The long cubit adds one handbreadth to an ordinary cubit. Estimates of 18 inches and 3 inches give about 21 inches for the combined length.",
+      "source_label": "Ezekiel 40:5 · ESV measurement footnote",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Handbreadth": {
       "factor": "0.33333333333333333333",
-      "source": "https://www.unitconverters.net/length/inch-to-handbreadth.htm",
-      "note": "Reference convention. This table uses 3 inches per unit here. Historical measures vary by region and period."
+      "source": "https://www.ibiblio.org/units/custom.html",
+      "note": "A handbreadth here is the width of a palm, about 3 inches. The four-inch hand used for horse height is a separate unit.",
+      "source_label": "Russ Rowlett · English customary measures",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Fingerbreadth": {
       "factor": "1.3333333333333333333",
-      "source": "https://www.unitconverters.net/length/inch-to-fingerbreadth.htm",
-      "note": "Reference convention. This table uses 0.75 inches per unit here. Historical measures vary by region and period."
+      "source": "https://www.ibiblio.org/units/dictF.html",
+      "note": "Here a fingerbreadth is a digit of about ¾ inch. Four such intervals make up a three-inch handbreadth. The cloth finger uses a longer interval.",
+      "source_label": "Russ Rowlett · Finger width and digit",
+      "basis": "Historical convention",
+      "approximate": true
     },
     "Inch to Planck Length": {
       "factor": "1.5715341947898073014E+33",

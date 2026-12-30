@@ -2,10 +2,13 @@
 <div class="conversion-index length-directory">
 <section id="popular-length"><h2 tabindex="-1">Popular Length Unit Conversions</h2>
 <div data-popular>
-{% for href, label in popular %}<a href="{{ href }}">{{ label }}</a>
+{% set in_directory=other|map(attribute=0)|list %}
+{% for href, label in popular if href!=p.path and href!=reverse_url and (p.kind=='home' or href not in in_directory) %}<a href="{{ href }}">{{ label }}</a>
 {% endfor %}</div></section>
 <section id="inch-units" data-source="{{ source }}"><h2 tabindex="-1">Convert {{ source_title }} to Other Length Units</h2>
-<div data-others>
-{% for href, label, spec in other %}<a href="{{ href }}"{% if spec %} data-inch="{{ spec.key }}"{% endif %}>{{ label }}</a>
+<div data-others data-current="{{ p.path }}"{% if reverse_url %} data-reverse="{{ reverse_url }}"{% endif %}>
+{% for href, label, spec in other %}
+{% if href==p.path %}<span aria-current="page"{% if spec %} data-inch="{{ spec.key }}"{% endif %}>{{ label }}</span>
+{% else %}<a href="{{ href }}"{% if spec %} data-inch="{{ spec.key }}"{% endif %}>{{ label }}</a>{% endif %}
 {% endfor %}</div></section>
 </div>

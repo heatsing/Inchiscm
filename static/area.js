@@ -78,12 +78,16 @@
     const nodes=[];
     for(const other of units.values()){
       if(from===other)continue;
-      const link=document.createElement('a');
-      link.setAttribute('href',(window.INCH_PREVIEW?'#':'')+'/'+from.slug+'-to-'+other.slug);
+      const path='/'+from.slug+'-to-'+other.slug;
+      const current=path===list.dataset.current;
+      const link=document.createElement(current?'span':'a');
+      if(current)link.setAttribute('aria-current','page');
+      else link.setAttribute('href',(window.INCH_PREVIEW?'#':'')+path);
       link.textContent=from.name+' to '+other.name.replace(/^[A-Z](?=[a-z])/,s=>s.toLowerCase());
       nodes.push(link);
     }
     list.replaceChildren(...nodes);
+    window.updatePopularDirectory?.('area',list);
     section.dataset.source=from.key;
   }
 

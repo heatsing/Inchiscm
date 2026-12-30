@@ -101,20 +101,42 @@ test('Area conversions use squared factors, land units and minute areas',async t
   assert.equal($('#answer').textContent,'0.5 ac = 21780 ft²');
 });
 
-test('Area example links prefill values and all 756 directory links open matching tools',async t=>{
+test('All 756 area pairs keep their tool or current label without duplicate popular links',async t=>{
   const {$,set}=await openArea(t,'square-feet-to-hectares','#value=500');
   assert.equal($('#fromVal').value,'500');
   assert.equal($('#toVal').value,'0.004645152');
   const units=Array.from($('#fromUnit').options);
   assert.equal(units.length,28);
+  const current='/square-feet-to-hectares',reverse='/hectares-to-square-feet';
+  const popular=()=>Array.from($('[data-area-popular]').querySelectorAll('a'),a=>a.pathname);
+  const original=popular();
+  const marker='[data-area-others] span[aria-current="page"]:not([href])';
+  assert.equal($(marker).textContent,'Square feet to hectares');
+  assert.equal($('.explain .method-link a').pathname,reverse);
+  const acrossSources=new Set();
   for(const a of units){
     set('fromUnit',a.value);
     const links=Array.from($('[data-area-others]').querySelectorAll('a'),x=>x.pathname);
-    assert.equal(links.length,27);
+    assert.equal($('[data-area-others]').children.length,27);
+    assert.equal(new Set(links).size,a.dataset.slug==='square-feet'?26:27);
+    assert.ok(!links.includes(current));
+    assert.equal(Boolean($(marker)),a.dataset.slug==='square-feet');
+    const picks=popular();
+    assert.equal(picks.length,new Set(picks).size);
+    for(const href of picks){
+      assert.ok(!links.includes(href) && href!==current && href!==reverse,href);
+      acrossSources.add(href);
+    }
     for(const b of units){
       if(a===b)continue;
       const path='/'+a.dataset.slug+'-to-'+b.dataset.slug;
-      assert.ok(links.includes(path) && existsSync('out'+path+'.html'),path);
+      assert.equal(links.includes(path),path!==current,path);
+      assert.ok(existsSync('out'+path+'.html'),path);
     }
   }
+  // The current page and its reverse are handled outside the 38 popular pairs.
+  assert.equal(acrossSources.size,36);
+  $('.reset').click();
+  assert.deepEqual(popular(),original);
+  assert.equal($(marker).textContent,'Square feet to hectares');
 });

@@ -50,6 +50,48 @@ def fraction_drawing(f):
             '<text x="408" y="115">¾</text><text x="536" y="115">1″</text></g></svg>')
 
 
+def _fraction_position(frac):
+    """Locate a reduced ruler fraction relative to marks on the next coarser scale."""
+    if frac == Fraction(1, 2):
+        return 'The long middle line splits the inch into two equal spans. It is four sixteenths past the 1/4″ line.'
+    step = Fraction(1, frac.denominator)
+    low, high = frac - step, frac + step
+    if low == 0:
+        return f'Find the {high}″ line first. The {frac}″ mark is halfway from zero to that line.'
+    if high == 1:
+        return f'Work back from the 1″ line by {step}″. The mark is halfway between {low}″ and 1″.'
+    if frac.denominator == 64:
+        return (f'Find the {low}″ line and move one 1/64″ division to its right. '
+                f'On a 1/32″ ruler, this point falls between {low}″ and {high}″, exactly halfway.')
+    if frac.denominator > 16:
+        return (f'On a ruler marked in {step * 2}″ steps, find {low}″ and {high}″. '
+                f'The midpoint is {frac}″. A ruler with {step}″ divisions shows it directly.')
+    if frac > Fraction(1, 2):
+        return (f'Start at the {high}″ line and step back {step}″ toward zero. '
+                f'That puts {frac}″ halfway between {low}″ and {high}″.')
+    return f'Find the two longer lines at {low}″ and {high}″. The shorter line halfway between them marks {frac}″.'
+
+
+def _metric_reading(mm, unit, num):
+    """Compare the physically marked millimeter and the requested input precision."""
+    mark = mm.to_integral_value(rounding=ROUND_HALF_UP)
+    offset = mark - mm
+    if not offset:
+        return f'The fraction lines up exactly with the {mark} mm mark.'
+    side = 'past' if offset > 0 else 'short of'
+    rule = f'The nearest line on a metric ruler is {mark} mm, {num(abs(offset))} mm {side} the target.'
+    scale = D(10) if unit == 'cm' else D(1)
+    entry = (mm / scale).quantize(D("0.01"), rounding=ROUND_HALF_UP)
+    delta = entry * scale - mm
+    if not delta:
+        return f'{rule} A two-decimal field can record {entry} {unit} exactly.'
+    if abs(delta) == D("0.005") * scale:
+        return (f'{rule} The exact reading lies halfway between {entry - D("0.01")} and {entry} {unit}. '
+                f'Rounding half up to two places adds {num(delta)} mm.')
+    return (f'{rule} At two decimal places, {entry} {unit} is '
+            f'{num(abs(delta))} mm {"over" if delta > 0 else "under"} the exact length.')
+
+
 def extra_pages(paths, factors, number):
     groups=defaultdict(dict)
     for path in paths:
@@ -82,12 +124,10 @@ def extra_pages(paths, factors, number):
                 ticks=int(n*steps)
                 summary+=f' The decimal input is {raw} in.'
                 body=(f'<h2>Where is {frac} inch on a ruler?</h2>'+fraction_drawing(frac)+
-                      f'<p>Starting at zero, count {ticks} {"interval" if ticks==1 else "intervals"} on a ruler divided into {steps} parts per inch. '
-                      f'Each interval measures {num(D("25.4")/steps)} mm.</p>'
+                      f'<p class="fraction-position">{_fraction_position(frac)}</p>'
                       f'<h2>How to convert {frac} inch to {b}</h2>'
                       f'<p class="feature">{frac.numerator} × {num(factor)} ÷ {frac.denominator} = {val} {b}</p>'
-                      f'<p>First divide one inch into {frac.denominator} equal parts. Each part measures {num(factor/frac.denominator)} {b}. '
-                      f'The length at mark {frac.numerator} is {raw} in, or {num(mm)} mm ({num(mm/10)} cm).</p>')
+                      f'<p class="metric-reading">{_metric_reading(mm,b,num)}</p>')
                 body+=ruler_section(mm,f'{frac} in')
                 other='cm' if b=='mm' else 'mm'
                 alt=groups['in',other].get(n)

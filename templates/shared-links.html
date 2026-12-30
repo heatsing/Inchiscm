@@ -1,10 +1,10 @@
-{% if p.kind!='home' %}
-<section class="context-links"><h2>More measurement tools</h2>{{ listlinks(home_tools)|safe }}</section>
+{% if other_tools %}
+<section class="context-links"><h2>More measurement tools</h2>{{ listlinks(other_tools)|safe }}</section>
 {% endif %}
-{% if p.kind!='index' %}
+{% if common_links %}
 <section class="context-links"><h2>Common measurements</h2>
 <div class="common-measurements">
 {% for url,label in common_links %}<a href="{{ url }}">{{ label }}</a>
 {% endfor %}</div></section>
-{% if show_length_directory %}{% include 'length-directory.html' %}{% endif %}
 {% endif %}
+{% if show_length_directory %}{% include 'length-directory.html' %}{% endif %}

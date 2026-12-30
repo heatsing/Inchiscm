@@ -173,7 +173,7 @@
   },
   "Inch to Break": {
     "amount": "48",
-    "tip": "Use this result only to reproduce the cited conversion table. Check the original source for a length definition before comparing measurements given in breaks."
+    "tip": "To check this result, first convert 48 inches to 1.2192 meters. Dividing by the table’s 10³¹ meters per break gives about 1.2192 × 10⁻³¹ breaks."
   },
   "Inch to Exameter": {
     "amount": "100000000",
@@ -268,8 +268,8 @@
     "tip": "Enter modern international inches here. If the source already gives US survey inches, divide that count by 63,360 to stay within the same survey system."
   },
   "Inch to Mile (Roman)": {
-    "amount": "87390",
-    "tip": "For distances between milestones, treat the result as an estimate under the table’s 58,260-inch convention. Check whether the text you are studying gives its own mile length."
+    "amount": "29133.86",
+    "tip": "Half the distance between two milestones one Roman mile apart works out to about 740 meters on this scale. Actual spacing can vary along a surviving route."
   },
   "Inch to Kiloyard": {
     "amount": "90000",
@@ -381,7 +381,7 @@
   },
   "Inch to X-unit": {
     "amount": "0.000008",
-    "tip": "Use this estimate only for comparison with the referenced X-unit table. For a wavelength record that identifies a particular reference line, use the corresponding definition."
+    "tip": "A wavelength in copper X-units can be checked by multiplying the result by 1.00207697 × 10⁻¹³ meters. Use the molybdenum value only for a record labeled Mo."
   },
   "Inch to Fermi": {
     "amount": "0.000004",
@@ -420,32 +420,32 @@
     "tip": "An instrument marked in hundredths of an inch has one centiinch per division. A half division corresponds to 0.005 inch."
   },
   "Inch to Ken": {
-    "amount": "166.8",
-    "tip": "To interpret the bay spacing on a plan, check the distance between adjacent centerlines. The example uses the table’s 83.4-inch ken, which may differ from the plan’s module."
+    "amount": "143.16",
+    "tip": "For a two-bay plan with one six-shaku ken per bay, the centers of the outer posts are about 3.64 meters apart. Check the original module before scaling the drawing."
   },
   "Inch to Russian Archin": {
     "amount": "84",
     "tip": "For a length of cloth stated in archins, use the record’s own scale if supplied. The 28-inch convention here gives three archins for seven feet."
   },
   "Inch to Roman Actus": {
-    "amount": "2793.6",
-    "tip": "For a reconstructed field boundary, use this table’s 1,396.8-inch actus for the length of a side. An area expressed in square actus requires both dimensions."
+    "amount": "2796.85",
+    "tip": "For a field that is two actus long, the estimated length is 240 Roman feet, or about 71.04 meters. Measure the width separately to work out the area."
   },
   "Inch to Vara de Tarea": {
     "amount": "147.96",
-    "tip": "Check the full unit name on a property description before choosing a vara. This table takes one vara de tarea as three of its 32.88-inch varas castellanas."
+    "tip": "The example reproduces one and a half of the table’s 98.64-inch intervals. For a boundary survey, check the local definition recorded in the deed."
   },
   "Inch to Vara Conuquera": {
-    "amount": "197.28",
-    "tip": "For a plot width, match the conversion to the local survey legend. The vara conuquera and the vara de tarea share a value in this table, though the original document may specify another scale."
+    "amount": "197.46",
+    "tip": "Two of these Dominican survey lengths cover about 5.0154 meters. When tracing an older plot, look for the named vara on the survey legend."
   },
   "Inch to Vara Castellana": {
-    "amount": "82.2",
-    "tip": "With the 32.88-inch reference used here, a half vara castellana adds 16.44 inches to a whole-unit measurement. Look for a regional definition before applying that split to an older record."
+    "amount": "82.27",
+    "tip": "On the Castilian scale a half vara is about 41.8 centimeters. Two and a half varas therefore measure about 2.09 meters."
   },
   "Inch to Cubit (Greek)": {
-    "amount": "36.44",
-    "tip": "When comparing a scaled artifact drawing with a description in Greek cubits, restore the object’s full size first. The example adopts the table’s 18.22-inch cubit."
+    "amount": "36.38",
+    "tip": "On this scale a two-cubit edge is about 92.4 centimeters. If the record gives a local foot length, multiply that length by three to check the edge."
   },
   "Inch to Long Reed": {
     "amount": "252",

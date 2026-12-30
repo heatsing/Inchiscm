@@ -159,7 +159,9 @@ window.measure = (() => {
       for(const btn of c.querySelectorAll('[data-value]')){
         const active=ok&&parse(btn.dataset.value)===m;btn.classList.toggle('chosen',active);btn.setAttribute('aria-pressed',String(active))
       }
-      const inch=m*localUnits[a][1]/25.4,whole=Math.round(inch*1e5);
+      // Convert the edited quantity directly. Multiplying 3/32 in by 25.4
+      // and dividing it back puts it just below the halfway mark.
+      const inch=raw*(localUnits[reverse?b:a][1]/units.in[1]),whole=Math.round(inch*1e5);
       by('secondary').textContent=ok&&extended&&inch>1e10?format(inch)+' in':ok?Math.floor(whole/1200000)+' ft '+fmt(whole%1200000/1e5,5)+' in':'Use a decimal, 1/2 or 1 1/2.';
       by('fraction').textContent=ok&&inch<=1e10?'Nearest 1/16 in: '+fraction(inch)+'″':'';
       window.updateRuler?.(c,a,b,ok?m:NaN,ok?n:NaN,reverse);

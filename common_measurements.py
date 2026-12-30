@@ -18,6 +18,23 @@ def _screens(path):
     return tuple(int(n) for n in match.groups() if n) if match else ()
 
 
+def primary_targets(page):
+    """Keep the contextual link (table, worked example or adjacent value) first."""
+    seen=set(re.findall(r'href="(/[^"]*)"',page.get('body','')+page.get('dimension_table','')))
+    seen.update(page.get('note',{}).get('targets',[]))
+    seen.add(page['path'])
+    return seen
+
+
+def related_tools(page,crumbs,tools):
+    if page['kind'] in ('home','guide','index','policy','error') or page.get('area'):
+        return []
+    seen=primary_targets(page) | {url for url,_ in crumbs}
+    if page['path']=='/inches-to-cm':seen.add('/height-converter')
+    if page['path']=='/cm-to-inches':seen.add('/decimal-inches-to-fractions')
+    return [url for url in tools if url not in seen]
+
+
 def recommendations_for(pages):
     """Rank only canonical numeric destinations. Never synthesize a URL."""
     home = pages['/']['measurements']
@@ -75,7 +92,9 @@ def recommendations_for(pages):
             if section == 'fractions' and path.startswith('/fraction-inch-to-'):
                 pair = ('in', path.split('-')[3])
             pool = by_pair[section, tuple(pair)] or by_source[section, pair[0]]
-            if not pool:
+            # Generic charts can use curated examples. A km, mi or yd page
+            # with no numeric destinations should never inherit inch picks.
+            if not pool and not pair[0]:
                 pool = general if section == 'length' else groups[section]
         focus = values.get(subject['path'])
         if focus is None and section == 'height':
@@ -90,9 +109,14 @@ def recommendations_for(pages):
 
     result = {}
     for path, page in pages.items():
-        if page['section'] not in groups:
-            result[path] = list(home)
+        if path=='/':
+            result[path]=list(home)
             continue
-        urls = ranked(path, page)
-        result[path] = [(u, labels[u]) for u in urls if u != path][:15]
+        if page['section'] not in groups or page['kind']=='guide' or path=='/game':
+            result[path]=[]
+            continue
+        seen=primary_targets(page)
+        # Don't fill the list with increasingly distant values just to hit 15.
+        urls=[u for u in ranked(path,page) if u!=path][:15]
+        result[path]=[(u,labels[u]) for u in urls if u not in seen]
     return result

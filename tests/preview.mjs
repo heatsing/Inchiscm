@@ -130,8 +130,13 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     assert.equal($('.tb-output strong').textContent,expected,path);
     assert.ok($('[data-copy]')&&$('[data-reset]')&&$('.tb-figure svg'),path);
   }
-  assert.equal($('.common-measurements a').getAttribute('href'),'#/5-8-in-cm');
-  const related=once(w,'hashchange');$('.common-measurements a').click();await related;
+  const nearbyHeights='table[aria-label="Nearby heights"] a';
+  const quickLinks=Array.from(w.document.querySelectorAll('.common-measurements a'),a=>a.getAttribute('href'));
+  assert.ok(quickLinks.includes('#/5-6-in-cm') && quickLinks.includes('#/6-feet-in-cm'));
+  const adjacent=Array.from(w.document.querySelectorAll(nearbyHeights),a=>a.getAttribute('href'));
+  assert.deepEqual(adjacent,['#/5-7-in-cm','#/5-8-in-cm','#/5-10-in-cm','#/5-11-in-cm']);
+  assert.ok(adjacent.every(href=>!quickLinks.includes(href)));
+  const related=once(w,'hashchange');$(nearbyHeights+'[href="#/5-8-in-cm"]').click();await related;
   assert.equal($('.tb-output strong').textContent,'172.72 cm');
   await navigate('/definitely-not-a-real-path');
   assert.equal($('h1').textContent,'Page not found');

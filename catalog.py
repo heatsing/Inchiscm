@@ -105,7 +105,8 @@ def add_tools():
             else:
                 members=[u for u,d in pages.items() if d.get('origin')==path and d['section']=='length']
             if members:
-                body+='<section><h2>Common measurements</h2><div class="measure-links">'+ ' '.join(link(p,pages[p]['title']) for p in members)+'</div></section>'
+                heading='Feet to centimeters examples' if path=='/feet-to-cm' else 'Common measurements'
+                body+=f'<section><h2>{heading}</h2><div class="measure-links">'+ ' '.join(link(p,pages[p]['title']) for p in members)+'</div></section>'
         if kw.get('extra')=='dimensions':
             metric=path.startswith('/cm-')
             rows=[]
@@ -159,11 +160,12 @@ def add_dimensions():
         body+=table(['Side','Inches','Centimeters'],[(str(i+1),number(x/2.54,4),number(x,4)) for i,x in enumerate(cm)])
         luggage=d['type']=='Luggage'
         if len(v)==2:
-            body+=f'<h2>Area and fit</h2><p>The rectangle covers {number(prod(cm),3)} cm². Measure the insert separately from the visible area. A frame lip or mat can cover the edges.</p>'
+            metric=f'The print covers {number(prod(cm),3)} cm².'
             related=['/frame-opening-vs-photo-size','/4x6-photo-size-in-cm','/11x14-frame-size-in-cm']
         else:
-            body+=f'<h2>Rectangular volume</h2><p>The outer dimensions enclose {number(prod(cm)/1000,3)} liters. Interior space will be smaller when the sides are thick, tapered or rounded.</p>'
+            metric=f'A rectangular box of this size encloses {number(prod(cm)/1000,3)} L before allowing for walls or rounded corners.'
             related=['/21x14x9-luggage-size-in-cm','/dimensions/22x14x9-inches-to-cm','/dimensions/55x35x25-cm-to-inches'] if luggage else ['/box-interior-vs-exterior-dimensions','/18x14x12-box-size-in-cm','/shipping-box-size-chart']
+        body+=f'<h2>{esc(d["question"])}</h2><p>{esc(d["fit"])}</p><p>{metric}</p>'
         add(p,vals+' '+a+' to '+b,vals+' '+a+(' is about ' if a=='cm' else ' equals ')+result+' '+b+'. '+d['tip'],'dimensions','size',body,[url]+related,preset=preset,short=vals+' '+a+' to '+b)
 
 def standard_units(n,rev):
@@ -369,6 +371,11 @@ def add_hubs():
         else:
             for group,label in [('tool','Calculators'),('size','Size comparisons'),('chart','Reference charts'),('guide','How to measure')]:
                 urls=[p for p,r in pages.items() if r['section']==key and r['kind']==group and not r.get('extra')=='game']
+                if key=='length' and group=='tool':
+                    from length_directory import directory_links
+                    popular,other=directory_links('in')
+                    listed={u for u,_ in popular} | {u for u,_,_ in other}
+                    urls=[u for u in urls if u not in listed]
                 if urls:body+='<section><h2>'+label+'</h2>'+listlinks(urls)+'</section>'
             if key=='height':body+='<section><h2>Frequently used heights</h2>'+listlinks(['/5-3-in-cm','/5-7-in-cm','/5-8-in-cm','/6-feet-in-cm'])+'</section>'
         if key=='length':
@@ -380,7 +387,7 @@ def add_hubs():
         else:
             add(hubs[key][0],title,desc,key,'hub',body)
     add('/conversion-methodology','Conversion methodology','One international inch is exactly 2.54 centimeters. We keep the full value until the display step.','site','policy',
-        '<h2>Reference units</h2><p>One foot equals 12 inches and one yard equals 3 feet. We use the international foot, not the historical US survey foot.</p>'+table(['Unit','Equivalent'],[('1 inch','25.4 mm'),('1 foot','0.3048 m'),('1 yard','0.9144 m'),('1 mile','1,609.344 m')])+'<p>Source: <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9">NIST Guide to the SI, conversion factors</a>.</p><h2>Precision and diagrams</h2><p>Decimal displays are rounded for readability. Fractional ruler marks use the nearest requested division. Diagrams illustrate proportions and do not measure physical lengths on the display.</p>',related=['/how-to-round-measurements','/measurement-accuracy-vs-precision'])
+        '<h2>Reference units</h2><p>One foot equals 12 inches and one yard equals 3 feet. The standard foot is the international foot. Historical survey units are identified separately. For a local or historical measure, check the convention on the conversion page against the original record.</p>'+table(['Unit','Equivalent'],[('1 inch','25.4 mm'),('1 foot','0.3048 m'),('1 yard','0.9144 m'),('1 mile','1,609.344 m')])+'<p>Source: <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9">NIST Guide to the SI, conversion factors</a>.</p><h2>Area and scale</h2><p>The <a href="/area-converter">area converter</a> uses square meters as the common unit. To convert square feet, square the length factor once. One square foot equals 0.3048 × 0.3048 = 0.09290304 m². An acre is already an area, so multiply by 43,560 to get square feet. The area tables use the full ratio before displaying up to ten significant digits.</p><h2>Precision and diagrams</h2><p>The ≈ sign indicates an approximate reading. A <a href="/decimal-inches-to-fractions">fractional ruler mark</a> is the nearest division at the selected spacing. When a positive measurement falls exactly halfway, use the higher mark. For example, 3/32 inch lies halfway between 1/16 and 1/8 inch, so the nearest sixteenth shown is 1/8 inch. Diagrams illustrate proportions and do not measure physical lengths on the display.</p>',related=['/how-to-round-measurements','/measurement-accuracy-vs-precision'])
     add('/about-us','About us','Inch is CM helps you compare measurements in inches, centimeters and other length units.','site','policy',
         (ROOT/'templates/about-us.html').read_text(encoding='utf-8'))
     add('/privacy-policy','Privacy policy','The preview calculates measurements in your browser. It does not send entries to a calculator service.','site','policy',
@@ -435,10 +442,12 @@ def complete_mapping():
 def make():
     from length_directory import direction_pages
     from area_pages import area_pages
+    from length_scenarios import add_length_scenarios
     pages.clear();merged.clear()
     add_numbers()
     for spec in extra_pages(sorted(extras), factors, number):
         add(**spec)
+    add_length_scenarios(pages)
     add_dimensions()
     add_library()
     add_special_results(pages,merged)

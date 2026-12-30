@@ -6,6 +6,7 @@ from itertools import permutations
 
 from area_units import UNITS, SOURCES
 from area_examples import VALUES, ADVICE
+from area_scenarios import worked_example, numeric_example
 
 ROOT = '/area-converter'
 DEFAULT = ('ft2','m2')
@@ -85,7 +86,7 @@ def direction(a,b):
         rows.append((v,sign,y,route(a,b,v) if pair in VALUES else None))
     return dict(src=a,dst=b,name=label(a,b),parent=route(a,b),reverse=route(b,a),
                 forward=equation('1',a,b),backward=equation('1',b,a),
-                ratio=ratio,rows=rows,advice=ADVICE.get(pair),others=other_units(a),
+                ratio=ratio,rows=rows,advice=ADVICE.get(pair) or worked_example(a,b,show),others=other_units(a),
                 sources=list(dict.fromkeys([SOURCES[a],SOURCES[b]])))
 
 
@@ -120,7 +121,6 @@ def page(a,b,v,kind):
         picks=FAVORITES
     else:
         picks=[(a,b,x) for x in choices if not numeric or x!=v][:15]
-    common=[(route(x,y,n),f'{n} {UNITS[x].symbol} to {UNITS[y].symbol}') for x,y,n in picks]
     if numeric:
         # The closest rows flank this reading. At the ends keep the table full.
         pos=choices.index(v)
@@ -128,6 +128,9 @@ def page(a,b,v,kind):
         rows=info['rows'][start:start+7]
     else:
         rows=info['rows']
+    shown={row[3] for row in rows}
+    common=[(route(x,y,n),f'{n} {UNITS[x].symbol} to {UNITS[y].symbol}')
+            for x,y,n in picks if route(x,y,n) not in shown]
     factor=show(ratio)
     # Use division when the reciprocal is a simpler exact factor.
     if Fraction(factor)!=ratio and Fraction(show(1/ratio))==1/ratio:
@@ -146,6 +149,7 @@ def page(a,b,v,kind):
                 extras.append((href,equation(v,a,k)))
     c={**info,'kind':kind,'value':v,'sign':sign,'result':result,'rows':rows,'common':common,
        'operation':operation, 'formula_sign':'≈' if (operation=='× '+factor and Fraction(factor)!=ratio) else sign,'extras':extras[:3],
+       'scenario':numeric_example(a,b,v,show) if numeric else None,
        'shape':square_check(amount*src.sqm) if numeric else None}
     return dict(path=path,section='area',kind='area-result' if numeric else 'tool',title=title,
                 summary=summary,description=description,seo=seo,area=c)

@@ -47,22 +47,20 @@
     <div class="unit-factors"><span>{{ c.forward }}</span><span>{{ c.backward }}</span></div>
     <p class="rule">{{ c.value }} {{ first.symbol }} {{ c.operation }} {{ c.formula_sign }} {{ c.result }} {{ last.symbol }}</p>
     {% if c.sign=='≈' %}<p>Use the full factor before rounding. The displayed result is rounded to 10 significant digits.</p>{% endif %}
-    {% if c.kind=='number' %}
-      <p class="method-link"><a href="{{ c.parent }}">{{ c.name }} converter</a></p>
-    {% endif %}
     <p class="method-link"><a href="{{ c.reverse }}">Reverse conversion · {{ last.symbol }} to {{ first.symbol }}</a></p>
-    {% if c.advice and c.kind=='direction' %}<h3>{{ c.advice[0] }}</h3><p>{{ c.advice[1] }}</p>{% endif %}
+    {% if c.advice and c.kind=='direction' %}<h3>{{ c.advice[0] }}</h3><p class="area-scenario">{{ c.advice[1] }}</p>{% endif %}
   </section>
   {% if c.shape %}
   {% set shape=c.shape %}
   <section>
     <h2>What shape could {{ c.value }} {{ first.symbol }} have?</h2>
-    <p>For a square, take the square root of the area. A rectangle with the same area can have a different perimeter.</p>
     <div class="table-wrap"><table aria-label="Dimensions and perimeters for equal areas">
       <thead><tr><th scope="col">Shape</th><th scope="col">Approximate dimensions</th><th scope="col">Perimeter</th></tr></thead>
       <tbody><tr><th scope="row">Square</th><td>{{ shape.side }} × {{ shape.side }} {{ shape.unit }}</td><td>{{ shape.perimeter }} {{ shape.unit }}</td></tr>
       <tr><th scope="row">2∶1 rectangle</th><td>{{ shape.length }} × {{ shape.width }} {{ shape.unit }}</td><td>{{ shape.around }} {{ shape.unit }}</td></tr></tbody>
     </table></div>
+    <h3>{{ c.scenario[0] }}</h3>
+    <p class="area-scenario">{{ c.scenario[1] }}</p>
     <h3>The same area in other units</h3>
     <div class="inline-links">{% for href,text in c.extras %}<a href="{{ href }}">{{ text }}</a>{% endfor %}</div>
   </section>
@@ -84,7 +82,6 @@
       <tr{% if value==c.value %} class="selected"{% endif %}><th scope="row">{% if href and href!=p.path %}<a href="{{ href }}">{{ value }} {{ first.symbol }}</a>{% else %}{{ value }} {{ first.symbol }}{% endif %}</th><td>{{ '≈ ' if sign=='≈' else '' }}{{ result }} {{ last.symbol }}</td></tr>
     {% endfor %}</tbody>
   </table></div>
-  {% if c.kind=='main' %}<p class="method-link"><a href="{{ c.parent }}">Square feet to square meters</a> · <a href="{{ c.reverse }}">Square meters to square feet</a></p>{% endif %}
   <div class="reference">{% for text,href in c.sources %}<a href="{{ href }}">{{ text }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>
 </section>
 {% if c.common %}
@@ -93,10 +90,13 @@
 </section>
 {% endif %}
 <section id="popular-area"><h2 tabindex="-1">Popular Area Unit Conversions</h2>
-  <div data-area-popular>{% for href,text in area_popular if href!=p.path %}<a href="{{ href }}">{{ text }}</a>{% endfor %}</div>
+  <div data-area-popular>{% set local_targets=c.others|map(attribute=0)|list %}
+  {% for href,text in area_popular if href not in local_targets and (c.kind=='main' or href!=c.reverse) %}<a href="{{ href }}">{{ text }}</a>{% endfor %}</div>
 </section>
 <section id="area-units" data-source="{{ c.src }}"><h2 tabindex="-1">Convert {{ first.plural|title if not first.plural.startswith('US') else 'US '+ first.plural[3:]|title }} to Other Area Units</h2>
-  <div data-area-others>{% for href,text in c.others %}<a href="{{ href }}">{{ text }}</a>{% endfor %}</div>
+  <div data-area-others data-current="{{ p.path }}"{% if c.kind!='main' %} data-reverse="{{ c.reverse }}"{% endif %}>{% for href,text in c.others %}
+    {% if href==p.path %}<span aria-current="page">{{ text }}</span>{% else %}<a href="{{ href }}">{{ text }}</a>{% endif %}
+  {% endfor %}</div>
 </section>
 {% if c.kind=='main' %}
 <section><h2>More area units</h2>

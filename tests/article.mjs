@@ -19,6 +19,9 @@ test('Common measurements open prefilled tools and examples follow all 56 direct
     $(selector).dispatchEvent(new w.Event('input',{bubbles:true}));
   };
   const common=all('.common-measurements a');
+  const popular=()=>all('#popular-length [data-popular] a').map(a=>[a.textContent.trim(),a.getAttribute('href')]);
+  const fixed=popular();
+  assert.equal(fixed.length,38);
   assert.equal(common.length,15);
   assert.equal(new Set(common.map(a=>a.getAttribute('href'))).size,15);
   let heightCount=0;
@@ -74,9 +77,6 @@ test('Common measurements open prefilled tools and examples follow all 56 direct
   assert.match($('#unit-1 p').textContent,/0.0000254 km/);
   const factors={in:25.4,cm:10,mm:1,ft:304.8,m:1000,yd:914.4,km:1e6,mi:1609344};
   const sources={in:'Inch',cm:'Centimeter',mm:'Millimeter',ft:'Foot',m:'Meter',yd:'Yard',km:'Kilometer',mi:'Mile'};
-  const popular=()=>all('#popular-length [data-popular] a').map(a=>[a.textContent.trim(),a.getAttribute('href')]);
-  const fixed=popular();
-  assert.equal(fixed.length,38);
   const directories=new Map();
   for(const a of Object.keys(factors)) for(const b of Object.keys(factors)){
     if(a===b)continue;
@@ -90,9 +90,9 @@ test('Common measurements open prefilled tools and examples follow all 56 direct
     }
     const name=sources[a],pair=a+'-'+b;
     assert.equal($('#inch-units h2').textContent.trim(),'Convert '+name+' to Other Length Units',pair);
-    assert.deepEqual(popular(),fixed,pair);
     const others=all('#inch-units [data-others] a');
     const links=others.map(n=>n.getAttribute('href'));
+    assert.deepEqual(popular(),fixed.filter(([,href])=>!links.includes(href)),pair);
     assert.equal(links.length,91,pair);
     assert.equal(new Set(links).size,91,pair);
     assert.ok(links.includes('#/'+name.toLowerCase()+'-to-nanometer'),pair);

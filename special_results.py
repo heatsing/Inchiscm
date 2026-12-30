@@ -9,29 +9,33 @@ SIZES = {
     (40, 60): (
         'How much space is left in a 16 × 24 frame?',
         'A recess measuring 16 × 24 inches is 40.64 × 60.96 cm. Centering the print leaves '
-        '3.2 mm on each side and 4.8 mm at the top and bottom. Check the visible opening '
-        'separately to see whether the frame lip will cover that gap.',
+        '3.2 mm on each side and 4.8 mm at the top and bottom. If the frame lip reaches '
+        '4 mm inward on every edge, it hides the side gaps but leaves 0.8 mm of backing '
+        'visible at each end.',
         ['/dimensions/70x100-cm-to-inches', '/dimensions/30x40-cm-to-inches',
          '/frame-opening-vs-photo-size']),
     (70, 100): (
         'Will a mat with a 27 × 39 inch opening crop the image?',
         'The opening measures 68.58 × 99.06 cm. With the poster centered, the mat hides '
-        '7.1 mm on each side and 4.7 mm at the top and bottom. Check the position of any '
-        'signature or border before cutting the mat.',
+        '7.1 mm on each side and 4.7 mm at the top and bottom. A signature 5 mm from the '
+        'right edge would sit 2.1 mm behind the mat. Shift the opening or use a wider cut '
+        'if the signature needs to show.',
         ['/dimensions/50x70-cm-to-inches', '/dimensions/40x60-cm-to-inches',
          '/frame-opening-vs-photo-size']),
     (40, 30, 15): (
         'How much space is left for padding?',
         'If these are inside measurements, a 1 cm lining on all six faces leaves a '
-        '38 × 28 × 13 cm space. Starting with the outside measurements would also require '
-        'subtracting the wall thickness. A 40 × 30 × 20 cm carton adds 6 L at the same base size.',
+        '38 × 28 × 13 cm space. This reduces the usable volume from 18 L to '
+        '38 × 28 × 13 ÷ 1,000 = 13.832 L. If the listed dimensions are exterior measurements, '
+        'measure inside the box before allowing for the lining.',
         ['/dimensions/40x30x20-cm-to-inches', '/box-interior-vs-exterior-dimensions',
          '/how-to-measure-a-box-for-shipping']),
     (55, 40, 23): (
         'Does a depth of 23 cm fit a 9-inch limit?',
         'Nine inches is 22.86 cm, so a 23 cm bag exceeds that depth by 1.4 mm. '
         'Measure the packed bag at its widest points, including handles, pockets and wheels. '
-        'Compared with 55 × 40 × 20 cm, the extra 3 cm of depth adds 6.6 L to the outer box.',
+        'Compared with a 55 × 40 × 20 cm case, the extra depth adds 55 × 40 × 3 ÷ 1,000 = 6.6 L '
+        'to the rectangular volume. Rounded corners and wheels reduce usable space.',
         ['/dimensions/55x40x20-cm-to-inches', '/dimensions/55x35x25-cm-to-inches',
          '/21x14x9-luggage-size-in-cm']),
 }
@@ -120,15 +124,16 @@ def _monitor(a, b):
         body += (f'<h2>Will two monitors fit on the desk?</h2>'
                  f'<p>Two flat {b}-inch displays side by side need at least {2*w*b*2.54:.2f} cm of width '
                  f'for the screens alone. That is {2*dw*2.54:.2f} cm more than two {a}-inch screens. '
-                 f'Add space for the bezels and check where the stand feet sit.</p>')
+                 f'On a 120 cm desk that leaves only {120-2*w*b*2.54:.2f} cm in total for bezels '
+                 f'and the center gap. Check the casing widths and where the stand feet sit.</p>')
         other = _monitor_path(27, 32)
     else:
         pixel_diagonal = hypot(2560, 1440)
         body += (f'<h2>At 2560 × 1440, how does text change?</h2>'
                  f'<p>The {a}-inch display has {pixel_diagonal/a:.1f} pixels per inch. '
-                 f'The {b}-inch display has {pixel_diagonal/b:.1f}. At the same scaling setting, '
-                 f'the same pixel count covers a larger physical area, so a line of text looks larger. '
-                 f'Check the monitor’s outside width including its frame before buying.</p>')
+                 f'The {b}-inch display has {pixel_diagonal/b:.1f}. At 100% scaling, a line that spans '
+                 f'1,000 screen pixels measures about {1000*a*2.54/pixel_diagonal:.2f} cm on the smaller '
+                 f'panel and {1000*b*2.54/pixel_diagonal:.2f} cm on the larger one.</p>')
         other = _monitor_path(24, 27)
     return dict(path=_monitor_path(a, b), title=title,
                 seo=f'{a} vs {b} inch monitor dimensions | {area_gain:.2f}% more area',
@@ -163,8 +168,10 @@ def _resolution():
     Centering it at full height leaves (3440 − 3360) ÷ 2 = 40 unused pixels on each side.
     For a wallpaper that fills this display pixel for pixel, use 3440 × 1440.</p>
     <h2>What if the diagonal is 34 inches?</h2>
-    <p>Assuming square pixels and a flat active area, a 34-inch diagonal gives these approximate dimensions.
-    The resolution alone does not specify a physical size.</p>'''
+    <p>A flat 34-inch panel at 3440 × 1440 with square pixels has a density of about
+    {hypot(3440,1440)/34:.1f} PPI. Divide the horizontal pixel count by this density to get
+    {3440*34/hypot(3440,1440):.2f} inches of visible width. The second row shows how a strict
+    21:9 rectangle would differ at the same diagonal.</p>'''
     body += _table('Estimated 34-inch panels by shape', ['Ratio', 'Width', 'Height'], rows)
     return dict(path=RESOLUTION_PATH, title='3440 × 1440 aspect ratio',
                 seo='3440 × 1440 aspect ratio is 43:18 | Ultrawide dimensions',

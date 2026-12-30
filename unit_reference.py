@@ -64,7 +64,8 @@ def reference(p):
         b=p['calc']['unit']
         a=p['calc']['start']
         val=D(p['calc']['value'])
-        samples=[(number(x),reading(x,a,b)) for x in (val/2,val,val*2)]
+        # A half-step can require an extra digit (5/128 inch = 0.0390625).
+        samples=[(format(x.normalize(),'f'),reading(x,a,b)) for x in (val/2,val,val*2)]
         return dict(profiles=[],samples=samples,start=a,end=b,origin=url(a,b),
                     labels=[SINGULAR[a],SINGULAR[b]],**group(a,b))
     if path in CONTEXT:

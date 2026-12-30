@@ -164,16 +164,46 @@ test('Kilometer and meter pages render the correct source directory before JavaS
     try{
       const section=w.document.querySelector('#inch-units');
       assert.equal(section.querySelector('h2').textContent.trim(),'Convert '+name+' to Other Length Units',path);
-      const links=Array.from(section.querySelectorAll('[data-others] a'));
-      const labels=links.map(a=>a.textContent.trim());
-      assert.equal(links.length,91,path);
+      const entries=Array.from(section.querySelectorAll('[data-others] > *'));
+      const labels=entries.map(a=>a.textContent.trim());
+      assert.equal(entries.length,91,path);
       assert.deepEqual(labels.slice(0,9),first,path);
       assert.equal(labels.at(-1),name+" to Sun's Radius",path);
-      const paths=links.map(a=>a.getAttribute('href'));
-      assert.equal(new Set(paths).size,91,path);
+      const active=entries.filter(node=>node.matches('span[aria-current="page"]:not([href])'));
+      assert.deepEqual(active.map(node=>node.textContent),name==='Kilometer'?['km to cm']:[],path);
+      const paths=entries.filter(node=>node.matches('a')).map(a=>a.getAttribute('href'));
+      assert.equal(new Set(paths).size,91-active.length,path);
+      const popular=Array.from(w.document.querySelectorAll('[data-popular] a'),a=>a.getAttribute('href'));
+      assert.ok(popular.length>0 && popular.every(href=>!paths.includes(href)),path);
+      assert.ok(![...popular,...paths].includes(path),path);
+      if(name==='Kilometer'){
+        assert.equal(w.document.querySelector('.method-link a').getAttribute('href'),'/centimeter-to-kilometer');
+        assert.ok(!popular.includes('/centimeter-to-kilometer'));
+        assert.equal(w.document.querySelector('.common-measurements'),null);
+      }
       for(const href of paths)assert.match(href,/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/,path);
     }finally{ w.close(); }
   }
+});
+
+test('Changing length source restores the current label on reset without repeating popular pairs',async t=>{
+  const path='/kilometer-to-centimeter';
+  const w=await open(t,false,path);
+  const $=s=>w.document.querySelector(s);
+  const popular=()=>Array.from(w.document.querySelectorAll('[data-popular] a'),a=>a.pathname);
+  const initial=popular();
+  const marker='[data-others] span[aria-current="page"]';
+  assert.equal($(marker).textContent,'km to cm');
+  $('#fromUnit').value='m';
+  $('#fromUnit').dispatchEvent(new w.Event('change'));
+  assert.equal($(marker),null);
+  const links=Array.from(w.document.querySelectorAll('[data-others] a'),a=>a.pathname);
+  assert.equal(new Set(links).size,91);
+  assert.ok(popular().includes('/kilometer-to-meter'));
+  assert.ok(popular().every(h=>!links.includes(h)&&h!==path&&h!=='/centimeter-to-kilometer'));
+  $('.reset').click();
+  assert.deepEqual(popular(),initial);
+  assert.equal($(marker).textContent,'km to cm');
 });
 
 async function navigate(w,path){

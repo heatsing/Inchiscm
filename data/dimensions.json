@@ -5,7 +5,9 @@
    10
   ],
   "type": "Prints & frames",
-  "tip": "Use the paper edges for an 8 × 10 portrait print or nominal frame insert."
+  "tip": "Use the paper edges for an 8 × 10 portrait print or nominal frame insert.",
+  "question": "How much of a 2:3 photo will an 8 × 10 print crop?",
+  "fit": "At 8 inches wide, a portrait photo with a 2:3 ratio is 12 inches tall. A centered 8 × 10 crop removes 1 inch (2.54 cm) from the top and another inch from the bottom. Keep faces inside the middle 10 inches, or print with side borders to show the entire photo."
  },
  "/dimensions/12x18-inches-to-cm": {
   "values": [
@@ -13,7 +15,9 @@
    18
   ],
   "type": "Paper & posters",
-  "tip": "Compare a 12 × 18 print with an available poster frame."
+  "tip": "Compare a 12 × 18 print with an available poster frame.",
+  "question": "What shows through a 30 × 45 cm mat?",
+  "fit": "Centering the paper behind that opening hides (30.48 − 30) ÷ 2 = 0.24 cm along each long edge and 0.36 cm at each end. Leave at least 2.4 mm at the sides and 3.6 mm above and below any lettering. The recess behind the mat still needs to hold the full sheet."
  },
  "/dimensions/13x18-cm-to-inches": {
   "values": [
@@ -37,7 +41,9 @@
    40
   ],
   "type": "Prints & frames",
-  "tip": "Compare both sides of a 30 × 40 cm frame insert before trimming a print."
+  "tip": "Compare both sides of a 30 × 40 cm frame insert before trimming a print.",
+  "question": "Does a 30 × 40 cm photo fill a 12 × 16 inch frame?",
+  "fit": "Both rectangles have a 3:4 ratio. A 12 × 16 inch recess measures 30.48 × 40.64 cm. Center the photo and you have 2.4 mm to spare on each side and 3.2 mm at each end. Check whether the frame lip reaches far enough to hide those gaps."
  },
  "/dimensions/40x60-cm-to-inches": {
   "values": [
@@ -53,7 +59,9 @@
    70
   ],
   "type": "Paper & posters",
-  "tip": "Measure the 50 × 70 cm paper edges separately from the outside frame."
+  "tip": "Measure the 50 × 70 cm paper edges separately from the outside frame.",
+  "question": "How much backing will show in a 20 × 30 inch frame?",
+  "fit": "A 20 × 30 inch backing board measures 50.8 × 76.2 cm. Center this poster in portrait orientation and the uncovered strips measure 4 mm on each side and 31 mm at the top and bottom. A mat can cover the larger gaps without stretching the artwork."
  },
  "/dimensions/70x100-cm-to-inches": {
   "values": [
@@ -87,7 +95,9 @@
    9
   ],
   "type": "Luggage",
-  "tip": "Compare a nominal carry-on case with a measured storage opening or a carrier's published dimensions."
+  "tip": "Measure the packed case, including handles, wheels and pockets.",
+  "question": "Will a 22 × 14 × 9 inch case fit a 55 × 40 × 20 cm opening?",
+  "fit": "Align the longest sides first. The case is 0.88 cm too long and 2.86 cm too deep, even with 4.44 cm to spare across the width. A rigid case cannot use the spare width to reduce its depth. This example uses a measured opening. Check the limits for your own booking."
  },
  "/dimensions/22x18x10-inches-to-cm": {
   "values": [
@@ -123,7 +133,9 @@
    8
   ],
   "type": "Boxes & packaging",
-  "tip": "Compare the outside dimensions of a medium carton against its destination shelf."
+  "tip": "Compare the outside dimensions of a medium carton against its destination shelf.",
+  "question": "Which way should the carton face on a 35 cm deep shelf?",
+  "fit": "Place the 16-inch edge along the front. The carton extends 30.48 cm back, leaving 4.52 cm of shelf depth. Turn it a quarter turn and it overhangs by 5.64 cm. In the first position, allow at least 40.64 cm of shelf width and 20.32 cm of height."
  },
  "/dimensions/40x30x15-cm-to-inches": {
   "values": [
@@ -141,7 +153,9 @@
    20
   ],
   "type": "Boxes & packaging",
-  "tip": "Compare external box dimensions and the 24 L rectangular envelope."
+  "tip": "Use the outside edges to plan how many cartons fit on a shelf.",
+  "question": "How many cartons fit across an 80 × 60 cm shelf?",
+  "fit": "Place the 40 cm edges across the width and the 30 cm edges along the depth. Two cartons across and two deep fill one layer of four, with no spare room. Measure the clear space between uprights and check for bulging flaps before counting on an exact fit."
  },
  "/dimensions/45x36x20-cm-to-inches": {
   "values": [
@@ -159,7 +173,9 @@
    25
   ],
   "type": "Luggage",
-  "tip": "Use all three sides when comparing case depth with a measured opening."
+  "tip": "Use all three sides when comparing case depth with a measured opening.",
+  "question": "Which side exceeds a 22 × 14 × 9 inch opening?",
+  "fit": "The opening measures 55.88 × 35.56 × 22.86 cm. Height and width have 8.8 mm and 5.6 mm of clearance respectively, but the 25 cm depth exceeds the opening by 2.14 cm. Check the thickest part of the packed bag, including any front pocket."
  },
  "/dimensions/55x40x20-cm-to-inches": {
   "values": [
@@ -168,7 +184,9 @@
    20
   ],
   "type": "Luggage",
-  "tip": "Compare the outside depth of a shallow travel case with a storage compartment."
+  "tip": "Compare the outside depth of a shallow travel case with a storage compartment.",
+  "question": "What changes if the front pocket adds 3 cm?",
+  "fit": "A pocket that projects 3 cm past the front changes the overall depth from 20 to 23 cm, or about 9.06 inches. A 22 cm deep compartment would then be 1 cm too shallow. Measure the pocket after packing and check the opposite face for protruding hardware."
  },
  "/dimensions/55x40x23-cm-to-inches": {
   "values": [
@@ -195,6 +213,8 @@
    25
   ],
   "type": "Luggage",
-  "tip": "Measure the widest outside points of the case before checking fit."
+  "tip": "Measure the widest outside points of the case before checking fit.",
+  "question": "Is 56 × 45 × 25 cm within 22 × 18 × 10 inches?",
+  "fit": "The longest side is just over the example limit. At exactly 22 inches the opening measures 55.88 cm, so 56 cm exceeds it by 1.2 mm. The other two sides have 7.2 mm and 4 mm to spare. Compare the unrounded measurements before deciding whether a rigid case fits."
  }
 }

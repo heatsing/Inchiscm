@@ -2,12 +2,12 @@
 .notes .length-directory{margin-top:24px}
 .length-directory section{scroll-margin-top:16px}
 .length-directory :is([data-popular],[data-others]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:834px;column-gap:clamp(18px,4vw,48px);justify-items:start;align-items:start}
-.notes .length-directory a{max-width:100%;font-weight:510;line-height:1.32;padding:3px 0;overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px}
+.notes .length-directory :is(a,[aria-current]){max-width:100%;font-weight:510;line-height:1.32;padding:3px 0;overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px}
 .notes .length-directory a:hover{background:var(--soft);border-radius:3px;box-shadow:0 0 0 3px var(--soft);text-decoration-thickness:2px}
 @media(max-width:615px){
 .notes .length-directory{margin-top:18px}
 .length-directory :is([data-popular],[data-others]){column-gap:14px}
-.notes .length-directory a{font-size:.94rem;padding:7px 0}
+.notes .length-directory :is(a,[aria-current]){font-size:.94rem;padding:7px 0}
 }
 @media(max-width:450px){.length-directory [data-others]{grid-template-columns:1fr}}
 @media(max-width:345px){.length-directory [data-popular]{grid-template-columns:1fr}}
@@ -35,7 +35,8 @@
 
 /* Area navigation stays separate from the length directory. */
 .area-notes :is([data-area-popular],[data-area-others],[data-area-special]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
-.area-notes :is([data-area-popular],[data-area-others],[data-area-special]) a{font-weight:510;line-height:1.4;padding:4px 0;overflow-wrap:anywhere;justify-self:start}
+.area-notes :is([data-area-popular],[data-area-others],[data-area-special]) :is(a,[aria-current]){font-weight:510;line-height:1.4;padding:4px 0;overflow-wrap:anywhere;justify-self:start}
 .area-notes .table-wrap{overflow-x:auto;max-width:46rem}
 .area-notes .unit-factors,.area-notes .common-measurements{overflow-wrap:anywhere}
-@media(max-width:580px){.area-notes :is([data-area-popular],[data-area-others],[data-area-special]){grid-template-columns:1fr}.area-notes :is([data-area-popular],[data-area-others],[data-area-special]) a{padding:7px 0}}
+@media(max-width:580px){.area-notes :is([data-area-popular],[data-area-others],[data-area-special]){grid-template-columns:1fr}.area-notes :is([data-area-popular],[data-area-others],[data-area-special]) :is(a,[aria-current]){padding:7px 0}}
+.notes :is([data-others],[data-area-others]) [aria-current]{text-decoration:none;font-weight:700}

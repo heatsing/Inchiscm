@@ -49,6 +49,7 @@
       {% endfor %}</tbody>
     </table></div>
     {% endif %}
+    <p class="context-note">{{ p.context_note|safe }}</p>
     <section class="guide-faq">
       <h2>Frequently asked questions</h2>
       {% for question,answer in p.story.faq %}
