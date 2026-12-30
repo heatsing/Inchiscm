@@ -3,7 +3,7 @@ import argparse, base64, csv, json, shutil, re, hashlib
 from collections import defaultdict
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from catalog import (ROOT, make, read, number, legacy, preserve, names, factors, nav, hubs, listlinks,
-                     chart_for, homegroups, cats, nav_paths, pending, D)
+                     chart_for, home_tools, cats, nav_paths, pending, D)
 from art import art,icon,logo
 from tools import tool_markup
 from unit_reference import reference,live_reference
@@ -13,7 +13,7 @@ ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
 STATIC=ROOT/'static'
 env=Environment(loader=FileSystemLoader(ROOT/'templates'),autoescape=select_autoescape(['html']))
-env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,homegroups=homegroups)
+env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,home_tools=home_tools)
 def put(path,txt):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(txt,encoding='utf-8')

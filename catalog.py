@@ -49,10 +49,8 @@ topics={
 'screens':('/screen-size-converter','/monitor-size-comparison-chart','/ppi-calculator','/screen-aspect-ratio-calculator','/how-to-measure-screen-size','/55-inch-tv-dimensions'),
 'dimensions':('/inches-to-cm-dimensions','/cm-to-inches-dimensions','/common-product-dimensions-in-cm','/length-width-height-order','/how-to-measure-product-dimensions','/shipping-box-size-chart'),
 'fractions':('/decimal-inches-to-fractions','/fractions-to-decimal-inches','/fraction-inch-to-mm-chart','/fraction-inch-to-cm-chart','/how-to-read-a-ruler','/how-to-read-a-tape-measure')}
-homegroups=[
- ('More measurement tools',['/height-converter','/screen-size-converter','/inches-to-cm-dimensions','/decimal-inches-to-fractions','/length-converter','/length-converters']),
- ('Conversion charts',['/inch-to-cm-chart','/cm-to-inch-chart','/height-chart','/fraction-inch-to-mm-chart','/monitor-size-comparison-chart','/conversion-charts']),
- ('Measurement guides',['/how-to-read-a-ruler','/how-to-measure-product-dimensions','/55-inch-tv-dimensions','/4x6-photo-size-in-cm','/dimensions/22x14x9-inches-to-cm','/measurement-guides'])]
+home_tools=['/height-converter','/screen-size-converter','/inches-to-cm-dimensions',
+            '/decimal-inches-to-fractions','/length-converter','/length-converters']
 cats=[dict(key=k,title=title,sub=description,path=path) for k,title,description,path in [
  ('height','Height converter','Feet, inches and centimeters','/height-converter'),
  ('screens','Screen size','Width, height and pixel density','/screen-size-converter'),

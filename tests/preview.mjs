@@ -37,7 +37,7 @@ test('The full offline bundle navigates, calculates and resolves old URLs',async
     assert.ok(!pg[1].includes('href="/'),path);
     for(const [,link] of pg[1].matchAll(/href="#(\/[^"#]+)[^"]*"/g))assert.ok(urls.has(link),path+' -> '+link);
   }
-  assert.equal(w.document.querySelectorAll('.home-links a').length,18);
+  assert.equal(w.document.querySelectorAll('.home-links a').length,6);
   $('.mobile').open=true;
   w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   assert.equal($('.mobile').open,false);

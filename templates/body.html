@@ -13,7 +13,7 @@
 {% if p.extra %}{{ extra|safe }}{% endif %}
 {% if p.calc %}{% include 'measurement.html' %}{% endif %}
 {% if p.note and p.path!='/game' %}
-{% if p.kind=='home' %}<div class="home-links primary-tools"><section><h2>{{ homegroups[0][0] }}</h2>{{ listlinks(homegroups[0][1])|safe }}</section></div>{% endif %}
+{% if p.kind=='home' %}<div class="home-links primary-tools"><section><h2>More measurement tools</h2>{{ listlinks(home_tools)|safe }}</section></div>{% endif %}
 <nav class="jump-links" aria-label="Conversion lists">
 <a href="{{ p.path }}#popular-length" data-directory-jump="popular-length">Popular length conversions {{ icon('ChevronDown',15) }}</a>
 <a href="{{ p.path }}#inch-units" data-directory-jump="inch-units">Inches to other units {{ icon('ChevronDown',15) }}</a>
@@ -27,7 +27,6 @@
 {{ p.body|safe }}{% if p.calc %}{% include 'reference-links.html' %}{% endif %}</div>
 {% endif %}
 {% if p.kind=='home' %}
-<div class="home-links">{% for heading,links in homegroups[1:] %}<section><h2>{{ heading }}</h2>{{ listlinks(links)|safe }}</section>{% endfor %}</div>
 <a class="quiz-banner" href="/game">{{ icon('Gamepad2',26) }}<div><b>Inch &amp; CM Challenge</b><p>Test your instincts with 10 quick conversions.</p></div><span>Play now</span></a>
 {% endif %}
 {% if related %}<section class="related"><h2>Related tools and guides</h2>{{ listlinks(related)|safe }}</section>{% endif %}

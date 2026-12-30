@@ -55,7 +55,8 @@ for path,record in pages.items():
     if path in amp:
         assert all(u.startswith('https://cdn.ampproject.org/') for u in doc.xpath('//script/@src'))
     if path=='/':
-        assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==18
+        assert doc.xpath('//div[contains(@class,"home-links")]//h2/text()')==['More measurement tools']
+        assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==6
     if record['related']:
         assert len(doc.xpath('//section[@class="related"]//a')) == len(record['related']),path
     pageids=doc.xpath('//@id')

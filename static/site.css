@@ -13,7 +13,9 @@ button:disabled{opacity:.58;cursor:default}svg{vertical-align:middle;flex-shrink
 .round,.mobile summary{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink)}.round:hover,.mobile summary:hover{background:var(--soft)}.round{border:1px solid var(--line)}
 .mobile{display:none;position:relative}.mobile summary{list-style:none}.mobile summary::-webkit-details-marker{display:none}.mobile nav{position:absolute;right:0;top:46px;width:min(290px,89vw);padding:10px;border:1px solid var(--line);background:white;box-shadow:0 8px 22px #183d2820;border-radius:14px;z-index:20}.mobile nav a{display:block;padding:10px 14px;text-decoration:none;font-weight:620}
 .page{padding:28px 0 64px}.page.home{padding-top:44px}.crumb{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:.9rem;margin-bottom:25px;white-space:nowrap}.crumb a{text-decoration:none}.crumb span{overflow:hidden;text-overflow:ellipsis}
-.top-title{margin-bottom:25px}.top-title p{font-size:1.07rem;color:var(--dim);margin-top:8px;max-width:790px}.home .top-title p{font-size:1rem}
+.top-title{margin-bottom:25px}.top-title p{font-size:1.07rem;color:var(--dim);margin-top:8px;max-width:790px}
+.home .top-title{text-align:center}
+.home .top-title p{font-size:1rem;margin-inline:auto}
 /* Each content block takes its own row, including on wide screens. */
 .main-grid,.tool-grid,.home-links,.links,.notes{display:grid;grid-template-columns:minmax(0,1fr)}
 .main-grid{gap:24px}
