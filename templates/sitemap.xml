@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/css" href="/assets/sitemap.css"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-{% for group,filename in files.items() -%}
-  <sitemap>
-    <loc>{{ origin }}/{{ filename }}</loc>
-    {# Avoid cached 301s on the two restored links. Keep the canonical loc unchanged. #}
-    <xhtml:a class="map" href="{{ origin }}/{{ filename }}{% if group in ('games','site') %}?v=2{% endif %}">{{ origin }}/{{ filename }}<xhtml:span>{{ "{:,}".format(feeds[group]|length) }} {{ 'URL' if feeds[group]|length==1 else 'URLs' }}</xhtml:span></xhtml:a>
-{% if group in ('site','games') -%}
-{% for url in feeds[group]|sort -%}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <xhtml:nav aria-label="Topic sitemaps">
+{% for filename,count in topics.items() %}
+    <xhtml:a class="map" href="{{ origin }}/{{ filename }}">{{ origin }}/{{ filename }}<xhtml:span>{{ "{:,}".format(count) }} URLs</xhtml:span></xhtml:a>
+{%- endfor %}
+  </xhtml:nav>
+{% for url in pages %}
+  <url>
+    <loc>{{ origin }}{{ url|e }}</loc>
     <xhtml:a class="page" href="{{ origin }}{{ url|e }}">{{ origin }}{{ url|e }}</xhtml:a>
-{% endfor -%}
-{% endif -%}
-  </sitemap>
-{% endfor -%}
-</sitemapindex>
+  </url>
+{%- endfor %}
+</urlset>

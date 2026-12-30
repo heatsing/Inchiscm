@@ -185,16 +185,29 @@ def locs(path):
     return [loc.text.removeprefix(ORIGIN) for loc in etree.parse(path).findall('.//{*}loc')]
 shards=locs(OUT/'sitemap-index.xml')
 expected={'tools':750,'length':416,'height':61,'screen':11,'dimensions':19,
-          'fractions':23,'guides':33,'charts':16,'games':1,'site':5}
-files={k:f'/sitemap-{k}.xml' for k in expected}
+          'fractions':23,'guides':33,'charts':16,'site':6}
+files={k:('/sitemap.xml' if k=='site' else f'/sitemap-{k}.xml') for k in expected}
 assert shards==list(files.values()),shards
-assert set(OUT.glob('sitemap*.xml'))=={OUT/'sitemap.xml',OUT/'sitemap-index.xml',*(OUT/s[1:] for s in shards)}
+assert set(OUT.glob('sitemap*.xml'))=={OUT/'sitemap-index.xml',*(OUT/s[1:] for s in shards)}
 ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
 for name in ['sitemap-index.xml',*(s[1:] for s in shards)]:
     root=etree.parse(OUT/name).getroot()
     index=name=='sitemap-index.xml'
     assert root.tag==ns+('sitemapindex' if index else 'urlset'),name
-    assert all(child.tag==ns+('sitemap' if index else 'url') and len(child)==1 and child[0].tag==ns+'loc' for child in root),name
+    if name=='sitemap.xml':
+        xhtml='{http://www.w3.org/1999/xhtml}'
+        assert (OUT/'assets/sitemap.css').is_file()
+        assert root[0].tag==xhtml+'nav' and len(root)==7
+        maps=root[0].findall(xhtml+'a')
+        assert [a.get('href') for a in maps]==[ORIGIN+s for s in shards if s!='/sitemap.xml']
+        assert all(a.get('class')=='map' and a.text==a.get('href') for a in maps)
+        for entry in root[1:]:
+            loc,link=entry
+            assert entry.tag==ns+'url' and loc.tag==ns+'loc'
+            assert link.tag==xhtml+'a' and link.get('class')=='page'
+            assert loc.text==link.get('href')==link.text
+    else:
+        assert all(child.tag==ns+('sitemap' if index else 'url') and len(child)==1 and child[0].tag==ns+'loc' for child in root),name
 buckets={k:set(locs(OUT/path[1:])) for k,path in files.items()}
 assert {k:len(group) for k,group in buckets.items()}==expected
 for page in pages.values():
@@ -206,24 +219,7 @@ for sample in ['/', '/kilometer-to-centimeter','/meters-to-cm','/yards-to-meters
     doc=html.fromstring(output(sample).read_text())
     for href in doc.xpath('//*[@data-popular or @data-others]/a/@href | //nav[@aria-label="Main"]/a/@href | //h2[text()="More measurement tools"]/following-sibling::ul//a/@href'):
         assert href in buckets['guides' if href=='/measurement-guides' else 'tools'],(sample,href)
-assert buckets['site']=={'/about-us','/conversion-methodology','/privacy-policy','/sitemap','/terms-of-service'}
-assert buckets['games']=={'/game'}
-public_index=etree.parse(OUT/'sitemap.xml')
-assert public_index.getroot().tag==ns+'sitemapindex'
-assert locs(OUT/'sitemap.xml')==shards and (OUT/'assets/sitemap.css').is_file()
-for group,entry in zip(files,public_index.getroot(),strict=True):
-    assert entry.tag==ns+'sitemap' and entry[0].tag==ns+'loc'
-    links=entry.findall('{http://www.w3.org/1999/xhtml}a')
-    hrefs=[entry[0].text]
-    labels=hrefs.copy()
-    if group in ('site','games'):
-        hrefs[0]+='?v=2'
-        direct=[ORIGIN+p for p in sorted(buckets[group])]
-        hrefs.extend(direct)
-        labels.extend(direct)
-    assert [a.get('href') for a in links]==hrefs
-    assert [a.text for a in links]==labels
-    assert not entry.findall(ns+'url')
+assert buckets['site']=={'/about-us','/conversion-methodology','/game','/privacy-policy','/sitemap','/terms-of-service'}
 assert '/conversion-charts' in buckets['charts']
 assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]

@@ -4,9 +4,10 @@ const read=file=>fs.readFileSync('out/'+file,'utf8');
 assert.match(read('robots.txt'),/^Allow: \/$/m);
 assert.doesNotMatch(read('robots.txt'),/^Disallow: \/\s*$/m);
 assert.match(read('robots.txt'),/^Sitemap: https:\/\/inchiscm\.com\/sitemap-index\.xml$/m);
-const grouped=read('sitemap-index.xml').match(/<loc>[^<]+<\/loc>/g);
-assert.equal(grouped.length,10);
-assert.deepEqual(read('sitemap.xml').match(/<loc>[^<]+<\/loc>/g),grouped);
+assert.match(read('sitemap-index.xml'),/<sitemap><loc>https:\/\/inchiscm\.com\/sitemap\.xml<\/loc><\/sitemap>/);
+assert.equal(read('sitemap-index.xml').match(/<sitemap>/g).length,9);
+assert.equal(read('sitemap.xml').match(/<url>/g).length,6);
+assert.equal(read('sitemap.xml').match(/class="map"/g).length,8);
 assert.equal(read('sitemap.xml').match(/class="page"/g).length,6);
 assert.doesNotMatch(read('_headers'),/noindex|nofollow/i);
 // AMP Bind starts its expression evaluator from a Blob in a dedicated worker.

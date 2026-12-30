@@ -177,13 +177,15 @@ def build(production=False):
         raise ValueError('A tool directory linked to a non-tool URL')
     for group,filename in SITEMAP_FILES.items():
         urls=sorted(feeds[group])
+        if group=='site':
+            # The browser links to the eight topics. Only the six pages are URL entries.
+            topics={path:len(feeds[key]) for key,path in SITEMAP_FILES.items() if key!=group}
+            put(OUT/filename,env.get_template('sitemap.xml').render(topics=topics,pages=urls))
+            continue
         if group=='tools':
             urls=list(dict.fromkeys([*priority,*urls]))
         put(OUT/filename,xml(''.join(f'  <url><loc>{ORIGIN}{u}</loc></url>\n' for u in urls),'urlset'))
     put(OUT/SITEMAP_INDEX,xml(''.join(f'  <sitemap><loc>{ORIGIN}/{filename}</loc></sitemap>\n' for filename in SITEMAP_FILES.values()),'sitemapindex'))
-    # Both indexes have exactly the same child maps. The public view also
-    # includes clickable links without listing HTML pages as XML sitemaps.
-    put(OUT/'sitemap.xml',env.get_template('sitemap.xml').render(files=SITEMAP_FILES,feeds=feeds))
     if production:
         put(OUT/'robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {ORIGIN}/{SITEMAP_INDEX}\n')
     else:
