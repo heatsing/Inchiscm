@@ -15,7 +15,7 @@ ORIGIN='https://inchiscm.com'
 OUT=ROOT/'out'
 def amp_alternates(pages):
     return {u:'/amp'+u.rstrip('/') for u,p in pages.items()
-            if p['kind']=='home' or 'calc' in p or 'preset' in p}
+            if p['kind']=='home' or 'calc' in p or 'preset' in p or 'amp_calc' in p}
 
 
 STATIC=ROOT/'static'
@@ -42,6 +42,8 @@ def schema(p,crumbs):
     return {'@context':'https://schema.org','@graph':graph}
 
 def context(p,amp):
+    if amp and 'amp_calc' in p:
+        p={**p,'calc':p['amp_calc']}
     key=p['section'];selected={'guide':'guides','chart':'charts'}.get(p['kind'],key)
     crumbs=[]
     if selected in hubs and hubs[selected][0]!=p['path']:
@@ -77,7 +79,7 @@ def context(p,amp):
     if 'preset' in p and not amp:
         data['extra']=tool_markup('screen' if key=='screens' else 'dimensions',
                                   p['path'],preset=p['preset'])
-    if 'extra' in p:data['extra']=tool_markup(p['extra'],p['path'])
+    if 'extra' in p and not amp:data['extra']=tool_markup(p['extra'],p['path'])
     if p.get('direction'):
         a,b=p['units']
         d=p['direction']
@@ -197,7 +199,7 @@ def build(production=False):
     }))
     core=['/','/assets/site.css','/assets/dmsans.woff2','/assets/app.js','/assets/ruler.js','/manifest.webmanifest']
     core.extend(icon['src'] for icon in icons)
-    more=['/assets/tools.css','/assets/tools.js']+[p for p,r in pages.items() if r['kind'] in ('tool','detail','size')]
+    more=['/assets/tools.css','/assets/tools.js']+[p for p,r in pages.items() if r['kind'] in ('tool','detail','size') or r.get('extra')]
     version=hashlib.sha256(b''.join(x.read_bytes() for x in sorted(OUT.rglob('*')) if x.is_file())).hexdigest()[:12]
     put(OUT/'sw.js',"const files="+dump(core)+",onDemand="+dump(more)+",cacheName='inch-v4-"+version+"';\n"+(ROOT/'service-worker.js').read_text())
     # Standalone file reuses the same rendered content, with a local router and equivalent JS for AMP state.

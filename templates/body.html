@@ -1,5 +1,5 @@
 {% set show_length_directory = p.section in ('home','length') and p.path!='/game' %}
-<div class="shell page {{ p.kind }}{% if p.preset and not amp %} tool{% endif %}{% if featured %} featured-result{% endif %}">
+<div class="shell page {{ p.kind }}{% if not amp and (p.preset or (p.kind=='hub' and extra)) %} tool{% endif %}{% if featured %} featured-result{% endif %}">
 {% if p.path!='/' %}<nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a>{% for link,label in crumbs %}{{ icon('ChevronRight',14) }}<a href="{{ link }}">{{ label }}</a>{% endfor %}{{ icon('ChevronRight',14) }}<span>{{ p.short or p.title }}</span></nav>{% endif %}
 {% if p.kind=='home' or p.pair or p.direction %}
 <div class="top-title"><h1 id="converterHeading">{{ p.title }}</h1>

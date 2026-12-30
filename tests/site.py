@@ -27,8 +27,8 @@ assert len(set(legacy) & pages.keys())==670 and len(redirects)==202
 assert redirects['/site-map']=='/sitemap'
 assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(amp)==607 and len(AMP_ALTERNATES)==555
-assert len(amp & pages.keys())==52 and set(AMP_ALTERNATES.values())==amp-pages.keys()
+assert len(amp)==607 and len(AMP_ALTERNATES)==556
+assert len(amp & pages.keys())==51 and set(AMP_ALTERNATES.values())==amp-pages.keys()
 production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
 assert ('Disallow: /' in robots)==(not production)

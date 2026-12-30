@@ -33,7 +33,7 @@ pages,_=make()
 AMP_ALTERNATES=amp_alternates(pages)
 numeric_guides={u for u,r in pages.items() if r['kind']=='guide' and re.search(r'\d',r['title'])}
 assert len(numeric_guides)==6
-assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/',*numeric_guides,*(u for u,r in pages.items() if r['kind'] in ('detail','size'))}
+assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/','/height-tools',*numeric_guides,*(u for u,r in pages.items() if r['kind'] in ('detail','size'))}
 for url, page in pages.items():
     doc=html.fromstring(output(url).read_text())
     shared_lists(doc,url)
@@ -44,7 +44,20 @@ for url, page in pages.items():
         assert doc.xpath('//link[@rel="amphtml"]/@href')==[ORIGIN+alt],url
         assert paired.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+url],url
         shared_lists(paired,url)
-    if url in numeric_guides:
+    if url=='/height-tools':
+        main=html.fromstring(output('/height-converter').read_text())
+        calc,=doc.xpath('//section[@data-tool="height"]')
+        panels(calc,'tb-control','tb-panel')
+        assert calc.get('data-toolpath')==url
+        calc.set('data-toolpath','/height-converter')
+        primary,=main.xpath('//section[@data-tool="height"]')
+        assert html.tostring(calc,with_tail=False)==html.tostring(primary,with_tail=False)
+        assert doc.xpath('//div[@class="top-title"]/p/text()')==main.xpath('//div[@class="top-title"]/p/text()')
+        assert doc.xpath('//section[@data-tool]/following-sibling::div[@class="content"]//a[@href="/height-chart"]')
+        assert paired.xpath('//input[@on]/@value')==['5','8']
+        assert paired.get_element_by_id('amp-answer').text_content()=='172.72 cm'
+        counts['height_hub']+=1
+    elif url in numeric_guides:
         assert doc.xpath('//div[@class="content"]/h2'),url
         assert paired.xpath('//main//input[@on]'),url
         if page['section']=='dimensions':
@@ -133,7 +146,7 @@ for url, page in pages.items():
             counts['special']+=1
     else:
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
-assert counts=={'numeric_guides':6,'results':518,'length':14,'special':10,'directions':722,
+assert counts=={'height_hub':1,'numeric_guides':6,'results':518,'length':14,'special':10,'directions':722,
                'height_presets':61,'length_presets':434,'fraction_presets':23,'dimensions':19,'screen':11},counts
 print('Layout and controls:', dict(counts))
 

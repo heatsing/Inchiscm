@@ -367,7 +367,12 @@ def add_hubs():
             if key=='height':body+='<section><h2>Frequently used heights</h2>'+listlinks(['/5-3-in-cm','/5-7-in-cm','/5-8-in-cm','/6-feet-in-cm'])+'</section>'
         if key=='length':
             body+='<p>See <a href="/measurement-guides">measurement guides</a> for practical examples or check <a href="/conversion-methodology">how conversions are calculated and rounded</a>.</p>'
-        add(hubs[key][0],title,desc,key,'hub',body)
+        if key=='height':
+            tool=pages[nav_paths[key]]
+            add(hubs[key][0],title,tool['summary'],key,'hub',body,description=desc,
+                extra=tool['extra'],amp_calc=pages['/5-8-in-cm']['calc'])
+        else:
+            add(hubs[key][0],title,desc,key,'hub',body)
     add('/conversion-methodology','Conversion methodology','One international inch is exactly 2.54 centimeters. We keep the full value until the display step.','site','policy',
         '<h2>Reference units</h2><p>One foot equals 12 inches and one yard equals 3 feet. We use the international foot, not the historical US survey foot.</p>'+table(['Unit','Equivalent'],[('1 inch','25.4 mm'),('1 foot','0.3048 m'),('1 yard','0.9144 m'),('1 mile','1,609.344 m')])+'<p>Source: <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9">NIST Guide to the SI, conversion factors</a>.</p><h2>Precision and diagrams</h2><p>Decimal displays are rounded for readability. Fractional ruler marks use the nearest requested division. Diagrams illustrate proportions and do not measure physical lengths on the display.</p>',related=['/how-to-round-measurements','/measurement-accuracy-vs-precision'])
     add('/about-us','About us','Inch is CM helps you compare measurements in inches, centimeters and other length units.','site','policy',

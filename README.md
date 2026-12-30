@@ -1,6 +1,6 @@
 # Inch is CM V4
 
-The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the tools, and 52 pages use canonical AMP. The homepage, all 548 numeric results and six guides about specific measurements have separate AMP versions. Canonical result pages use the full interactive calculator for their topic. The six navigation destinations share centered headings and descriptions. The header, tools, articles and footer use 60% of the available width from 1000px up, capped at 1280px. Smaller screens gradually reduce side margins to 4%. The converters show inputs on the left and results on the right from 1200px. Small screens show inputs first. Article content remains in one column.
+The site at https://inchiscm.com is a static build. Python and Jinja render the content, native browser scripts operate the tools, and 51 pages use canonical AMP. The homepage, the height directory, all 548 numeric results and six guides about specific measurements have separate AMP versions. Canonical result pages use the full interactive calculator for their topic. The six navigation destinations share centered headings and descriptions. The header, tools, articles and footer use 60% of the available width from 1000px up, capped at 1280px. Smaller screens gradually reduce side margins to 4%. The converters show inputs on the left and results on the right from 1200px. Small screens show inputs first. Article content remains in one column.
 
 ## Build and release
 

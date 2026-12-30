@@ -12,6 +12,13 @@
   };
   const frac = (x, d=16) => window.measure.fraction(x, d);
   const ratioText = (w,h) => {
+    // Detect simple ratios before rounding individual sides such as 1/3.
+    if (!Number.isInteger(w) || !Number.isInteger(h)) {
+      for (let d=1; d<=1000; d++) {
+        const n=Math.round(w/h*d);
+        if (n>0 && Math.abs(n*h-d*w)<=4*Number.EPSILON*d*w) return n+':'+d;
+      }
+    }
     const a0 = Math.round(w*1e6), b0 = Math.round(h*1e6);
     let a=a0, b=b0;
     if(!a || !b) return num(w/h)+':1';
@@ -124,7 +131,9 @@
     const figure=query('.tb-figure'), status=query('.tb-status'), copyBtn=query('[data-copy]'), link=query('[data-link]');
     const base=el.innerHTML;
     const initialMode=query('[data-mode][aria-pressed=true]')?.dataset.mode;
-    let mode=initialMode, share='', full='', previousUnit=field('direction')?.value;
+    let mode=initialMode, share='', full='';
+    // Switching the view must not turn rounded display fields into new inputs.
+    let heightSource=mode, originalSize=null;
     const panel=query('.tb-panel');
     const defaults={in:{2:[8,10],3:[22,14,9]},cm:{2:[20,30],3:[55.88,35.56,22.86]}};
     function result(label, text, note, chart, data='') {
@@ -149,15 +158,17 @@
       change(String(sides.length));
       sides.forEach((v,i)=>set('side'+i,v));
     }
-    function height() {
+    function height(target) {
+      if(target)heightSource=mode;
       const ftMode=mode==='ft';
       window.updateLengthDirectory?.(mode);
       const feet=val('feet'), inches=val('inches');
-      if(ftMode && !(feet>=0 && inches>=0 && inches<12))return invalid('Use nonnegative feet and inches below 12.');
-      const cm=ftMode?(feet*12+inches)*2.54:val('cm');
+      const fromFeet=heightSource==='ft';
+      if(fromFeet && !(feet>=0 && inches>=0 && inches<12))return invalid('Use nonnegative feet and inches below 12.');
+      const cm=fromFeet?(feet*12+inches)*2.54:val('cm');
       if (!(cm>=0 && cm<=1e9)) return invalid('Enter a valid height in centimeters.');
       const [ft,inch]=footParts(cm);
-      if(ftMode) set('cm',Number(cm.toFixed(8)));
+      if(fromFeet) set('cm',Number(cm.toFixed(8)));
       else {set('feet',ft);set('inches',inch)}
       const parts=num(ft)+' ft '+num(inch,5)+' in', metric=num(cm,6)+' cm';
       result(ftMode?'Height in centimeters':'Feet and inches', ftMode?metric:parts,
@@ -166,17 +177,32 @@
     function dimensions(target) {
       const unit=field('direction').value, to=unit==='in'?'cm':'in';
       window.updateLengthDirectory?.(unit);
-      let pasted=field('pasted');
-      if(target===field('direction')) {
-        const sides=Array.from({length:+mode},(_,i)=>val('side'+i));
-        if(unit!==previousUnit&&sides.every(v=>v>0)) assign(sides.map(v=>Number((unit==='cm'?v*2.54:v/2.54).toFixed(9))));
-        previousUnit=unit; pasted.value='';
-      }
+      const pasted=field('pasted');
       if(target?.name?.startsWith('side'))pasted.value='';
-      if(pasted.value.trim()){
-        const a=parseSides(pasted.value,unit);
-        if(!a) return invalid('Use two or three positive values in '+unit+', separated by ×.');
-        assign(a);
+      // An unmatched paste is pending until the user selects its unit. A valid
+      // measurement is converted from its source on both input and change events.
+      if(target && target!==field('direction'))originalSize=null;
+      let error='';
+      if(!originalSize && pasted.value.trim()){
+        const sides=parseSides(pasted.value,unit);
+        if(sides) assign(sides);
+        else error=parseSides(pasted.value,to)
+          ? 'Select '+(to==='cm'?'Centimeters to inches':'Inches to centimeters')+' to use the pasted size.'
+          : 'Use two or three positive values in the same unit, separated by ×.';
+      }
+      if(!originalSize && !error){
+        const raw=Array.from({length:+mode},(_,i)=>field('side'+i).value);
+        const sides=raw.map(parse);
+        if(sides.every(v=>v>0)){
+          const converted=sides.map(v=>unit==='in'?v*2.54:v/2.54);
+          originalSize={unit,raw,sides,converted,text:pasted.value};
+        } else error='Enter a positive measurement for every side.';
+      }
+      if(originalSize && target===field('direction')){
+        const original=unit===originalSize.unit;
+        const fields=original ? originalSize.raw : originalSize.converted.map(v=>num(v,9));
+        assign(fields);
+        if(originalSize.text)pasted.value=original ? originalSize.text : fields.join(' × ')+' '+unit;
       }
       const labels=mode==='2'?['Width','Height']:['Length','Width','Height'];
       [0,1,2].forEach(i=>{
@@ -188,11 +214,11 @@
           input.setAttribute('aria-label',labels[i]+' '+unit);
         }
       });
-      const a=labels.map((_,i)=>val('side'+i));
-      if(!a.every(v=>v>0)) return invalid('Enter a positive measurement for every side.');
-      const b=a.map(v=>unit==='in'?v*2.54:v/2.54);
+      if(error)return invalid(error);
+      const {sides,converted}=originalSize;
+      const [a,b]=unit===originalSize.unit?[sides,converted]:[converted,sides];
       const volume=v=>v.reduce((p,q)=>p*q,1);
-      const extra=mode==='2'?('Area '+num(volume(b))+' '+to+'²  ·  Ratio '+ratioText(...a)):
+      const extra=mode==='2'?('Area '+num(volume(b))+' '+to+'²  ·  Ratio '+ratioText(...sides)):
         ('Volume '+num(volume(b))+' '+to+'³  ·  '+num(volume(unit==='cm'?a:b)/1000,4)+' L');
       const size=v=>v.map(n=>num(n,5)).join(' × ');
       result(mode==='2'?'Width × height':'Length × width × height',size(b)+' '+to,extra,box(b,to),
@@ -278,6 +304,7 @@
         } else if(metric) {
           change('cm');set('cm',Number((Number(metric[2])*(metric[1]==='m'?100:1)).toFixed(8)));
         }
+        if(m || height || metric)heightSource=mode;
       }
       if(kind==='fraction'){
         const m=/^in=([0-9./ ]+)$/.exec(ref);
@@ -285,11 +312,11 @@
       }
       if(kind==='dimensions'){
         const m=/^size=([0-9.]+(?:x[0-9.]+){1,2})-(in|cm)$/.exec(ref);
-        if (m && parseSides(m[1],m[2])){
-          previousUnit=m[2];
-          set('direction',previousUnit);set('pasted','');assign(parseSides(m[1],m[2]));
-        } else if (ref==='2d'||ref==='3d'){
-          set('pasted','');assign(defaults[previousUnit][ref[0]]);
+        const sides=m && parseSides(m[1],m[2]);
+        if(sides || ref==='2d' || ref==='3d'){
+          originalSize=null;
+          if(sides)set('direction',m[2]);
+          set('pasted','');assign(sides || defaults[field('direction').value][ref[0]]);
         }
       }
       if(kind==='screen'){
@@ -333,6 +360,7 @@
       if(b.dataset.mode) {
         if (mode===b.dataset.mode) return;
         if(kind==='dimensions') {
+          originalSize=null;
           set('pasted','');
           assign(defaults[field('direction').value][b.dataset.mode]);
         } else change(b.dataset.mode);

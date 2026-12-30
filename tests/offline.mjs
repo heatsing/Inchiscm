@@ -44,7 +44,7 @@ test('Only core files install, and visited tools work offline without caching qu
   }
   await hit('/height-converter?x=1');assert.ok(!items.has('/height-converter'));
   assert.equal(await hit('/privacy-policy'),undefined);
-  const examples=['/171-cm-in-inches','/5-6-in-cm','/dimensions/22x14x9-inches-to-cm','/27-inch-monitor-dimensions','/fraction-1-4-inch-to-cm'];
+  const examples=['/171-cm-in-inches','/height-tools','/5-6-in-cm','/dimensions/22x14x9-inches-to-cm','/27-inch-monitor-dimensions','/fraction-1-4-inch-to-cm'];
   for(const u of examples)await hit(u);
   await hit('/170-cm-in-inches');
   assert.equal(await (await hit('/cm-to-inches')).text(),'/cm-to-inches');

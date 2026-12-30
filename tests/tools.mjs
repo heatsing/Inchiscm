@@ -45,6 +45,34 @@ test('Height handles decimal feet separately from foot-inch notation', t=>{
   h.$('[data-reset]').click();
   assert.equal(h.result(),'5 ft 8 in');
 });
+test('Height mode changes preserve the entered value until an edit replaces it', t=>{
+  const h=mount(t,'height','/height-converter');
+  h.mode('cm');
+  for(const cm of ['170','170.123456']){
+    h.type('cm',cm);
+    for(let i=0;i<3;i++){
+      h.mode('ft');
+      assert.equal(h.result(),cm+' cm');
+      h.mode('cm');
+      assert.equal(h.$('[name=cm]').value,cm);
+    }
+  }
+  h.mode('ft');
+  h.type('inches','7');
+  assert.equal(h.result(),'170.18 cm');
+  h.mode('cm');
+  assert.equal(h.$('[name=cm]').value,'170.18');
+});
+test('Switching units does not rewrite decimal feet as separate feet and inches', t=>{
+  const h=mount(t,'height','/feet-to-cm','#ft-5-7');
+  for(let i=0;i<3;i++){
+    h.mode('cm');
+    assert.equal(h.$('[name=cm]').value,'173.736');
+    h.mode('ft');
+    assert.equal(h.$('[name=feet]').value,'5.7');
+    assert.equal(h.$('[name=inches]').value,'0');
+  }
+});
 test('Dimensions preserve order and mixed unit input cannot return a stale answer', t=>{
   const d=mount(t,'dimensions','/inches-to-cm-dimensions','#size=22x14x9-in',true);
   assert.equal(d.result(),'55.88 × 35.56 × 22.86 cm');
@@ -62,6 +90,34 @@ test('Dimensions preserve order and mixed unit input cannot return a stale answe
   assert.equal(d.result(),'—');
   assert.equal(mount(t,'dimensions','/cm-to-inches-dimensions','#size=55x35x25-cm').result(),'21.65354 × 13.77953 × 9.84252 in');
   assert.equal(mount(t,'dimensions','/inches-to-cm-dimensions','#2d').result(),'20.32 × 25.4 cm');
+});
+test('Changing direction applies a pending full-size paste once, in either unit', t=>{
+  const d=mount(t,'dimensions','/inches-to-cm-dimensions');
+  function select(unit){
+    d.type('direction',unit);
+    d.$('[name=direction]').dispatchEvent(new d.window.Event('change',{bubbles:true}));
+  }
+  for(const [text,unit,sides,expected] of [
+    ['20 cm × 30 cm','cm',[20,30],'7.87402 × 11.81102 in'],
+    ['8 x 10 x 4 inches','in',[8,10,4],'20.32 × 25.4 × 10.16 cm']
+  ]){
+    d.type('pasted',text);
+    assert.equal(d.result(),'—');
+    select(unit);
+    assert.equal(d.result(),expected);
+    assert.equal(d.$('[data-mode][aria-pressed=true]').dataset.mode,String(sides.length));
+    sides.forEach((value,i)=>assert.equal(Number(d.$('[name=side'+i+']').value),value));
+    assert.ok(!d.$('[data-copy]').disabled);
+  }
+  d.type('pasted','8 in × 10 cm');
+  select('cm');
+  assert.equal(d.result(),'—');
+  assert.ok(d.$('[data-copy]').disabled);
+});
+test('Fractional dimensions use the ratio of the original sides', t=>{
+  const d=mount(t,'dimensions','/inches-to-cm-dimensions');
+  d.type('pasted','1/2 × 1/3');
+  assert.match(d.details(),/Ratio 3:2\b/);
 });
 test('Screen modes switch cleanly, including prefilled comparisons',t=>{
   const s=mount(t,'screen','/screen-size-converter','#compare=27,16:9;32,16:9',true);
