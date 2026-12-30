@@ -92,8 +92,8 @@ for path,record in pages.items():
     for menu in ('Main','Mobile'):
         links=doc.xpath('//nav[@aria-label=$menu]/a/@href',menu=menu)
         assert '/conversion-charts' not in links,(path,menu)
-        assert links[:7]==['/length-converter','/height-converter','/screen-size-converter',
-                           '/inches-to-cm-dimensions','/decimal-inches-to-fractions','/area-converter','/guides'],(path,menu)
+        assert links[:7]==['/length-converter','/area-converter','/height-converter','/screen-size-converter',
+                           '/inches-to-cm-dimensions','/decimal-inches-to-fractions','/guides'],(path,menu)
         assert all(pages[u]['kind']=='tool' for u in links[:6])
     for selector,seen in [('//head/title/text()',titles),('//meta[@name="description"]/@content',descriptions),('//main//h1/text()',headings)]:
         values=doc.xpath(selector)

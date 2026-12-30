@@ -22,7 +22,10 @@ def amp_alternates(pages):
 STATIC=ROOT/'static'
 env=Environment(loader=FileSystemLoader(ROOT/'templates'),autoescape=select_autoescape(['html']))
 env.globals.update(area_units=AREA_UNITS,area_popular=area_directory(AREA_POPULAR),area_special=area_directory(TOPIC_LINKS))
-env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,home_tools=home_tools)
+# Header order is independent of chart categories and the XML inventory.
+header_order=('length','area','height','screens','dimensions','fractions','guides')
+header_nav=sorted(nav, key=lambda entry: header_order.index(entry[0]))
+env.globals.update(directory_links=directory_links,live_reference=live_reference,nav=header_nav,icon=icon,logo=logo,art=art,listlinks=listlinks,names=names,origin=ORIGIN,cats=cats,home_tools=home_tools)
 def put(path,txt):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(txt,encoding='utf-8')
