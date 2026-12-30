@@ -1,0 +1,59 @@
+{% macro example() %}
+<section class="guide-example">
+  <h2>{{ p.story.example[0] }}</h2>
+  <p>{{ p.story.example[1] }}</p>
+  <dl class="guide-formats">
+    {% for label,value in p.story.formats %}
+    <div><dt>{{ label }}</dt><dd><span>{{ value }}</span>
+    {% if not amp %}<button type="button" data-format-copy aria-label="Copy {{ label|lower }}" title="Copy {{ label|lower }}">{{ icon('Copy',17) }}</button>{% endif %}
+    </dd></div>
+    {% endfor %}
+  </dl>
+  {% if not amp %}<span role="status" class="guide-copy-status"></span>{% endif %}
+</section>
+{% endmacro %}
+<article class="guide-post">
+  <header class="post-intro">
+    <div class="guide-meta"><a href="/guides#{{ p.section }}">{{ p.topic }}</a> · {{ p.minutes }} min read</div>
+    <h1>{{ p.title }}</h1>
+    <p>{{ p.summary }}</p>
+  </header>
+  {% set tool_first=p.example or p.path=='/a4-paper-size-in-inches-and-cm' %}
+  {% if not tool_first %}{{ example() }}{% endif %}
+  <section class="guide-tool" aria-label="Try the calculation">
+    {% if not tool_first %}<h2>{{ {'height':'Height converter','dimensions':'Dimensions converter','screens':'Screen size calculator','fractions':'Try a ruler reading','length':'Try another length'}[p.section] }}</h2>{% endif %}
+    {% if amp and p.preset %}{% include 'amp-size.html' %}
+    {% elif amp and p.calc.mode=='cm' %}
+      <section class="single-calc" aria-label="Height calculator">
+        <div class="answer-entry"><label for="amp-num">Centimeters</label>
+          <input id="amp-num" type="number" min="0" step="any" value="{{ p.calc.out }}" inputmode="decimal" on="input-debounced:AMP.setState({cmHeight:event.value})">
+        </div>
+        <div class="answer-value"><span class="lab">Feet and inches</span>
+          <strong id="amp-answer" aria-live="polite" [text]="cmHeight == '' || cmHeight &lt; 0 ? '—' : floor(round(cmHeight / 2.54 * 100000) / 1200000) + ' ft ' + (round(cmHeight / 2.54 * 100000) % 1200000 / 100000) + ' in'">{{ p.calc.feet }} ft {{ p.calc.inches }} in</strong>
+        </div>
+      </section>
+    {% elif amp %}{% include 'measurement.html' %}
+    {% elif extra %}{{ extra|safe }}
+    {% elif converter %}<div class="main-grid">{{ converter|safe }}</div>{% endif %}
+  </section>
+  {% if tool_first %}{{ example() }}{% endif %}
+  <div class="content">
+    {% if amp and p.preset %}{{ p.preset.figure|safe }}{% endif %}
+    {{ p.body|safe }}
+    {% if p.nearby_cm %}
+    <h2>Ruler readings near 50 cm</h2>
+    <div class="table-wrap"><table aria-label="Conversions from 45 to 55 centimeters">
+      <thead><tr><th scope="col">cm</th><th scope="col">Inches</th><th scope="col">Feet and inches</th><th scope="col">Nearest 1/16 in</th></tr></thead>
+      <tbody>{% for href,cm,decimal,feet,mark in p.nearby_cm %}
+      <tr{% if cm==50 %} class="guide-focus"{% endif %}><th scope="row">{% if href %}<a href="{{ href }}">{{ cm }}</a>{% else %}{{ cm }}{% endif %}</th><td>{{ decimal }}</td><td>{{ feet }}</td><td>{{ mark }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    <section class="guide-faq">
+      <h2>Frequently asked questions</h2>
+      {% for question,answer in p.story.faq %}
+      <details><summary>{{ question }}</summary><p>{{ answer }}</p></details>
+      {% endfor %}
+    </section>
+  </div>
+</article>

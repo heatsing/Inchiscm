@@ -32,9 +32,16 @@ def output(p):
     return OUT/('index.html' if p=='/' else p[1:]+'.html')
 def schema(p,crumbs):
     kind=p['kind'];url=ORIGIN+p['path']
-    node={'@type':{'home':'WebSite','hub':'CollectionPage','tool':'WebApplication','guide':'Article','index':'CollectionPage'}.get(kind,'WebPage'),
+    node={'@type':{'home':'WebSite','hub':'CollectionPage','tool':'WebApplication','guide':'BlogPosting','index':'CollectionPage'}.get(kind,'WebPage'),
           'name':p['title'],'url':url,'description':p.get('description') or p['summary'],'inLanguage':'en'}
     if kind=='tool':node.update(applicationCategory='UtilitiesApplication',operatingSystem='Any')
+    if p['kind']=='guide':
+        node.update(headline=p['title'],articleSection=p['topic'],mainEntityOfPage=url,
+                    author={'@type':'Organization','name':'Inch is CM','url':ORIGIN+'/about-us'})
+    if p.get('blog'):
+        node['@type']='Blog'
+        node['blogPost']=[{'@type':'BlogPosting','headline':post['title'],'url':ORIGIN+post['path']}
+                          for post in [p['blog']['lead'],*(r for _,_,group in p['blog']['groups'] for r in group)]]
     graph=[node]
     if p['path']!='/':
         items=[('/','Home')]+crumbs+[(p['path'],p.get('short') or p['title'])]
@@ -126,6 +133,7 @@ def build(production=False):
     # AMP results use just the shared styles. The interactive build still needs one stylesheet.
     css=(STATIC/'site.css').read_text()
     css+=(STATIC/'directory.css').read_text()
+    blog_css=(STATIC/'guides.css').read_text()
     interactive=css+(STATIC/'converters.css').read_text()
     directory_js=(STATIC/'directory.js').read_text().replace('/*DIRECTORIES*/{}',dump(live_directories()))
     put(OUT/'assets/app.js',directory_js+'\n;'+(STATIC/'app.js').read_text())
@@ -144,7 +152,7 @@ def build(production=False):
         ctx=context(p,amp)
         ctx.update(amp_path=alternates.get(url),common_links=common.get(url,[]))
         localbody=content.render(**ctx)
-        args=dict(content=localbody,preview=not production,portable=False,css=css,analytics=analytics if url!='/404' else '',schema=schema(p,ctx['crumbs']),**ctx)
+        args=dict(content=localbody,preview=not production,portable=False,css=css+blog_css if p['kind']=='guide' or p.get('blog') else css,analytics=analytics if url!='/404' else '',schema=schema(p,ctx['crumbs']),**ctx)
         html=template.render(**args)
         put(output(url),html)
         if url in alternates:
@@ -153,7 +161,7 @@ def build(production=False):
             alt_path=alternates[url]
             amp_urls.append(alt_path)
             put(output(alt_path),template.render(**{**args,**alt,'content':content.render(**alt),
-                                                  'css':interactive if url=='/' else css}))
+                                                  'css':interactive if url=='/' else args['css']}))
         bucket=sitemap_bucket(p)
         if bucket:
             feeds[bucket].append(url)
@@ -209,7 +217,7 @@ def build(production=False):
     put(OUT/'sw.js',"const files="+dump(core)+",onDemand="+dump(more)+",cacheName='inch-v4-"+version+"';\n"+(ROOT/'service-worker.js').read_text())
     # Standalone file reuses the same rendered content, with a local router and equivalent JS for AMP state.
     font=base64.b64encode((STATIC/'dmsans.woff2').read_bytes()).decode('ascii')
-    styles=interactive.replace('/assets/dmsans.woff2','data:font/woff2;base64,'+font)+(STATIC/'tools.css').read_text()
+    styles=interactive.replace('/assets/dmsans.woff2','data:font/woff2;base64,'+font)+(STATIC/'tools.css').read_text()+blog_css
     bundle=dump({'pages':portable_pages,'redirects':{r['from']:r['to'] for r in redirects}})
     scripts='<script>window.INCH_PREVIEW='+bundle+';</script>'
     attribution='\n'.join(f.name+'\n'+f.read_text() for f in sorted(STATIC.glob('*-LICENSE.txt')))

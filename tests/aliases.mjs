@@ -24,8 +24,13 @@ const hit = (path, base = origin, method = "GET") => worker.fetch(new Request(ba
 
 test("All legacy aliases and consolidated pages route in one hop", async () => {
   assert.equal(legacy.length, 3978);
-  assert.equal(redirects.length, 4180);
+  assert.equal(redirects.length, 4181);
   assert.equal(paths.size, redirects.length);
+  for(const suffix of ['', '/', '?ref=archive']){
+    const res=await hit('/measurement-guides'+suffix);
+    assert.equal(res.status,301);
+    assert.equal(res.headers.get('Location'),suffix.startsWith('?')?'/guides'+suffix:'/guides');
+  }
   const map = await hit('/site-map');
   assert.equal(map.status,301);
   assert.equal(map.headers.get('Location'),'/sitemap');

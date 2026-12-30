@@ -16,13 +16,13 @@ def panels(element, first, second):
 
 def shared_lists(doc, path):
     assert not doc.xpath('//*[@id="inch-unit"]|//a[@data-factor]'),path
-    if path in ('/sitemap','/privacy-policy','/terms-of-service'):
+    if path in ('/sitemap','/privacy-policy','/terms-of-service','/guides') or pages[path]['kind']=='guide':
         assert not doc.xpath('//*[@class="common-measurements" or @data-popular or @data-others]'),path
         return
     links=doc.xpath('//div[@class="common-measurements"]/a/@href')
     assert 0<len(links)<=15 and path not in links,path
     if path=='/':assert links==home_measurements
-    if pages[path]['section'] not in ('home','length') or path=='/game':
+    if pages[path]['section'] not in ('home','length') or path=='/game' or pages[path]['kind']=='guide':
         assert not doc.xpath('//*[@data-popular or @data-others]'),path
         return
     assert len(doc.xpath('//*[@data-popular]/a'))==38,path
@@ -33,7 +33,7 @@ pages,_=make()
 AMP_ALTERNATES=amp_alternates(pages)
 numeric_guides={u for u,r in pages.items() if r['kind']=='guide' and re.search(r'\d',r['title'])}
 assert len(numeric_guides)==6
-assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/','/height-tools',*numeric_guides,*(u for u,r in pages.items() if r['kind'] in ('detail','size'))}
+assert len(pages)==1353 and set(AMP_ALTERNATES)=={'/','/height-tools',*(u for u,r in pages.items() if r['kind'] in ('detail','size','guide'))}
 for url, page in pages.items():
     doc=html.fromstring(output(url).read_text())
     shared_lists(doc,url)
@@ -73,6 +73,16 @@ for url, page in pages.items():
             assert calc.xpath('.//input[@id="fromVal"]/@value')==[inches],url
             assert calc.xpath('.//select/option[@selected]/@value')==['in','cm'],url
         counts['numeric_guides']+=1
+    elif page['kind']=='guide':
+        assert paired.xpath('//input[@on]'),url
+        calc,=doc.xpath('//section[@class="guide-tool"]//*[@class="convert" or @data-tool]')
+        if page['section']=='length':
+            panels(calc,'length-entry','length-result')
+            assert calc.xpath('.//*[@id="fromVal"]/@value')==[page['calc']['value']],url
+        else:
+            panels(calc,'tb-control','tb-panel')
+            assert calc.xpath('.//button[@data-copy]') and calc.xpath('.//button[@data-reset]'),url
+        counts['other_guides']+=1
     elif page['kind']=='size':
         spec=page['preset']
         tool='screen' if page['section']=='screens' else 'dimensions'
@@ -146,7 +156,7 @@ for url, page in pages.items():
             counts['special']+=1
     else:
         assert not doc.xpath('//*[@data-toolpath or @class="length-result" or @class="answer-value"]')
-assert counts=={'height_hub':1,'numeric_guides':6,'results':518,'length':14,'special':10,'directions':722,
+assert counts=={'height_hub':1,'numeric_guides':6,'other_guides':26,'results':518,'length':14,'special':10,'directions':722,
                'height_presets':61,'length_presets':434,'fraction_presets':23,'dimensions':19,'screen':11},counts
 print('Layout and controls:', dict(counts))
 

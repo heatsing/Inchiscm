@@ -1,0 +1,36 @@
+<div class="top-title">
+  <h1>{{ p.title }}</h1>
+  <p>{{ p.summary }}</p>
+</div>
+<div class="guide-index">
+  {% set lead=p.blog.lead %}
+  <article>
+    <a class="guide-lead" href="{{ lead.path }}">
+      {% include 'guide-cover.html' %}
+      <div>
+        <span class="guide-meta">Featured guide · {{ lead.minutes }} min read</span>
+        <h2>{{ lead.title }}</h2>
+        <p>Where does 50 cm land on an inch tape? Find the nearest ruler mark and check how far it falls from 20 inches.</p>
+        <strong>Read the guide {{ icon('ChevronRight',18) }}</strong>
+      </div>
+    </a>
+  </article>
+  <nav class="guide-topics" aria-label="Browse guides by topic">
+    {% for key,label,posts in p.blog.groups %}
+    <a href="/guides#{{ key }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% for key,label,posts in p.blog.groups %}
+  <section id="{{ key }}" class="guide-group">
+    <h2>{{ label }}</h2>
+    {% for item in posts %}
+    <article>
+      <a class="guide-entry" href="{{ item.path }}">
+        <div><h3>{{ item.title }}</h3><p>{{ item.summary }}</p></div>
+        <span>{{ item.minutes }} min read {{ icon('ChevronRight',16) }}</span>
+      </a>
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

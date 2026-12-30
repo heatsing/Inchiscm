@@ -1,6 +1,11 @@
 {% set show_length_directory = p.section in ('home','length') and p.path!='/game' %}
 <div class="shell page {{ p.kind }}{% if not amp and (p.preset or (p.kind=='hub' and extra)) %} tool{% endif %}{% if featured %} featured-result{% endif %}">
 {% if p.path!='/' %}<nav aria-label="Breadcrumb" class="crumb"><a href="/">Home</a>{% for link,label in crumbs %}{{ icon('ChevronRight',14) }}<a href="{{ link }}">{{ label }}</a>{% endfor %}{{ icon('ChevronRight',14) }}<span>{{ p.short or p.title }}</span></nav>{% endif %}
+{% if p.blog %}
+{% include 'guide-index.html' %}
+{% elif p.kind=='guide' %}
+{% include 'guide-post.html' %}
+{% else %}
 {% if p.kind=='home' or p.pair or p.direction %}
 <div class="top-title"><h1 id="converterHeading">{{ p.title }}</h1>
 <p>{{ p.summary }}</p></div>
@@ -46,5 +51,6 @@
 {% endif %}
 {% if not p.note and not p.direction and not (p.kind=='size' and not amp) and p.kind!='error' and p.path not in ('/privacy-policy','/terms-of-service') %}
 <section class="notes shared-notes" aria-label="More conversions">{% include 'shared-links.html' %}</section>
+{% endif %}
 {% endif %}
 </div>

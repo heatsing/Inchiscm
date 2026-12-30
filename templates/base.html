@@ -17,7 +17,7 @@
 {% if not preview %}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&amp;display=swap">{% endif %}{% endif %}
 <meta property="og:title" content="{{ p.seo or p.title }} | Inch is CM">
-<meta property="og:type" content="website"><meta property="og:description" content="{{ p.description or p.summary }}">
+<meta property="og:type" content="{{ 'article' if p.kind=='guide' else 'website' }}"><meta property="og:description" content="{{ p.description or p.summary }}">
 <meta property="og:url" content="{{ origin }}{{ p.path }}"><meta property="og:site_name" content="Inch is CM">
 {% if not preview %}<meta property="og:image" content="{{ origin }}/{{ 'game-share.jpg' if p.path=='/game' else 'og-image.png' }}">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,6 +33,7 @@
 {% else %}
 
 <link rel="stylesheet" href="/assets/site.css">
+{% if p.kind=='guide' %}<link rel="stylesheet" href="/assets/guides.css">{% endif %}
 {% if extra %}<link rel="stylesheet" href="/assets/tools.css">{% endif %}
 {% if featured and converter or p.path in ('/','/inches-to-cm','/cm-to-inches') %}<script defer src="/assets/ruler.js"></script>{% endif %}
 {# Deferred scripts run in document order. Register the tools before app.js reads the initial URL. #}

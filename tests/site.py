@@ -19,16 +19,17 @@ assert len(preserve)==234 and preserve <= pages.keys()
 assert len(legacy)==len(set(legacy))==872
 assert not redirects.keys() & pages.keys()
 assert len(pages)==1353
-new_paths=set(pages)-set(legacy)-{'/length-converter','/about-us','/sitemap'}
+new_paths=set(pages)-set(legacy)-{'/length-converter','/about-us','/sitemap','/guides'}
 assert len(new_paths)==680
 assert Counter(pages[p]['units'] for p in new_paths)=={(u,'ext'):85 for u in SINGULAR}
-assert set(legacy) == (set(pages) - new_paths - {'/length-converter','/about-us','/sitemap'}) | set(redirects)
-assert len(set(legacy) & pages.keys())==670 and len(redirects)==202
+assert set(legacy) == (set(pages) - new_paths - {'/length-converter','/about-us','/sitemap','/guides'}) | set(redirects)
+assert len(set(legacy) & pages.keys())==669 and len(redirects)==203
+assert redirects['/measurement-guides']=='/guides'
 assert redirects['/site-map']=='/sitemap'
 assert set(OUT.rglob('*.html')) == {output(p) for p in pages} | {output('/404')} | {output(p) for p in AMP_ALTERNATES.values()}
 amp=set(json.loads((ROOT/'review/amp-pages.json').read_text()))
-assert len(amp)==607 and len(AMP_ALTERNATES)==556
-assert len(amp & pages.keys())==51 and set(AMP_ALTERNATES.values())==amp-pages.keys()
+assert len(amp)==607 and len(AMP_ALTERNATES)==582
+assert len(amp & pages.keys())==25 and set(AMP_ALTERNATES.values())==amp-pages.keys()
 production='--production' in sys.argv
 robots=(OUT/'robots.txt').read_text().splitlines()
 assert ('Disallow: /' in robots)==(not production)
@@ -46,7 +47,7 @@ def expected_source(page):
 sources={path:expected_source(page) for path,page in pages.items()}
 
 def check_directory(doc,path):
-    if pages[path]['section'] not in ('home','length') or path=='/game':
+    if pages[path]['section'] not in ('home','length') or path=='/game' or pages[path]['kind']=='guide':
         assert not doc.xpath('//*[@data-popular or @data-others or @data-directory-jump or @id="popular-length" or @id="inch-units"]'),path
         return
     source=sources[path]
@@ -112,7 +113,7 @@ for path,record in pages.items():
         assert doc.xpath('//div[contains(@class,"home-links")]//h2/text()')==['More measurement tools']
         assert len(doc.xpath('//div[contains(@class,"home-links")]//a'))==6
     assert not doc.xpath('//section[@class="related"]')
-    if path in ('/sitemap','/privacy-policy','/terms-of-service'):
+    if path in ('/sitemap','/privacy-policy','/terms-of-service','/guides') or pages[path]['kind']=='guide':
         assert not doc.xpath('//div[@class="common-measurements"]'),path
         if path=='/sitemap':
             entries=doc.xpath('//div[@class="content"]//ul[@class="links"]//a/@href')
@@ -139,6 +140,25 @@ for path,record in pages.items():
     ids[path]=set(pageids)
     schema=json.loads(doc.xpath('//script[@type="application/ld+json"]/text()')[0])['@graph']
     assert schema[0]['url']==ORIGIN+path
+    if path=='/guides':
+        posts={u for u,r in pages.items() if r['kind']=='guide'}
+        entries=doc.xpath('//main//article/a/@href')
+        assert len(entries)==32 and set(entries)==posts
+        assert schema[0]['@type']=='Blog' and {v['url'] for v in schema[0]['blogPost']}=={ORIGIN+u for u in posts}
+    if record['kind']=='guide':
+        assert schema[0]['@type']=='BlogPosting' and schema[0]['headline']==record['title']
+        assert schema[0]["mainEntityOfPage"]==ORIGIN+path
+        assert doc.xpath('//nav[@class="crumb"]/a/@href')==['/','/guides']
+        assert doc.xpath('//meta[@property="og:type"]/@content')==['article']
+        assert len(doc.xpath('//button[@data-format-copy]'))==3
+        for variant in [doc,other]:
+            assert len(variant.xpath('//main//article//dl[@class="guide-formats"]/div'))==3
+            assert len(variant.xpath('//section[@class="guide-faq"]/details/summary'))==2
+            assert variant.xpath('//section[@class="guide-tool"]//input')
+            assert variant.xpath('//article/div[@class="content"]/*[last()]/@class')==['guide-faq']
+            assert not variant.xpath('//div[@class="common-measurements"]|//section[@class="context-links"]|//section[@class="guide-next"]')
+            assert not {'More measurement tools','Common measurements','Related guides and tools'} & set(variant.xpath('//main//h2/text()'))
+            assert variant.xpath('//nav[@aria-label="Main"]/a[@class="active"]/@href')==['/guides']
     if path=='/length-converter':
         assert [i['name'] for i in schema[1]['itemListElement']]==['Home','Length','Length converter']
     if path!='/':
@@ -214,8 +234,9 @@ for sample in ['/', '/kilometer-to-centimeter','/meters-to-cm','/yards-to-meters
                '/cm-to-inches','/mm-to-inches','/feet-to-meters','/miles-to-km']:
     doc=html.fromstring(output(sample).read_text())
     for href in doc.xpath('//*[@data-popular or @data-others]/a/@href | //nav[@aria-label="Main"]/a/@href | //h2[text()="More measurement tools"]/following-sibling::ul//a/@href'):
-        assert href in buckets['guides' if href=='/measurement-guides' else 'tools'],(sample,href)
+        assert href in buckets['guides' if href=='/guides' else 'tools'],(sample,href)
 assert buckets['site']=={'/about-us','/conversion-methodology','/game','/privacy-policy','/sitemap','/terms-of-service'}
+assert buckets['guides']=={'/guides',*(u for u,r in pages.items() if r['kind']=='guide')}
 assert '/conversion-charts' in buckets['charts']
 assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
 urls=[p for shard in shards for p in locs(OUT/shard[1:])]

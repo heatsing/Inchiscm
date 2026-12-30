@@ -11,6 +11,7 @@ from math import gcd, hypot, prod
 from html import escape as esc
 import json,re
 from art import icon, size_figure
+from guide_blog import prepare as prepare_guides
 from references import reference_pages
 from tool_notes import copy_for, NOTES
 
@@ -41,7 +42,7 @@ sections=[
  ('length','/length-converters','Length'),('height','/height-tools','Height'),
  ('screens','/screen-tools','Screen'),('dimensions','/inches-to-cm-dimensions','Dimensions'),
  ('fractions','/fraction-converters','Fractions'),('charts','/conversion-charts','Charts'),
- ('guides','/measurement-guides','Guides')]
+ ('guides','/guides','Guides')]
 hubs={k:(path,label) for k,path,label in sections}
 topics={
 'length':('/inches-to-cm','/cm-to-inches','/inch-to-cm-chart','/cm-to-inch-chart','/length-converter','/how-to-convert-inches-to-cm'),
@@ -348,17 +349,22 @@ def add_library():
         move('/'+a,'/'+b)
 
 def add_hubs():
+    move('/measurement-guides','/guides')
+    blog=prepare_guides(pages,factors,names,number)
     for key,title,desc in [
         ('length','Length converters','Choose two units or look up a specific length in an inch and centimeter chart.'),
         ('height','Height tools','Find the centimeter equivalent of a height or turn a metric measurement into feet and inches.'),
         ('screens','Screen size tools','Start with a diagonal, a resolution or the space available on your desk.'),
         ('fractions','Fraction converters','Convert a ruler mark to a decimal, find the nearest fraction or check the metric equivalent.'),
         ('charts','Conversion charts','Look up exact measurements and rounded ruler marks side by side.'),
-        ('guides','Measurement guides','Learn where to start measuring, what to include and when rounding changes a fit.')]:
+        ('guides','Measurement guides','Learn to read a ruler, convert units and check the fit of everyday objects.')]:
         body=''
-        if key in ('charts','guides'):
+        if key=='guides':
+            add(hubs[key][0],title,desc,key,'hub',blog=blog)
+            continue
+        if key=='charts':
             for k,(_,label) in list(hubs.items())[:5]:
-                urls=[p for p,r in pages.items() if r['section']==k and r['kind']==('chart' if key=='charts' else 'guide')]
+                urls=[p for p,r in pages.items() if r['section']==k and r['kind']=='chart']
                 if urls:body+='<section><h2>'+label+'</h2>'+listlinks(urls)+'</section>'
         else:
             for group,label in [('tool','Calculators'),('size','Size comparisons'),('chart','Reference charts'),('guide','How to measure')]:
@@ -366,7 +372,7 @@ def add_hubs():
                 if urls:body+='<section><h2>'+label+'</h2>'+listlinks(urls)+'</section>'
             if key=='height':body+='<section><h2>Frequently used heights</h2>'+listlinks(['/5-3-in-cm','/5-7-in-cm','/5-8-in-cm','/6-feet-in-cm'])+'</section>'
         if key=='length':
-            body+='<p>See <a href="/measurement-guides">measurement guides</a> for practical examples or check <a href="/conversion-methodology">how conversions are calculated and rounded</a>.</p>'
+            body+='<p>See <a href="/guides">measurement guides</a> for practical examples or check <a href="/conversion-methodology">how conversions are calculated and rounded</a>.</p>'
         if key=='height':
             tool=pages[nav_paths[key]]
             add(hubs[key][0],title,tool['summary'],key,'hub',body,description=desc,
@@ -418,7 +424,7 @@ def complete_mapping():
             if key in hubs: links.append(hubs[key][0])
         elif key in topics:
             links+=[hubs[key][0],*topics[key]]
-        if r['kind']=='guide':links.insert(0,'/measurement-guides')
+        if r['kind']=='guide':links.insert(0,'/guides')
         if r['kind']=='chart':links.insert(0,'/conversion-charts')
         if r['kind']=='hub':links=[]
         clean=[]

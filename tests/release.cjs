@@ -15,7 +15,7 @@ assert.match(read('_headers'),/worker-src 'self' blob:;/);
 assert.match(read('_headers'),/cdn\.ampproject\.org/);
 assert.match(read('404.html'),/content="noindex,nofollow"/);
 const names=fs.readdirSync('out',{recursive:true}).filter(n=>n.endsWith('.html')&&n!=='404.html');
-assert.equal(names.length,1353+556);
+assert.equal(names.length,1353+582);
 let amp=0;
 for(const n of names){
  const html=read(n);
@@ -29,10 +29,10 @@ for(const n of names){
  }
 }
 assert.equal(amp,607);
-assert.equal(names.filter(n=>n==='amp.html'||n.startsWith('amp/')).length,556);
+assert.equal(names.filter(n=>n==='amp.html'||n.startsWith('amp/')).length,582);
 assert.match(read('index.html'),/rel="amphtml" href="https:\/\/inchiscm.com\/amp"/);
 assert.match(read('assets/analytics.js'),/G-M2SG4928RK/);
 assert.match(read('index.html'),/class="length-result"/);
 assert.match(read('height-converter.html'),/class="tb-panel"/);
-assert.equal(JSON.parse(fs.readFileSync('cloudflare/.generated/redirects.json','utf8')).length,4180);
-console.log('Release checks passed: 1353 canonical pages, 607 AMP including 556 alternates, 4180 redirects');
+assert.equal(JSON.parse(fs.readFileSync('cloudflare/.generated/redirects.json','utf8')).length,4181);
+console.log('Release checks passed: 1353 canonical pages, 607 AMP including 582 alternates, 4181 redirects');

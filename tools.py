@@ -32,7 +32,7 @@ def _group(fields, modes="", active=""):
 
 
 def _height(slug, preset=None):
-    mode = 'cm' if slug.startswith('/cm-') else 'ft'
+    mode = (preset or {}).get('mode', 'cm' if slug.startswith('/cm-') else 'ft')
     decimal = slug == '/feet-to-cm'
     if preset is not None:
         feet, inches, cm = int(preset['feet']), Decimal(str(preset['inches'])), Decimal(str(preset['out']))
@@ -177,7 +177,8 @@ def _fraction(slug, preset=None):
         if unit not in ('mm', 'cm') or fraction.denominator not in divisions:
             raise ValueError(f'Unsupported fractional conversion for {slug}')
         denominator = max(16, fraction.denominator)
-        value = str(fraction)
+        whole,rest = divmod(fraction,1)
+        value = f'{whole} {rest}' if whole and rest else str(fraction)
     inputs = _group(_field('fraction','Inches',value,'in','text'))
     inputs += _group(_select('denominator','Ruler divisions',[(str(d), f'Nearest 1/{d} inch') for d in divisions],str(denominator)))
     hint = ('Leave a space after the whole inches, as in 2 11/16.' if read or preset else

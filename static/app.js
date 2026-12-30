@@ -195,6 +195,19 @@ window.measure = (() => {
     const c=main.querySelector('.convert');
     if(c)converter(c,hash);
     window.initExtraTools?.(main);
+    for(const button of main.querySelectorAll('[data-format-copy]')){
+      button.onclick=async()=>{
+        const value=button.previousElementSibling;
+        const status=button.closest('.guide-example').querySelector('[role="status"]');
+        try{
+          await navigator.clipboard.writeText(value.textContent);
+          status.textContent='Copied '+value.textContent;
+        }catch{
+          window.getSelection().selectAllChildren(value);
+          status.textContent='Value selected. Use Copy on your device.';
+        }
+      };
+    }
     const input=main.querySelector('#amp-num');
     if(input){
       const ans=main.querySelector('#amp-answer'),unit=ans.textContent.split(' ').pop();
@@ -227,6 +240,7 @@ window.measure = (() => {
     document.querySelector('meta[property="og:description"]').content=item[3];
     document.querySelector('meta[property="og:title"]').content=document.title;
     document.querySelector('meta[property="og:url"]').content=absolute;
+    document.querySelector('meta[property="og:type"]').content=item[4]['@graph'][0]['@type']==='BlogPosting'?'article':'website';
     document.querySelector('script[type="application/ld+json"]').textContent=JSON.stringify(item[4]);
     for(const anchor of document.querySelectorAll('.nav a'))anchor.classList.toggle('active',anchor.getAttribute('href')==='#'+item[2]);
     document.querySelector('.mobile')?.removeAttribute('open');
