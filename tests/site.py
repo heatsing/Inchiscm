@@ -214,11 +214,15 @@ assert locs(OUT/'sitemap.xml')==shards and (OUT/'assets/sitemap.css').is_file()
 for group,entry in zip(files,public_index.getroot(),strict=True):
     assert entry.tag==ns+'sitemap' and entry[0].tag==ns+'loc'
     links=entry.findall('{http://www.w3.org/1999/xhtml}a')
-    destinations=[entry[0].text]
+    hrefs=[entry[0].text]
+    labels=hrefs.copy()
     if group in ('site','games'):
-        destinations.extend(ORIGIN+p for p in sorted(buckets[group]))
-    assert [a.get('href') for a in links]==destinations
-    assert [a.text for a in links]==destinations
+        hrefs[0]+='?v=2'
+        direct=[ORIGIN+p for p in sorted(buckets[group])]
+        hrefs.extend(direct)
+        labels.extend(direct)
+    assert [a.get('href') for a in links]==hrefs
+    assert [a.text for a in links]==labels
     assert not entry.findall(ns+'url')
 assert '/conversion-charts' in buckets['charts']
 assert '/170-cm-in-inches' in buckets['length'] and '/5-7-in-cm' in buckets['height']
